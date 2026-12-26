@@ -6,14 +6,14 @@
 
 为了让学习过程变得**真正有趣**，我开始尝试用 [Papermorph](https://github.com/DozenTwelve/Papermorph) 把这些硬核内容改造成**带动态图解、可动手交互的网页书**——把抽象概念变成看得见、调得动的体验。既然在自己学习的过程中已经把它们做了出来，干脆开源放到 GitHub 上：
 
-- 既作为我个人的 **Learning in Public（公开学习）** 存档；
+- 既作为我个人的 **Learning in Public** 存档；
 - 也希望能帮到同样“看纯文字容易犯困”的朋友，一起换种更轻松、更有参与感的方式吸收知识。
 
 > *Honest truth: plowing through dense, text-heavy non-fiction can be brutally dry—it's easy to lose steam after just a couple of pages. I started turning these books into animated, interactive web experiences with [Papermorph](https://github.com/DozenTwelve/Papermorph) to keep myself engaged. Now I'm open-sourcing them here as a Learning in Public archive, hoping they make picking up tough topics a little more fun for you too.*
 
 纯静态、零后端、全程静音的**交互式网页书架**。所有页面均支持本地离线打开，也可直接通过 GitHub Pages 在线浏览。
 
-- **在线书架主页（开启 GitHub Pages 后访问）**：https://iilloong.github.io/living-books/
+- **在线书架主页**：https://iilloong.github.io/living-books/
 - **《Deeplearning 深度学习笔记》直达**：https://iilloong.github.io/living-books/deep-learning/
 - **《提问的智慧 · 核心技法篇》直达**：https://iilloong.github.io/living-books/smart-questions/
 
