@@ -1,6 +1,6 @@
 # Third-Party Licenses & Notices
 
-本仓库的原创网页代码、交互实验室与样式遵循根目录 [LICENSE](LICENSE)（MIT License）。
+本仓库自编的网页代码、交互实验室与样式默认保留作者权利（仅供个人公开学习与在线浏览）。
 下列第三方开源组件、字体与模板代码均保留其原有版权与开源许可协议：
 
 ---
@@ -57,7 +57,7 @@ SOFTWARE.
 
 ## 4. 所参考课程与原著版权声明（非开源软件部分）
 
-本仓库中的交互式学习页面为基于公开学习资料与经典社区文章的**个人学习笔记与可视化重构**，相关原课程、原著及商标权仍归其各自原作者与机构所有，**不受本仓库 MIT 许可证覆盖**：
+本仓库中的交互式学习页面为基于公开学习资料与经典社区文章的**个人学习笔记与可视化重构**，相关原课程、原著及商标权仍归其各自原作者与机构所有：
 
 - **DeepLearning.AI 深度学习专项课程**：原课程归 Andrew Ng / [DeepLearning.AI](https://www.deeplearning.ai/) 与 Coursera 所有；中文学习笔记参考 [黄海广博士及团队（`fengdu78/deeplearning_ai_books`）](https://github.com/fengdu78/deeplearning_ai_books)。本项目与上述机构无官方从属关系。
 - ***How To Ask Questions The Smart Way***：原文版权归 Eric S. Raymond & Rick Moen 所有（[官方原文](http://www.catb.org/~esr/faqs/smart-questions.html)）；中文译本参考 D.H.Grand、Gasolin 与 [Ryan Wu (`ryanhanwu/How-To-Ask-Questions-The-Smart-Way`)](https://github.com/ryanhanwu/How-To-Ask-Questions-The-Smart-Way)。
