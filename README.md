@@ -23,8 +23,8 @@
 
 | 目录 | 书名与形态 | 体量与特色 | 本地入口 |
 |---|---|---|---|
-| `site/deep-learning/` | **《Deeplearning 深度学习笔记（交互实验版）》**<br>学术论文浅色精排 · 深度交互实验课本 | 全书 **5 门课 16 周**完结，含 **83 个可动手交互实验室**、**95 道自动判题实算习题**，本地离线矢量 MathJax SVG 公式排版 | [`site/deep-learning/index.html`](site/deep-learning/index.html) |
-| `site/smart-questions/` | **《提问的智慧 · 核心技法篇》**<br>极客深色终端风 · 滚动叙事单页 | **16 步**滚动驱动 Canvas 动效图解（正向演绎、回滚倒放）+ **3 道**原书案例实战诊断题 | [`site/smart-questions/index.html`](site/smart-questions/index.html) |
+| `site/deep-learning/` | **《Deeplearning 深度学习笔记（交互实验版）》**<br> | 全书 **5 门课 16 周**完结，含 **83 个可动手交互实验室**、**95 道自动判题实算习题**，本地离线矢量 MathJax SVG 公式排版 | [`site/deep-learning/index.html`](site/deep-learning/index.html) |
+| `site/smart-questions/` | **《提问的智慧 · 核心技法篇》**<br> | **16 步**滚动驱动 Canvas 动效图解（正向演绎、回滚倒放）+ **3 道**原书案例实战诊断题 | [`site/smart-questions/index.html`](site/smart-questions/index.html) |
 
 书架总入口位于 [`site/index.html`](site/index.html)。
 
