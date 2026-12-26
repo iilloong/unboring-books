@@ -13,9 +13,9 @@
 
 纯静态、零后端、全程静音的**交互式网页书架**。所有页面均支持本地离线打开，也可直接通过 GitHub Pages 在线浏览。
 
-- **在线书架主页**：https://iilloong.github.io/living-books/
-- **《Deeplearning 深度学习笔记》直达**：https://iilloong.github.io/living-books/deep-learning/
-- **《提问的智慧 · 核心技法篇》直达**：https://iilloong.github.io/living-books/smart-questions/
+- **在线书架主页**：https://iilloong.github.io/unboring-books/
+- **《Deeplearning 深度学习笔记》直达**：https://iilloong.github.io/unboring-books/deep-learning/
+- **《提问的智慧 · 核心技法篇》直达**：https://iilloong.github.io/unboring-books/smart-questions/
 
 ---
 
@@ -60,7 +60,7 @@ python -m http.server 8765 -d site
 
 1. 进入仓库 **Settings → Pages**
 2. 在 **Build and deployment → Source** 下拉框中选择 **GitHub Actions**
-3. 触发或重新运行一次 **Actions → Deploy Papermorph Books to GitHub Pages**，约 30 秒即可上线至 https://iilloong.github.io/living-books/
+3. 触发或重新运行一次 **Actions → Deploy Papermorph Books to GitHub Pages**，约 30 秒即可上线至 https://iilloong.github.io/unboring-books/
 
 ## 致谢与版权说明
 
