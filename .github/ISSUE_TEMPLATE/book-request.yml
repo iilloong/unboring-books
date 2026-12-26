@@ -1,0 +1,62 @@
+name: "📚 许愿 / 推荐下一本书 (Book Request)"
+description: "推荐一本你希望变成动态图解或可交互网页的知识书籍、开源教材或经典长文"
+title: "[Book Request] "
+labels:
+  - book-request
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎来许愿！如果你也在某个“干货满满但文字太枯燥”的主题上犯困，欢迎把它丢在这里，我会结合大家点赞热度与自己的学习节奏优先排期。
+
+        > 注：为尊重版权，本仓库优先制作**开源协议 / 公有领域 / 公开课**材料，或以**原创学习笔记 + 可视化交互实验**的方式重构，不会上传或照搬受版权保护的原书原文与 PDF。
+
+  - type: input
+    id: book-title
+    attributes:
+      label: "书名 / 资料名称与作者"
+      description: "请尽量写全书名与作者，方便准确检索"
+      placeholder: "例如：《深入理解计算机系统》 / Crafting Interpreters / 某篇经典技术长文"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source-type
+    attributes:
+      label: "原资料性质"
+      options:
+        - "开源教材 / 公有领域文档（如 GitHub 开源书、RFC、经典开源指南）"
+        - "公开课程 / 公开学习笔记（如 Stanford / MIT / DeepLearning.AI 等）"
+        - "经典出版书籍（仅适合做原创概念图解与交互实验重构）"
+        - "不确定，交给作者评估"
+    validations:
+      required: true
+
+  - type: textarea
+    id: why-interactive
+    attributes:
+      label: "为什么它特别适合做成交互式网页？"
+      description: "聊聊这本书里最枯燥或最抽象的痛点——比如哪些推导、流程或概念变成动图/小实验会瞬间好懂？"
+      placeholder: "例如：书里的 XX 概念纯看文字很难想象，如果能拖滑块看动态变化会直观很多……"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: format-preference
+    attributes:
+      label: "期望的呈现形态"
+      options:
+        - "轻量滚动叙事单页（10~20 步动效图解 + 几道实战自测，快速入门）"
+        - "深度交互实验课本（分章系统讲解 + 动手实验室 + 自动判题练习）"
+        - "随作者安排"
+    validations:
+      required: false
+
+  - type: input
+    id: reference-url
+    attributes:
+      label: "相关参考链接（可选）"
+      description: "原书官网、开源仓库、公开课主页等（请勿附盗版网盘或侵权 PDF 链接）"
+      placeholder: "https://..."
+    validations:
+      required: false

@@ -1,0 +1,61 @@
+name: "🐛 勘误与体验反馈 (Errata / Bug Report)"
+description: "反馈知识点笔误、公式错误、交互实验异常、页面排版错位或链接失效"
+title: "[Fix] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你帮忙捉虫！无论是公式里漏了一个负号、交互滑块卡住，还是手机端排版挡住了文字，都非常欢迎反馈。
+
+  - type: dropdown
+    id: book-scope
+    attributes:
+      label: "涉及书目或页面"
+      options:
+        - "《Deeplearning 深度学习笔记（交互实验版）》"
+        - "《提问的智慧 · 核心技法篇》"
+        - "书架总首页 (unboring-books)"
+        - "其他"
+    validations:
+      required: true
+
+  - type: input
+    id: page-location
+    attributes:
+      label: "具体章节 / 页面路径（可选）"
+      description: "可贴页面 URL、章节号或实验名称，方便快速定位"
+      placeholder: "例如：c2w2 优化算法 -> Adam 竞速实验室"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: "问题类型"
+      options:
+        - "知识点 / 数学公式 / 文字勘误"
+        - "交互实验 / Canvas 动效异常"
+        - "排版错位 / 手机端适配问题"
+        - "链接失效 / 资源加载失败"
+        - "其他体验建议"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "问题描述与期望效果"
+      description: "请描述你看到了什么、本来应该是什么样；如果方便，直接拖一张截图进来最好。"
+      placeholder: "当前现象：\n期望表现："
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: "浏览器与设备（可选）"
+      placeholder: "例如：Chrome 桌面端 / iPhone Safari / Edge"
+    validations:
+      required: false

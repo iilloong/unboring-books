@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "📖 在线体验书架 (Live Bookshelf)"
+    url: https://iilloong.github.io/unboring-books/
+    about: "直接在线阅读已上架的交互式网页书"
