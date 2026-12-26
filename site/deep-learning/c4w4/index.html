@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 第 4 周：人脸识别与神经风格转换 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第四门课第 4 周完整交互式教材：人脸验证与识别、One-Shot 学习与 Siamese 孪生网络、可拖拽 Triplet 损失与难样本挖掘、二分类人脸验证、深层 CNN 可视化、神经风格迁移内容/Gram 风格代价与 1D/3D 卷积推广。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c4w3/">← 上一章：C4W3 目标检测</a>
+      <a class="back-link" href="../c5w1/" style="color:var(--blue);">下一章：C5W1 循环序列模型 →</a>
+      <div>
+        <p class="sb-title">人脸识别与神经风格转换</p>
+        <p class="sb-sub">Course 4 · Week 4 · §4.1–§4.11</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>人脸识别、One-Shot 与 Siamese（§4.1–4.3）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>Triplet 损失与二分类验证（§4.4–4.5）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>CNN 特征可视化与风格迁移（§4.6–4.8）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>内容代价与 Gram 风格矩阵（§4.9–4.10）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>1D 与 3D 广义卷积推广（§4.11）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合挑战与速查表</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 04 · WEEK 04 · 对应原书 p.505–546（11 节全涵盖）</div>
+      <h1>特殊应用：人脸识别与神经风格转换</h1>
+      <p class="en-title">Special Applications: Face Recognition (Siamese &amp; Triplet Loss), Neural Style Transfer (Gram Matrix) &amp; 1D/3D Convolutions</p>
+      <p class="lead">
+        卷积神经网络的威力远不止于分类和画框。作为第四门课的收官之章，我们将解锁两个颠覆认知的巅峰应用：一是用 <strong>Siamese 孪生网络 + Triplet 三元组损失</strong>攻克「每人仅 1 张照片」的<strong>刷脸门禁 One-Shot 识别</strong>；二是<strong>冻结网络权重、反向优化图像像素本身</strong>，用通道间 <strong>Gram 风格矩阵</strong>把梵高《星空》的笔触重绘到现实照片上！最后把 2D 卷积无缝推广到 1D 心电与 3D 医疗 CT / 视频。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§4.1–§4.11</b> 全部 11 节</span>
+        <span class="hero-stat"><b>5</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>拖拽 Triplet &amp; Gram 矩阵</b> 沙盒</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §4.1–§4.3 人脸验证/识别、One-Shot 与 Siamese 网络
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §4.1–§4.3（p.505–512）</p>
+        <h2>人脸验证 vs 识别、One-Shot 困境与 Siamese 孪生网络</h2>
+      </div>
+
+      <p>
+        刷脸门禁系统（配合防照片欺骗的<strong>活体检测 Liveness Detection</strong>）背后有两个难度截然不同的任务：
+      </p>
+      <ul>
+        <li><strong>人脸验证（Face Verification，1:1 问题）</strong>：输入一张照片 + 声称的 ID，系统只需判断“图里是不是本人”；</li>
+        <li><strong>人脸识别（Face Recognition，1:K 问题）</strong>：输入一张照片，系统要在 $K$ 人数据库中找出“他是谁”或拒识陌生人。若单个验证器错误率为 $1\%$（准确率 $99\%$），在 $K=100$ 人的库中逐一比对，出错机会就会放大约 <strong>100 倍</strong>！因此 $1:K$ 识别要求底层验证器准确率达到 <strong>$99.9\%$ 甚至更高</strong>。</li>
+      </ul>
+
+      <h3>1.1 One-Shot 一次学习与相似度函数 $d(\text{img}_1, \text{img}_2)$（§4.2）</h3>
+      <p>
+        在公司门禁场景里，数据库里每位员工（如 Kian、Danielle、Younes、Tian）通常<strong>只有 1 张证件照</strong>（One-Shot Learning）。如果直接套用传统 CNN + 5 路 Softmax 分类器，会瞬间遭遇两大死穴：① 每类仅 1 张样本根本训不出稳健分类器；② <strong>每入职一位新员工，都得改输出层维度并重训整个网络</strong>！
+      </p>
+      <p>
+        破局之道是改变学习目标——不再学习“把人脸分类为 4 个固定编号”，而是学习一个<strong>差异度 / 相似度函数 $d(\text{img}_1, \text{img}_2)$</strong>：同一个人输出极小的距离，不同人输出极大的距离；比对时只要 $d \le \tau$（超参数阈值）就判定为同一人。新员工入职只需把他的 1 张照片存入库中，<strong>完全不用重训模型</strong>！
+      </p>
+
+      <h3>1.2 Siamese 孪生网络（DeepFace 架构，§4.3）</h3>
+      <p>
+        <strong>Siamese 网络</strong>去掉传统 CNN 末端的 Softmax 层，取深层全连接层输出的 <strong>128 维特征编码向量 $f(x^{(i)}) \in \mathbb{R}^{128}$</strong>。将两张待比对人脸 $x^{(1)}, x^{(2)}$ 分别送入<strong>参数完全共享</strong>的同一卷积网络，用欧氏距离平方度量两张脸的差异：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Siamese 孪生网络人脸距离编码（§4.3）</span>
+        $$d\bigl(x^{(1)}, x^{(2)}\bigr) = \bigl\| f\bigl(x^{(1)}\bigr) - f\bigl(x^{(2)}\bigr) \bigr\|_2^2 \;\; \begin{cases} \le \tau & \Longrightarrow \text{同一人} \\ > \tau & \Longrightarrow \text{不同人} \end{cases}$$
+      </div>
+
+      <!-- LAB 1: Siamese 门禁比对与 1:K 误识率放大器 -->
+      <div class="lab" id="lab-siamese">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">Siamese 孪生网络刷脸门禁 &amp; 1:K 误差放大模拟器</h4>
+            <p class="lab-sub">切换不同访客、调节阈值 $\tau$，点击「新员工 Alex 入库」体验无需重训模型的 One-Shot 扩展；同时调节库人数 $K$ 观察 1:1 验证误差在 1:K 识别中的指数级放大！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">当前访客：
+              <select id="s1-vis" class="btn" style="padding:4px 8px;">
+                <option value="danielle" selected>Danielle 本人（换了光线/角度）</option>
+                <option value="kian">Kian 本人（戴眼镜）</option>
+                <option value="stranger">陌生人（不在库中）</option>
+                <option value="alex">新员工 Alex</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>判定阈值 $\tau$: <strong id="s1-tau-v">0.70</strong></label><input type="range" id="s1-tau" min="0.20" max="1.60" step="0.05" value="0.70"></div>
+            <div class="ctrl-group"><label>库规模 $K$: <strong id="s1-k-v">100</strong> 人</label><input type="range" id="s1-k" min="1" max="200" step="1" value="100"></div>
+            <button class="btn primary" id="s1-add">+ 将 Alex 编码免重训入库</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-siamese" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="s1-cap">左侧：访客图过共享权重 ConvNet 生成编码 f(x)；右侧：与库中所有预存编码计算 L2 距离平方并对照阈值 τ。</div>
+          </div>
+          <div class="readout-row" id="s1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · One-Shot 与 Siamese 网络辨析</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某公司门禁需要识别员工身份（库中每人仅有 1 张照片，且每周都有新员工入职）。为什么通常选用 <strong>Siamese 孪生网络</strong>而非普通 Softmax 多分类网络？
+        </p>
+        <div class="ex-choices" id="ch-ex1">
+          <button type="button" class="ex-choice" data-val="0">A. Siamese 网络不需要任何反向传播或标注训练集就能直接工作</button>
+          <button type="button" class="ex-choice" data-val="1">B. Softmax 在每类仅 1 张样本时极难泛化且每次新增员工都须重训输出层；Siamese 学习通用人脸编码距离 $d(x_1, x_2) = \|f(x_1)-f(x_2)\|_2^2 \le \tau$，新员工入职只需把 1 张照片的编码存入数据库即可</button>
+          <button type="button" class="ex-choice" data-val="2">C. Siamese 网络的两个分支各自训练完全不同的权重矩阵，参数量翻倍所以精度更高</button>
+          <button type="button" class="ex-choice" data-val="3">D. 1:100 人脸识别任务比 1:1 人脸验证任务更容易，因此用 Siamese 即可降低精度要求</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §4.4–§4.5 Triplet 损失与二分类人脸验证
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §4.4–§4.5（p.513–522）</p>
+        <h2>Triplet 三元组损失（FaceNet）与二分类验证替代方案</h2>
+      </div>
+
+      <p>
+        如何训练共享权重的 Siamese 编码器 $f(x)$，让同人距离近、异人距离远？Google 的 <strong>FaceNet（Schroff 等 2015）</strong>提出了经典的<strong>三元组损失（Triplet Loss）</strong>：每次同时看三张图——锚点图 <strong>Anchor ($A$)</strong>、同人正样本 <strong>Positive ($P$)</strong> 和异人负样本 <strong>Negative ($N$)</strong>。
+      </p>
+
+      <h3>2.1 为什么必须加上间隔超参数 $\alpha$（Margin）？（§4.4）</h3>
+      <p>
+        如果只要求 $\|f(A)-f(P)\|^2 - \|f(A)-f(N)\|^2 \le 0$，神经网络会立刻偷懒找到一个毫无用处的<strong>平凡坍缩解</strong>：把所有图片都编码成零向量 $f(x) \equiv \mathbf{0}$（或同一个常数向量），于是 $0 - 0 \le 0$ 恒成立！引入正间隔 <strong>$\alpha$（例如 $\alpha = 0.2$）</strong> 强迫异人距离至少比同人距离大出 $\alpha$：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Triplet 三元组损失函数与整体代价（§4.4）</span>
+        $$d(A, P) - d(A, N) + \alpha \le 0 \quad\Longleftrightarrow\quad \|f(A) - f(P)\|^2 - \|f(A) - f(N)\|^2 + \alpha \le 0$$
+        $$\mathcal{L}(A, P, N) = \max\Bigl(\|f(A) - f(P)\|^2 - \|f(A) - f(N)\|^2 + \alpha,\; 0\Bigr), \qquad J = \sum_{i=1}^{m} \mathcal{L}\bigl(A^{(i)}, P^{(i)}, N^{(i)}\bigr)$$
+        <p class="eq-note"><strong>训练 vs 部署的区别</strong>：部署时可以 One-Shot（每人 1 张照）；但<strong>训练阶段必须收集同一人的多张照片</strong>（如 1000 人共 10,000 张，平均每人 10 张）才能构造 $(A, P)$ 正样本对！</p>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">Triplet Loss 成功的关键：难三元组挖掘（Hard Triplet Mining）</div>
+        <p>
+          若从训练集<strong>随机抽取</strong> $(A, P, N)$，两个陌生人原本就长得天差地别，$d(A,P) + \alpha \le d(A,N)$ 几乎天然成立，导致绝大多数三元组的损失为 $0$、梯度为 $0$，模型原地踏步！高效训练必须专挑<strong>难三元组（Hard Triplets）</strong>——即 $d(A, P) \approx d(A, N)$（甚至 $N$ 比 $P$ 还像 $A$）的组合，逼着梯度下降拼命拉近 $P$、推远 $N$！
+        </p>
+      </div>
+
+      <!-- LAB 2: 可拖拽 Triplet Loss 与难三元组沙盒 -->
+      <div class="lab" id="lab-triplet">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">可拖拽 Triplet Loss 与难样本挖掘（Hard Triplet）沙盒</h4>
+            <p class="lab-sub">在 2D 嵌入空间中<strong>直接拖动绿点 $P$ 与红点 $N$</strong>，调节间隔 $\alpha$，观察外圈安全边界 $d(A,P)+\alpha$；点击「执行 1 步梯度拉推」亲眼看损失梯度如何拉近 $P$、推走 $N$！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>间隔 $\alpha$: <strong id="s2-alpha-v">0.20</strong></label><input type="range" id="s2-alpha" min="0.00" max="1.20" step="0.05" value="0.20"></div>
+            <button class="btn primary" id="s2-step">执行 1 步梯度更新 →</button>
+            <button class="btn" id="s2-hard">预设：难三元组 (Hard)</button>
+            <button class="btn" id="s2-easy">预设：简单三元组 (Loss=0)</button>
+            <button class="btn" id="s2-collapse">演示：无 α 时的零坍缩！</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-triplet" width="760" height="315"></canvas>
+            <div class="canvas-cap" id="s2-cap">蓝点 = Anchor(A)，绿点 = Positive(P，可拖拽)，红点 = Negative(N，可拖拽)；橙色虚线圈表示安全间隔边界 d(A,P)+α。</div>
+          </div>
+          <div class="readout-row" id="s2-metrics"></div>
+        </div>
+      </div>
+
+      <h3>2.2 替代训练法：把人脸验证直接变成二分类逻辑回归（§4.5）</h3>
+      <p>
+        除了 Triplet Loss，也可以成对输入两张人脸，由权重绑定的 Siamese 网络各自算出 128 维编码，再把两者的<strong>逐元素绝对差</strong>（或 $\chi^2$ 相似度）送入逻辑回归单元输出 $1$（同人）或 $0$（异人）：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">二分类 Siamese 验证方程与预计算加速（§4.5）</span>
+        $$\hat{y} = \sigma\left( \sum_{k=1}^{128} w_k \bigl| f(x^{(i)})_k - f(x^{(j)})_k \bigr| + b \right), \qquad \text{或 }\;\; \chi^2\text{ 项：}\frac{\bigl(f(x^{(i)})_k - f(x^{(j)})_k\bigr)^2}{f(x^{(i)})_k + f(x^{(j)})_k}$$
+        <p class="eq-note"><strong>工程部署绝招（同样适用于 Triplet Loss）</strong>：数据库中所有员工的 128 维编码全部<strong>提前预计算并存储</strong>（甚至无需保存原始照片）；访客走到门禁前只需对新照片运行<strong>一次</strong> ConvNet，再与预存编码做极速向量比对！</p>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · Triplet 三元组损失精确手算</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知间隔超参数 $\alpha = 0.2$，三元组损失为 $\mathcal{L}(A,P,N) = \max\bigl(d(A,P) - d(A,N) + \alpha,\; 0\bigr)$。请计算以下两个三元组的损失值：（1）难三元组：$d(A,P) = 0.50,\; d(A,N) = 0.55$；（2）简单三元组：$d(A,P) = 0.50,\; d(A,N) = 0.80$。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）难三元组损失 $=$ <input type="text" id="in-ex2-l1" placeholder="小数"></label>
+          <label class="ex-field">（2）简单三元组损失 $=$ <input type="text" id="in-ex2-l2" placeholder="整数/小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §4.6–§4.8 深层卷积可视化与神经风格迁移框架
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §4.6–§4.8（p.523–531）</p>
+        <h2>深度卷积网络在学什么 &amp; 神经风格迁移总目标</h2>
+      </div>
+
+      <p>
+        <strong>神经风格迁移（Neural Style Transfer，Gatys 等 2015）</strong>输入一张<strong>内容图像 $C$</strong>（如斯坦福校园或金门大桥）和一张<strong>风格图像 $S$</strong>（如梵高《星空》或毕加索画作），合成兼具 $C$ 的构图内容与 $S$ 的艺术笔触的<strong>生成图像 $G$</strong>。理解它的钥匙在于先看透深层 CNN 每一层究竟在学什么（Zeiler &amp; Fergus 2013 激活最大化可视化）：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>卷积深度</th><th>感受野尺度</th><th>最大化激活该层神经元的典型视觉模式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Layer 1（浅层）</strong></td><td>极小局部块</td><td>简单斜边、垂直/水平线条、纯橙色/绿红对比等色块</td></tr>
+            <tr><td><strong>Layer 2</strong></td><td>较小区域</td><td>复杂纹理（多条平行竖纹、局部圆弧、细条纹）</td></tr>
+            <tr><td><strong>Layer 3（中层）</strong></td><td>中等区域</td><td>规律蜂窝图案、汽车车轮弧线、人物局部轮廓</td></tr>
+            <tr><td><strong>Layer 4–5（深层）</strong></td><td>几乎覆盖全图</td><td>高层完整语义：各类品种的狗、键盘点阵、文本、花朵、鸟爪</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.1 颠覆常规的优化对象：冻结网络权重，直接梯度下降更新像素 $G$！（§4.8）</h3>
+      <div class="eq-box">
+        <span class="eq-label">神经风格迁移总代价与像素梯度下降（§4.8）</span>
+        $$J(G) = \alpha\, J_{\text{content}}(C, G) + \beta\, J_{\text{style}}(S, G)$$
+        $$G \;:=\; G - \frac{\partial}{\partial G} J(G) \qquad \bigl(\text{从随机白噪声像素初始化 } G\text{，逐步迭代雕琢像素值！}\bigr)$$
+        <p class="eq-note"><strong>切勿混淆</strong>：平时训练 CNN 是固定输入图像 $x$、更新权重 $W$；而在神经风格迁移里，<strong>预训练网络（如 VGG）的全部权重完全冻结不变</strong>，反向传播求的是代价对<strong>生成图 $G$ 每一个 RGB 像素</strong>的偏导数！</p>
+      </div>
+
+      <!-- LAB 3: 神经风格迁移像素优化与 α/β 权衡沙盒 -->
+      <div class="lab" id="lab-nst">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">神经风格迁移：像素梯度下降 &amp; $\alpha/\beta$ 风格融合实验室</h4>
+            <p class="lab-sub">调节内容提取层 $l$ 与风格/内容权重比 $\beta/\alpha$，点击「迭代像素梯度下降」亲眼观察生成图 $G$ 如何从随机白噪声一步步演化出兼顾内容结构与星空漩涡笔触的画作！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">内容层 $l$：
+              <select id="s3-layer" class="btn" style="padding:4px 8px;">
+                <option value="shallow">Layer 1 (过浅：死板照抄像素)</option>
+                <option value="mid" selected>Layer 3 (中层：推荐均衡)</option>
+                <option value="deep">Layer 5 (过深：只剩模糊高层语义)</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>风格占比 $\frac{\beta}{\alpha+\beta}$: <strong id="s3-ratio-v">55%</strong></label><input type="range" id="s3-ratio" min="10" max="90" step="5" value="55"></div>
+            <button class="btn primary" id="s3-iter">像素梯度下降 +50 步 →</button>
+            <button class="btn" id="s3-reset">重置为白噪声 G</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-nst" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="s3-cap">左：内容图 C + 风格图 S；中：当前生成图 G（像素直接被梯度下降更新）；右：总代价 J(G) 随像素迭代下降曲线。</div>
+          </div>
+          <div class="readout-row" id="s3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 神经风格迁移优化机制辨析</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在 Gatys 等人提出的经典神经风格迁移算法中，关于训练过程与层选择的说法哪一项<strong>完全正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. 固定生成图像 $G$ 的像素值，用梯度下降不断更新预训练 VGG 网络的卷积核权重</button>
+          <button type="button" class="ex-choice" data-val="1">B. 内容代价 $J_{\text{content}}$ 应选择最浅的第 1 层，这样生成的图像最有艺术创意</button>
+          <button type="button" class="ex-choice" data-val="2">C. 冻结预训练卷积网络权重，从随机初始化像素出发通过梯度下降直接更新生成图 $G$ 的像素值；内容代价通常选取既不太浅也不太深的<strong>网络中间层 $l$</strong></button>
+          <button type="button" class="ex-choice" data-val="3">D. 风格代价只能从单一隐藏层计算，不能跨多层加权求和</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §4.9–§4.10 内容代价与 Gram 风格矩阵
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §4.9–§4.10（p.532–540）</p>
+        <h2>内容代价函数与风格定义：通道间 Gram 矩阵</h2>
+      </div>
+
+      <h3>4.1 内容代价 $J_{\text{content}}(C, G)$（§4.9）</h3>
+      <p>
+        选取预训练 ConvNet（如 VGG）的某个<strong>中间层 $l$</strong>（太浅会导致逐像素死板复刻，太深则只确保“图里有条狗”而丢掉构图轮廓），分别前向算出内容图与生成图在该层的激活张量 $a^{[l](C)}$ 与 $a^{[l](G)}$，直接比较其逐元素差的平方和：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">内容代价函数（§4.9）</span>
+        $$J_{\text{content}}^{[l]}(C, G) = \frac{1}{2} \bigl\| a^{[l](C)} - a^{[l](G)} \bigr\|^2$$
+      </div>
+
+      <h3>4.2 什么是图像的「风格」？——通道激活相关性与 Gram 矩阵（§4.10）</h3>
+      <p>
+        这是神经风格迁移最拍案叫绝的数学洞察：<strong>一张画的“风格”，被定义为第 $l$ 层不同特征通道激活值之间的空间相关性（共现频率）！</strong>例如，若通道 $k$ 专门检测“垂直笔触纹理”，通道 $k'$ 专门检测“暖橙色调”，两者在整张画各个空间位置 $(i,j)$ 上同时高激活，就意味着“这幅画的垂直纹理总是伴随着暖橙色”——这正是画风的统计指纹！
+      </p>
+      <p>
+        对形状为 $n_H^{[l]} \times n_W^{[l]} \times n_c^{[l]}$ 的激活块，定义 $n_c^{[l]} \times n_c^{[l]}$ 对称方阵——<strong>风格矩阵 / Gram 矩阵 $G^{[l]}$</strong>（数学上是未减均值的跨通道互协方差），并用风格图与生成图 Gram 矩阵的 <strong>Frobenius 范数平方</strong>度量风格差异：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Gram 风格矩阵与多层加权风格代价（§4.10）</span>
+        $$G_{k k'}^{[l]} = \sum_{i=1}^{n_H^{[l]}} \sum_{j=1}^{n_W^{[l]}} a_{i,j,k}^{[l]} \, a_{i,j,k'}^{[l]} \qquad \bigl(G^{[l]} \in \mathbb{R}^{n_c^{[l]} \times n_c^{[l]}}\bigr)$$
+        $$J_{\text{style}}^{[l]}(S, G) = \frac{1}{\bigl(2 n_H^{[l]} n_W^{[l]} n_c^{[l]}\bigr)^2} \bigl\| G^{[l](S)} - G^{[l](G)} \bigr\|_F^2 = \frac{1}{\bigl(2 n_H^{[l]} n_W^{[l]} n_c^{[l]}\bigr)^2} \sum_{k=1}^{n_c^{[l]}} \sum_{k'=1}^{n_c^{[l]}} \Bigl( G_{k k'}^{[l](S)} - G_{k k'}^{[l](G)} \Bigr)^2$$
+        $$J_{\text{style}}(S, G) = \sum_{l} \lambda^{[l]} J_{\text{style}}^{[l]}(S, G)$$
+        <p class="eq-note">实践中同时对<strong>多个浅层+深层</strong>计算风格代价并按 $\lambda^{[l]}$ 加权求和，能同时捕捉细腻低级笔触与宏观高级构图风格，视觉效果远胜单层！</p>
+      </div>
+
+      <!-- LAB 4: Gram 风格矩阵通道相关性实验室 -->
+      <div class="lab" id="lab-gram">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">Gram 风格矩阵 $G^{[l]}$ 通道共现相关性实验室（可点击改激活！）</h4>
+            <p class="lab-sub">左侧展示某隐藏层 3 个通道的 $3\times 3$ 激活图（点击任意像素格可切换 0/1/2/3 激活强度），右侧实时计算对称 $3\times 3$ <strong>Gram 矩阵 $G_{kk'}$</strong>，直观领会“通道共现 = 图像风格”！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">风格预设：
+              <select id="s4-preset" class="btn" style="padding:5px 8px;">
+                <option value="corr" selected>强共现风格（竖纹 C1 与暖橙 C2 处处伴生）</option>
+                <option value="disjoint">互斥风格（竖纹 C1 与暖橙 C2 从不同处出现）</option>
+                <option value="all">三通道全联动（竖纹 + 暖橙 + 漩涡强耦合）</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-gram" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="s4-cap">点击左侧三个通道中的任意格子即可增减激活值；观察右侧对称 Gram 矩阵非对角项 G[1,2] 如何忠实量化“通道 1 与通道 2 是否同步共现”！</div>
+          </div>
+          <div class="readout-row" id="s4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · Gram 风格矩阵尺寸与元素手算</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）若某隐藏层 $l$ 的激活张量形状为 $28 \times 28 \times 512$，其 Gram 风格矩阵 $G^{[l]}$ 是一个 $N \times N$ 的方阵，边长 $N$ 等于多少？（2）假设某小型层空间大小为 $2 \times 2$，通道 1 展平的 4 个激活值为 $[1, 2, 0, 1]$，通道 2 对应位置的 4 个激活值为 $[2, 1, 3, 0]$，请算出 Gram 矩阵元素 $G_{1,2}^{[l]}$。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）Gram 矩阵边长 $N =$ <input type="text" id="in-ex4-dim" placeholder="整数"></label>
+          <label class="ex-field">（2）$G_{1,2}^{[l]} =$ <input type="text" id="in-ex4-g12" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §4.11 一维与三维卷积推广
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §4.11（p.541–546）</p>
+        <h2>举一反三：把 2D 卷积无缝推广到 1D 序列与 3D 立体数据</h2>
+      </div>
+
+      <p>
+        我们在图像上掌握的全部卷积规律——通道数匹配、滤波器数量决定输出通道数、尺寸缩减公式 $n - f + 1$——可以毫无障碍地降维到 <strong>1D 时间序列</strong>，也可以升维到 <strong>3D 空间/时空立方体</strong>：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>卷积维数</th><th>典型真实数据</th><th>原书 §4.11 两层递进维度示例（$f=5,\; 16\to 32$ 核）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1D 卷积</strong></td><td>心电图（EKG）电压波形、音频波形（下一门课也将学专门的 RNN）</td><td>$14\times 1 \;\xrightarrow{16\times(5\times 1)}\; 10\times 16 \;\xrightarrow{32\times(5\times 16)}\; 6\times 32$</td></tr>
+            <tr><td><strong>2D 卷积</strong></td><td>RGB 静态照片与特征图</td><td>$14\times 14\times 3 \;\xrightarrow{16\times(5\times 5\times 3)}\; 10\times 10\times 16 \;\xrightarrow{32\times(5\times 5\times 16)}\; 6\times 6\times 32$</td></tr>
+            <tr><td><strong>3D 卷积</strong></td><td><strong>医疗 CT 断层扫描体数据</strong>（长×宽×切片深度）、<strong>视频动作识别</strong>（高×宽×时间帧）</td><td>$14\times 14\times 14\times 1 \;\xrightarrow{16\times(5\times 5\times 5\times 1)}\; 10\times 10\times 10\times 16 \;\xrightarrow{32\times(5\times 5\times 5\times 16)}\; 6\times 6\times 6\times 32$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LAB 5: 1D / 2D / 3D 广义卷积张量维度实验室 -->
+      <div class="lab" id="lab-1d3d">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">1D / 2D / 3D 广义卷积维度与参数递进实验室</h4>
+            <p class="lab-sub">在 1D 心电波形、2D 图像与 3D CT/视频立方体之间切换，自由调节输入长度 $n$、核大小 $f$ 与两层滤波器数量，实时观察张量形状演变与参数量爆发规律！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="lab-tabs" id="s5-tabs">
+              <button type="button" class="lab-tab" data-dim="1">1D 卷积（EKG 心电）</button>
+              <button type="button" class="lab-tab" data-dim="2">2D 卷积（RGB 图像）</button>
+              <button type="button" class="lab-tab active" data-dim="3">3D 卷积（CT / 视频）</button>
+            </div>
+            <div class="ctrl-group"><label>边长 $n$: <strong id="s5-n-v">14</strong></label><input type="range" id="s5-n" min="10" max="24" step="2" value="14"></div>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">$f$:
+              <select id="s5-f" class="btn" style="padding:4px 8px;">
+                <option value="3">3</option>
+                <option value="5" selected>5 (原书)</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">层1核:
+              <select id="s5-c1" class="btn" style="padding:4px 8px;">
+                <option value="8">8</option>
+                <option value="16" selected>16</option>
+                <option value="32">32</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">层2核:
+              <select id="s5-c2" class="btn" style="padding:4px 8px;">
+                <option value="16">16</option>
+                <option value="32" selected>32</option>
+                <option value="64">64</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-1d3d" width="760" height="290"></canvas>
+            <div class="canvas-cap" id="s5-cap">1D、2D、3D 遵循完全统一的通道匹配定律：核的通道维必等于输入通道数，输出通道数必等于滤波器个数！</div>
+          </div>
+          <div class="readout-row" id="s5-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 3D 医疗 CT 卷积维度与权重计算</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          对一个 $14 \times 14 \times 14 \times 1$ 的 3D 医疗 CT 扫描体数据连续施加两层 Valid 3D 卷积（$p=0,\; s=1$）：第 1 层含 $16$ 个 $5 \times 5 \times 5 \times 1$ 滤波器，第 2 层含 $32$ 个 $5 \times 5 \times 5 \times 16$ 滤波器。请依次算出：（1）第 1 层输出立方体的空间边长；（2）第 2 层输出立方体的空间边长；（3）第 1 层的总权重个数（不含偏置）。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）第 1 层输出边长 $=$ <input type="text" id="in-ex5-o1" placeholder="整数"></label>
+          <label class="ex-field">（2）第 2 层输出边长 $=$ <input type="text" id="in-ex5-o2" placeholder="整数"></label>
+          <label class="ex-field">（3）第 1 层权重数 $=$ <input type="text" id="in-ex5-p" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 第四门课收官贯通</p>
+        <h2>全章综合挑战 &amp; 人脸识别与风格迁移速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 工程部署与算法细节全景辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          综合评估以下关于人脸识别与神经风格迁移的工程论断，哪一项<strong>全部正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 训练 Triplet Loss 时，从数据集中完全随机抽样 $(A, P, N)$ 是收敛最快、梯度最有效的策略</button>
+          <button type="button" class="ex-choice" data-val="1">B. 因为门禁部署时只需每人 1 张照片，所以训练 FaceNet 时数据库里也只需每人提供 1 张照片即可构成三元组</button>
+          <button type="button" class="ex-choice" data-val="2">C. 训练 FaceNet 需为同一人准备多张照片并重点挖掘 $d(A,P)\approx d(A,N)$ 的难三元组；部署时可预存所有员工的 128 维编码节省算力；神经风格迁移对多层加权计算 Gram 风格代价往往效果更佳</button>
+          <button type="button" class="ex-choice" data-val="3">D. 3D 卷积只能用于处理静态 RGB 彩色图片，不能用于医疗 CT 或视频动作识别</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第四门课第 4 周核心方程速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>主题</th><th>核心数学公式</th><th>设计动机与工程贴士</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Siamese 距离</td><td>$d(x^{(1)}, x^{(2)}) = \|f(x^{(1)}) - f(x^{(2)})\|_2^2 \le \tau$</td><td>共享权重编码器解决 One-Shot 与新员工免重训入库；库编码预先计算</td></tr>
+            <tr><td>Triplet 损失</td><td>$\max\bigl(\|f(A)-f(P)\|^2 - \|f(A)-f(N)\|^2 + \alpha,\; 0\bigr)$</td><td>间隔 $\alpha$ 防全零坍缩；必须挖掘 $d(A,P)\approx d(A,N)$ 难三元组</td></tr>
+            <tr><td>二分类验证</td><td>$\hat{y} = \sigma\bigl(\sum_k w_k |f(x^{(i)})_k - f(x^{(j)})_k| + b\bigr)$</td><td>成对样本监督学习替代 Triplet 损失</td></tr>
+            <tr><td>内容代价</td><td>$J_{\text{content}}^{[l]}(C,G) = \frac{1}{2}\|a^{[l](C)} - a^{[l](G)}\|^2$</td><td>选中间层 $l$；更新对象是生成图像 $G$ 的像素而非网络权重</td></tr>
+            <tr><td>Gram 风格矩阵</td><td>$G_{kk'}^{[l]} = \sum_i\sum_j a_{ijk}^{[l]} a_{ijk'}^{[l]} \in \mathbb{R}^{n_c^{[l]}\times n_c^{[l]}}$</td><td>刻画通道间共现频率；多层 $\sum_l \lambda^{[l]} J_{\text{style}}^{[l]}$ 效果最佳</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第四门课《卷积神经网络》全四周圆满收官！</strong>本章依据《Deeplearning 深度学习笔记 v5.72》第 505–546 页（§4.1–§4.11）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c4w3/">← 上一章：C4W3 目标检测</a>
+          <a class="btn primary" href="../c5w1/">迈入第五门课：C5W1《循环序列模型》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

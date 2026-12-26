@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 周：深度学习引言 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第一门课第 1 周完整交互式教材：AI 是新的电力与 5 门课全景、单神经元 ReLU 与多特征房价网络、监督学习架构选型与结构化/非结构化数据、数据×规模×算力崛起定律、ReLU vs Sigmoid 训练加速与 Idea→Code→Experiment 迭代循环。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../ch02/" style="color:var(--blue);">下一章：第 2 周 神经网络的编程基础 →</a>
+      <div>
+        <p class="sb-title">深度学习引言</p>
+        <p class="sb-sub">Course 1 · Week 1 · §1.1–§1.6</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>AI 是新的电力与课程全景（§1.1）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>什么是神经网络与 ReLU（§1.2）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>监督学习、架构与数据类型（§1.3）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>为什么深度学习会兴起？（§1.4）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>课程路线、资源与本章速查（§1.5–1.6）</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 5</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 01 · WEEK 01 · 对应原书 p.13–29（6 节全涵盖）</div>
+      <h1>深度学习引言</h1>
+      <p class="en-title">Introduction to Deep Learning — Neurons, Supervised Architectures &amp; Scaling Drivers</p>
+      <p class="lead">
+        神经网络的数学思想其实已经诞生了数十年，为什么直到今天才像“新的电力”一样重塑互联网、医疗、教育与自动驾驶？本章从最朴素的<strong>单神经元 ReLU 房价预测器</strong>出发，用乐高积木的方式搭出多特征神经网络，系统梳理 <strong>Standard NN / CNN / RNN / 混合架构</strong>与<strong>结构化 vs 非结构化数据</strong>的选型规律，并亲手验证驱动深度学习爆发的三大核心引擎：<strong>数据规模（Data）、计算力（Computation）与算法创新（Algorithms）</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§1.1–§1.6</b> 全部 6 节</span>
+        <span class="hero-stat"><b>4</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>5</b> 道自动判题实算练习</span>
+        <span class="hero-stat">零前置门槛 · <b>纯直觉与实算入门</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §1.1 欢迎：AI 是新的电力与 5 门专项课程全景
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §1.1（p.13–15）</p>
+        <h2>AI 是新的电力：深度学习正在改变哪些世界？</h2>
+      </div>
+
+      <p>
+        大约一百年前，社会的电气化从根本上重塑了交通运输、制造业、医疗保健与通讯等每一个支柱行业。吴恩达在开篇提出了一个传颂至今的判断：<strong>人工智能（AI）就是新时代的电力</strong>——而 AI 各个分支中发展最迅猛、驱动力最强的核心技术，正是<strong>深度学习（Deep Learning）</strong>。
+      </p>
+
+      <ul>
+        <li><strong>重塑传统互联网核心业务</strong>：网络搜索引擎、大规模在线广告精准投放；</li>
+        <li><strong>催生跨行业新产品与新企业</strong>：医学影像辅助诊断（如读取 X 光片）、个性化教育、精准农业、自动驾驶汽车等。</li>
+      </ul>
+
+      <h3>1.1 《深度学习专项课程》五门课全景地图</h3>
+      <p>
+        整套专项课程由 5 门循序渐进的课程组成（每门持续 2–4 周），从最底层的神经元矩阵运算一直打通到计算机视觉与序列语言模型：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>课程编号与名称</th><th>时长</th><th>核心内容与工程能力目标</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第一门课</strong><br>神经网络和深度学习</td>
+              <td>4 周</td>
+              <td>掌握神经网络与深度学习基础，亲手搭建并训练深层神经网络，课程结尾完成<strong>“识别猫”</strong>深度图像分类器。</td>
+            </tr>
+            <tr>
+              <td><strong>第二门课</strong><br>改善深层神经网络</td>
+              <td>3 周</td>
+              <td>深度学习工程实战：超参数调试、正则化、诊断偏差（Bias）与方差（Variance），以及 Momentum、Adam 等高级优化算法。</td>
+            </tr>
+            <tr>
+              <td><strong>第三门课</strong><br>结构化机器学习项目</td>
+              <td>2 周</td>
+              <td>业界独有的系统策略（极少在传统大学课堂讲授）：训练/验证/测试集划分策略、处理训练与测试数据分布不匹配、判断是否采用端到端深度学习（End-to-End Deep Learning）。</td>
+            </tr>
+            <tr>
+              <td><strong>第四门课</strong><br>卷积神经网络（CNNs）</td>
+              <td>4 周</td>
+              <td>攻克计算机视觉与图像领域的核心架构，搭建目标识别、检测与图像理解模型。</td>
+            </tr>
+            <tr>
+              <td><strong>第五门课</strong><br>序列模型（Sequence Models）</td>
+              <td>3 周</td>
+              <td>掌握循环神经网络（RNN）与长短期记忆网络（LSTM），应用于自然语言处理（单词序列）、语音识别与音乐编曲等序列任务。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §1.2 什么是神经网络？单神经元 ReLU 到多特征网络
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §1.2（p.16–19）</p>
+        <h2>什么是神经网络？从单神经元 ReLU 到乐高积木式堆叠</h2>
+      </div>
+
+      <p>
+        “深度学习”这个术语通常用来指训练神经网络（尤其是大规模神经网络）的过程。要建立对神经网络最本质的直觉，最好的起点是一个只有 6 栋房屋的<strong>房价预测问题</strong>：给定房屋面积 $x$（平方米或平方英尺），预测它的售价 $y$。
+      </p>
+
+      <h3>2.1 最简单的神经网络：单个 ReLU 神经元</h3>
+      <p>
+        如果用传统线性回归拟合一条直线 $y = w x + b$，当面积非常小时直线会穿破横轴，荒谬地预测出<strong>负价格</strong>。既然房价永远不可能小于零，我们只需把这条直线在零以下的部分“折平”贴在横轴上——这就是神经网络文献中最核心的激活函数 <strong>ReLU（Rectified Linear Unit，修正线性单元）</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">单神经元 ReLU 房价预测模型（§1.2）</span>
+        $$\hat{y} = \operatorname{ReLU}(w x + b) = \max\bigl(0,\; w x + b\bigr)$$
+        <p class="eq-note">
+          英文 <em>rectify</em>（修正/整流）在这里的含义就是取 $\max(0, z)$：当线性组合 $z = w x + b \le 0$ 时强制截断为 $0$；当 $z > 0$ 时保持直线增长。把输入 $x$ 送入一个小圆圈（单个神经元）并输出价格 $\hat{y}$，就构成了世界上最简单的神经网络。
+        </p>
+      </div>
+
+      <h3>2.2 像搭乐高积木一样：多特征房价预测网络</h3>
+      <p>
+        单个神经元就像一块乐高积木，把多个神经元叠加组合就能拼出更强大的神经网络。假设除了房屋面积，我们还有更多特征：<strong>面积（Size）</strong>、<strong>卧室数量（Bedrooms）</strong>、<strong>邮政编码（Zip Code）</strong> 与 <strong>区域富裕程度（Wealth）</strong>，共同构成 4 维输入 $x$：
+      </p>
+      <ul>
+        <li>房屋面积与卧室数量，直觉上共同决定了房子能容纳多大的<strong>家庭人口规模（Family Size）</strong>；</li>
+        <li>邮政编码能反映社区的<strong>步行化程度（Walkability）</strong>（是否方便步行去杂货店或学校）；</li>
+        <li>邮政编码结合区域富裕程度，可以估测附近<strong>学校的质量（School Quality）</strong>；</li>
+        <li>最终，家庭人口、步行化程度与学校质量这三个隐藏特征汇总，决定买家愿意支付的<strong>房价 $y$</strong>。</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">神经网络真正的“神奇之处”：全连接 + 自动发现中间特征</div>
+        <p>
+          在实际构建神经网络时，我们<strong>并不需要人工规定</strong>“第 1 个隐藏节点只能连面积和卧室，专门算家庭人口”。相反，输入层的全部 4 个特征会与中间每一个隐藏节点<strong>紧密连接（全连接）</strong>。你只需喂给网络足够多的 $(x, y)$ 训练样本，网络就会自动决定每个隐藏单元应该提取什么语义特征，从而学会从 $x$ 到 $y$ 的精准映射！
+        </p>
+      </div>
+
+      <!-- LAB 1: 单神经元 ReLU 房价预测器 → 多特征房价网络 -->
+      <div class="lab" id="lab-house">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">单神经元 ReLU 房价预测器 → 多特征乐高神经网络</h4>
+            <p class="lab-sub">在<strong>单神经元模式</strong>下拖动面积 $x$ 与斜率/截距，对比直线负价格与 ReLU 零折点；切换到<strong>多特征模式</strong>，调节 4 项房屋特征并点击隐藏节点，实时观察隐藏语义激活与最终房价计算！</p>
+          </div>
+          <div class="lab-tabs" id="h-mode-tabs">
+            <button class="lab-tab active" data-hmode="single">模式 A：单神经元 ReLU</button>
+            <button class="lab-tab" data-hmode="multi">模式 B：4→3→1 多特征网络</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Mode A: Single Neuron -->
+          <div id="h-panel-single">
+            <div class="lab-controls">
+              <label class="ctrl">房屋面积 $x$ ($\text{m}^2$)：<input type="range" id="h-x" min="10" max="250" step="5" value="120"><output id="h-x-v">120</output></label>
+              <label class="ctrl">斜率 $w$：<input type="range" id="h-w" min="0.1" max="1.0" step="0.05" value="0.40"><output id="h-w-v">0.40</output></label>
+              <label class="ctrl">偏置 $b$：<input type="range" id="h-b" min="-50" max="20" step="2" value="-20"><output id="h-b-v">-20</output></label>
+              <button class="btn" data-hpreset="small">极小面积（触发 0 截断）</button>
+              <button class="btn amber" data-hpreset="kink">恰好折点 $z=0$</button>
+              <button class="btn" data-hpreset="large">正常大户型</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-house-single" width="760" height="295"></canvas>
+              <div class="canvas-cap" id="h-single-cap">拖动滑块观察红色虚线（纯线性回归）如何跌入负房价，而蓝色粗线（ReLU 神经元）在零处平滑折平。</div>
+            </div>
+            <div class="readout-row" id="h-single-metrics"></div>
+          </div>
+
+          <!-- Mode B: Multi-Feature Network -->
+          <div id="h-panel-multi" style="display:none;">
+            <div class="lab-controls">
+              <label class="ctrl">面积 Size ($\text{m}^2$)：<input type="range" id="hm-size" min="40" max="260" step="5" value="140"><output id="hm-size-v">140</output></label>
+              <label class="ctrl">卧室数 Bedrooms：<input type="range" id="hm-bed" min="1" max="6" step="1" value="3"><output id="hm-bed-v">3</output></label>
+              <label class="ctrl">邮编便利 Zip：<input type="range" id="hm-zip" min="1" max="10" step="1" value="7"><output id="hm-zip-v">7</output></label>
+              <label class="ctrl">富裕度 Wealth：<input type="range" id="hm-wealth" min="1" max="10" step="1" value="8"><output id="hm-wealth-v">8</output></label>
+              <button class="btn primary" id="hm-conn-btn">当前：全连接网络（点击切直觉主干）</button>
+            </div>
+            <div class="canvas-frame">
+              <svg id="svg-house-multi" viewBox="0 0 780 315" aria-label="多特征房价预测神经网络"></svg>
+              <div class="canvas-cap" id="h-multi-cap">悬停或点击中间 3 个隐藏语义节点（家庭人口 / 步行化 / 学校质量），查看该 ReLU 节点的实时输入加权与输出。</div>
+            </div>
+            <div class="readout-row" id="h-multi-metrics"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 1: Real numerical ReLU calculation -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 05 · 单神经元 ReLU 房价数值计算</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知某单神经元 ReLU 房价模型为 $\hat{y} = \max(0,\; 0.4 x - 20)$（其中 $x$ 为房屋面积，单位 $\text{m}^2$；$\hat{y}$ 为预测房价，单位：万元）。请分别计算：<br>
+          ① 当房屋面积 $x = 120\,\text{m}^2$ 时，神经网络输出的预测房价 $\hat{y}_1$ 是多少万元？<br>
+          ② 当输入一个极小的储物间面积 $x = 30\,\text{m}^2$ 时，经 ReLU 截断后的预测房价 $\hat{y}_2$ 是多少万元？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$\hat{y}_1\;(x=120) =$ <input type="text" id="in-ex1-y1" placeholder="万元"></label>
+          <label class="ex-field">$\hat{y}_2\;(x=30) =$ <input type="text" id="in-ex1-y2" placeholder="万元"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §1.3 神经网络的监督学习：架构选型与数据结构
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §1.3（p.20–23）</p>
+        <h2>神经网络的监督学习：经典应用、架构选型与数据类型</h2>
+      </div>
+
+      <p>
+        神经网络家族包含多种不同形态，但截至目前，由神经网络创造的<strong>绝大多数经济价值</strong>都来自同一类机器学习范式——<strong>监督学习（Supervised Learning）</strong>：聪明地选定业务中的输入 $x$ 与标签输出 $y$，再借助神经网络拟合高质量映射 $x \mapsto y$。
+      </p>
+
+      <h3>3.1 六大高价值应用与神经网络架构选型图谱</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>应用场景</th><th>输入 $x$</th><th>输出 $y$</th><th>常用网络架构</th><th>数据类型</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>房地产估价</strong></td>
+              <td>面积、卧室数、邮编等房屋特征</td>
+              <td>预测房价</td>
+              <td><strong>Standard NN</strong>（标准全连接）</td>
+              <td>结构化数据</td>
+            </tr>
+            <tr>
+              <td><strong>在线广告</strong><br><span style="font-size:12px;color:var(--soft);">当前最盈利领域之一</span></td>
+              <td>广告信息 + 用户信息（年龄等）</td>
+              <td>是否点击（0 / 1）</td>
+              <td><strong>Standard NN</strong>（标准全连接）</td>
+              <td>结构化数据</td>
+            </tr>
+            <tr>
+              <td><strong>照片打标签</strong><br><span style="font-size:12px;color:var(--soft);">计算机视觉</span></td>
+              <td>原始图像像素矩阵</td>
+              <td>1–1000 物体类别索引</td>
+              <td><strong>CNN</strong>（卷积神经网络）</td>
+              <td>非结构化数据</td>
+            </tr>
+            <tr>
+              <td><strong>语音识别</strong></td>
+              <td>音频片段（一维时间序列）</td>
+              <td>对应的文字转录</td>
+              <td><strong>RNN</strong>（循环神经网络）</td>
+              <td>非结构化数据</td>
+            </tr>
+            <tr>
+              <td><strong>机器翻译</strong></td>
+              <td>英文句子（逐词出现的序列）</td>
+              <td>中文句子</td>
+              <td><strong>RNN</strong>（及其复杂变体）</td>
+              <td>非结构化数据</td>
+            </tr>
+            <tr>
+              <td><strong>自动驾驶</strong></td>
+              <td>前方摄像头图像 + 雷达传感器信息</td>
+              <td>马路上其他车辆的精确位置</td>
+              <td><strong>Hybrid / Custom NN</strong>（混合定制架构）</td>
+              <td>多模态/非结构化</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2 结构化数据 vs 非结构化数据：别忽略短期商业金矿</h3>
+      <ul>
+        <li><strong>结构化数据（Structured Data）</strong>：本质是规整的数据库表格，每一列特征都有清晰明确的定义，如房价表中的“面积、卧室数”或广告系统里的“用户年龄、广告类别”。</li>
+        <li><strong>非结构化数据（Unstructured Data）</strong>：指原始音频信号、图像中的每个像素值、或文本中的单个单词。人类历经演化天生擅长理解视觉与声音，但历史上计算机对这类数据几乎束手无策。</li>
+      </ul>
+
+      <div class="callout good">
+        <div class="callout-title">媒体聚光灯之外的真相（§1.3 重要商业洞察）</div>
+        <p>
+          因为人类天生直观理解图像和语音，媒体报道的深度学习奇迹大多聚焦在<strong>非结构化数据</strong>（比如“神经网络认出了一只猫”）。但事实上，神经网络在短期内创造的大量真金白银同样来自<strong>结构化数据</strong>——更精准的在线广告系统、更好的推荐引擎以及更强的企业大数据预测能力。本课程所学的技术对结构化与非结构化数据<strong>完全通用</strong>。
+        </p>
+      </div>
+
+      <!-- LAB 2: 监督学习架构选型与结构化 vs 非结构化数据映射器 -->
+      <div class="lab" id="lab-sup">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">监督学习架构选型器 &amp; 结构化/非结构化数据映射实验</h4>
+            <p class="lab-sub">在<strong>全景浏览器</strong>中点击 6 大经典应用，直观拆解从输入 $x$、架构内部机制到输出 $y$ 的完整数据流；切换到<strong>选型挑战模式</strong>，测试你能否为真实项目秒选正确的数据类型与网络架构！</p>
+          </div>
+          <div class="lab-tabs" id="sup-mode-tabs">
+            <button class="lab-tab active" data-smode="explore">全景架构浏览器</button>
+            <button class="lab-tab" data-smode="quiz">实战选型挑战（6 题）</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div id="sup-panel-explore">
+            <div class="lab-controls" id="sup-app-btns">
+              <button class="btn active-btn" data-app="realestate">房地产估价</button>
+              <button class="btn" data-app="ads">在线广告 CTR</button>
+              <button class="btn" data-app="photo">照片打标签 (CNN)</button>
+              <button class="btn" data-app="speech">语音识别 (RNN)</button>
+              <button class="btn" data-app="translate">机器翻译 (RNN)</button>
+              <button class="btn amber" data-app="driving">自动驾驶 (Hybrid)</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-sup-flow" width="760" height="275"></canvas>
+              <div class="canvas-cap" id="sup-cap">点击上方不同应用场景，观察输入特征形态、网络架构拓扑与监督输出之间的对应关系。</div>
+            </div>
+            <div class="readout-row" id="sup-metrics"></div>
+          </div>
+
+          <div id="sup-panel-quiz" style="display:none;">
+            <div class="callout info" style="margin-top:0;">
+              <div class="callout-title" style="justify-content:space-between;">
+                <span>场景诊断任务</span>
+                <span id="sup-q-score" style="font-family:var(--font-mono);color:var(--green);">已通关：0 / 6</span>
+              </div>
+              <p id="sup-q-prompt" style="font-weight:600;color:var(--ink);margin:0;"></p>
+            </div>
+            <div class="lab-controls">
+              <span style="font:600 13px/1 var(--font-mono);color:var(--soft);">① 数据类型：</span>
+              <button class="btn" data-qdtype="structured">结构化数据</button>
+              <button class="btn" data-qdtype="unstructured">非结构化 / 多模态数据</button>
+            </div>
+            <div class="lab-controls">
+              <span style="font:600 13px/1 var(--font-mono);color:var(--soft);">② 首选架构：</span>
+              <button class="btn" data-qarch="std">Standard NN</button>
+              <button class="btn" data-qarch="cnn">CNN 卷积网络</button>
+              <button class="btn" data-qarch="rnn">RNN 循环网络</button>
+              <button class="btn" data-qarch="hybrid">Hybrid 混合定制</button>
+              <button class="btn primary" id="sup-q-check" style="margin-left:auto;">提交诊断</button>
+              <button class="btn" id="sup-q-next">下一场景 →</button>
+            </div>
+            <div class="ex-fb" id="sup-q-fb"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 2: Supervised-learning architecture matching -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 05 · 监督学习架构选型匹配</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          根据 §1.3 的架构选型规律，依次为以下 4 项任务选择最匹配的神经网络架构：① 在线广告点击预测、② 图像照片打标签、③ 音频语音识别与机器翻译、④ 自动驾驶（融合图像与雷达），完全正确的组合是？
+        </p>
+        <div class="ex-choices" id="ch-ex2">
+          <button type="button" class="ex-choice" data-val="0">A. ① CNN、② Standard NN、③ RNN、④ RNN</button>
+          <button type="button" class="ex-choice" data-val="1">B. ① Standard NN、② CNN、③ RNN、④ Hybrid / Custom 混合定制网络</button>
+          <button type="button" class="ex-choice" data-val="2">C. ① RNN、② CNN、③ Standard NN、④ CNN</button>
+          <button type="button" class="ex-choice" data-val="3">D. ① Standard NN、② RNN、③ CNN、④ Standard NN</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+
+      <!-- Exercise 3: Structured vs Unstructured data -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 05 · 结构化 vs 非结构化数据辨析</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于结构化数据（Structured Data）与非结构化数据（Unstructured Data），下列哪项陈述准确反映了 §1.3 的核心结论？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. 神经网络只对图像、音频等非结构化数据有效，对数据库表格类结构化数据没有商业价值</button>
+          <button type="button" class="ex-choice" data-val="1">B. 图像像素与原始文本属于结构化数据，因为它们都可以存储成矩阵</button>
+          <button type="button" class="ex-choice" data-val="2">C. 房屋面积、卧室数、用户年龄属于特征定义清晰的结构化数据；原始音频、图像像素、文本单词属于非结构化数据；深度学习在两类数据上都能创造巨大价值</button>
+          <button type="button" class="ex-choice" data-val="3">D. 人类天生更擅长解读数据库表格，而传统计算机历史上一直擅长解读图像和语音</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §1.4 为什么深度学习会兴起？规模定律与三大驱动力
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §1.4（p.24–27）</p>
+        <h2>为什么深度学习会兴起？规模（Scale）与三大核心引擎</h2>
+      </div>
+
+      <p>
+        既然神经网络的基本原理几十年前就已提出，为何直到近十余年才真正爆发？吴恩达将背后的推动力归结为铁三角：<strong>数据规模（Data）、计算能力（Computation）与算法创新（Algorithms）</strong>。
+      </p>
+
+      <h3>4.1 规模定律（Scale）：海量带标签数据 $m$ × 大型神经网络</h3>
+      <p>
+        用小写字母 $m$ 表示<strong>带标签训练样本的数量</strong>（每个样本同时包含输入 $x$ 和标签 $y$）。将算法性能（例如广告点击率准确率、垃圾邮件识别率、自动驾驶定位精度）绘制成数据量 $m$ 的函数，会呈现深度学习史上最具标志性的四条曲线：
+      </p>
+      <ul>
+        <li><strong>传统机器学习算法（如 SVM、逻辑回归）</strong>：早期随数据增多性能上升，但很快触及<strong>高原瓶颈（Plateau）</strong>——即使再给 100 倍的数据，它们也不知道如何消化；</li>
+        <li><strong>小型 → 中型 → 大型神经网络</strong>：随着隐藏单元数、参数量和连接规模逐级放大，性能天花板被一层层掀开，在大数据区持续攀升。</li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="callout-title">别忽略曲线最左侧：小数据区（Small $m$）的真相！</div>
+        <p>
+          在横轴最左侧（训练集 $m$ 较小）的区域里，各类算法的强弱排序<strong>并不是严格固定的</strong>——最终表现往往取决于你的<strong>特征工程（Feature Engineering）</strong>水平与调参细节。例如，在小样本上配有精妙手工特征的 SVM 完全可能反超神经网络！只有在右侧 $m$ 非常庞大时，<strong>足够大的神经网络 + 海量数据</strong>才会展现出压倒性的规模红利。
+        </p>
+      </div>
+
+      <h3>4.2 算法创新与“想法 → 代码 → 实验”的飞轮效应</h3>
+      <p>
+        数字化社会（网页、手机应用、廉价摄像头、加速度计与物联网传感器）源源不断地制造数据，GPU 与高速互联硬件突破了算力瓶颈；而<strong>算法创新</strong>同样至关重要——且许多重大算法突破的本质，都是让神经网络<strong>算得更快</strong>：
+      </p>
+      <ol>
+        <li><strong>经典案例：Sigmoid → ReLU 加速梯度下降</strong>。在 Sigmoid 曲线两端极其平坦的饱和区域，函数梯度（斜率）几乎为 $0$，导致梯度下降参数更新龟速爬行；换成 ReLU 后，正半轴所有输入的梯度恒为 $1$（负半轴为 $0$），不会像 Sigmoid 那样在正区逐渐消失，从而让梯度下降运行得快得多！</li>
+        <li><strong>深层收益：高频闭环迭代</strong>。构建高性能神经网络高度依赖经验与直觉——不断重复 <strong>Idea（想法）→ Code（代码）→ Experiment（实验）→ 改进 Idea</strong> 的闭环。如果一次训练需要 1 个月，你一季度只能试 3 个想法；当算力与算法把训练缩短到 1 天甚至 10 分钟时，研究者和整个深度学习社群的创新速度就会呈数量级爆发！</li>
+      </ol>
+
+      <!-- LAB 3: Data × Scale × Computation 性能曲线 & 迭代飞轮实验室 -->
+      <div class="lab" id="lab-scale">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">深度学习为何崛起：Data × Scale × Computation 性能曲线实验室</h4>
+            <p class="lab-sub">左侧重现吴恩达经典规模曲线：拖动带标签样本规模 $m$，对比传统 ML 的高原瓶颈与大网络的持续攀升（可勾选“小数据强特征工程”验证左侧反超）；右侧体验算力升级如何引爆 <strong>Idea → Code → Experiment</strong> 迭代飞轮！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">带标签数据量 $\log_{10} m$：<input type="range" id="sc-m" min="2.0" max="7.0" step="0.05" value="5.5"><output id="sc-m-v">3.2×10⁵</output></label>
+            <label class="ctrl" style="cursor:pointer;"><input type="checkbox" id="sc-fe" checked style="accent-color:var(--amber);"> 小数据区开启 SVM 强特征工程</label>
+            <label class="ctrl">研发周期（天）：<input type="range" id="sc-days" min="7" max="90" step="1" value="30"><output id="sc-days-v">30 天</output></label>
+          </div>
+          <div class="lab-controls">
+            <span style="font:600 12.5px/1 var(--font-mono);color:var(--soft);">算力硬件配置：</span>
+            <div class="lab-tabs" id="sc-comp-tabs">
+              <button class="lab-tab" data-comp="cpu1">早期单核 CPU（30天/轮）</button>
+              <button class="lab-tab" data-comp="cpu8">多核 CPU（3天/轮）</button>
+              <button class="lab-tab active" data-comp="gpu1">现代单 GPU（6小时/轮）</button>
+              <button class="lab-tab" data-comp="gpu8">GPU 集群（10分钟/轮）</button>
+            </div>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-scale-law" width="420" height="300"></canvas>
+              <div class="canvas-cap">经典规模定律图：红 传统 ML · 橙 小型 NN · 蓝 中型 NN · 绿 大型 NN</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-scale-cycle" width="340" height="300"></canvas>
+              <div class="canvas-cap">Idea → Code → Experiment 闭环效率可视化</div>
+            </div>
+          </div>
+          <div class="canvas-cap" id="sc-cap" style="border:1px solid var(--border);border-radius:8px;margin-top:10px;"></div>
+          <div class="readout-row" id="sc-metrics"></div>
+        </div>
+      </div>
+
+      <!-- LAB 4: ReLU vs Sigmoid 早期训练速度直觉对比 -->
+      <div class="lab" id="lab-relu">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">算法创新直觉实验室：Sigmoid 梯度平坦区 vs ReLU 极速梯度下降</h4>
+            <p class="lab-sub">固定目标输出 $y^* = 0.1$，从同一初始位置 $z_0$ 出发同步运行真实梯度下降。观察在正区（如 $z_0 = +3.6$）时，Sigmoid 如何在平坦斜率中龟速挪动，而 ReLU 凭恒定斜率 $1$ 瞬间收敛（也可切到负区 $z_0 = -2.5$ 验证 ReLU 负半轴零梯度）！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">起点 $z_0$：<input type="range" id="rs-z0" min="-4.0" max="5.0" step="0.1" value="3.6"><output id="rs-z0-v">+3.6</output></label>
+            <label class="ctrl">学习率 $\alpha$：<input type="range" id="rs-lr" min="0.05" max="0.50" step="0.05" value="0.25"><output id="rs-lr-v">0.25</output></label>
+            <button class="btn primary" id="rs-run">同步训练 60 步</button>
+            <button class="btn" id="rs-step">单步 +1</button>
+            <button class="btn" id="rs-reset">重置起点</button>
+          </div>
+          <div class="lab-controls">
+            <span style="font:600 12.5px/1 var(--font-mono);color:var(--soft);">快捷实验场景：</span>
+            <button class="btn amber" data-rsz="3.6">正饱和区 z₀ = +3.6（经典对比）</button>
+            <button class="btn" data-rsz="0.5">中心非饱和区 z₀ = +0.5</button>
+            <button class="btn" style="color:var(--red);border-color:var(--red-bd);" data-rsz="-2.5">负半区 z₀ = −2.5（观察 ReLU 0 梯度）</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-rs-curve" width="380" height="280"></canvas>
+              <div class="canvas-cap">函数曲线与当前切线斜率：蓝 Sigmoid · 橙 ReLU（实心球随训练滑动）</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-rs-race" width="380" height="280"></canvas>
+              <div class="canvas-cap">归一化残余误差 $|a(t)-y^*| / |a(0)-y^*|$ 下降竞速曲线（越快跌到 0% 越好）</div>
+            </div>
+          </div>
+          <div class="canvas-cap" id="rs-cap" style="border:1px solid var(--border);border-radius:8px;margin-top:10px;"></div>
+          <div class="readout-row" id="rs-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4: Scaling Laws -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 05 · 规模定律与小/大数据区规律</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          观察 §1.4 中“带标签训练样本规模 $m$ — 算法性能”经典曲线，下列哪一项判断最为严谨准确？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. 无论数据量 $m$ 多小，大型神经网络的性能永远绝对碾压传统机器学习（如 SVM）</button>
+          <button type="button" class="ex-choice" data-val="1">B. 只要训练数据 $m$ 足够多，传统逻辑回归和 SVM 就能像大型神经网络一样无限持续提升性能</button>
+          <button type="button" class="ex-choice" data-val="2">C. 当 $m$ 很小时，算法优劣未明确拉开，特征工程往往决定胜负；当 $m$ 非常庞大时，只有同时扩大神经网络规模（Large NN），性能才能突破传统算法高原并持续提升</button>
+          <button type="button" class="ex-choice" data-val="3">D. 横轴的 $m$ 只要求无标签原始数据多，不需要对应标签 $y$</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+
+      <!-- Exercise 5: Algorithmic Drivers -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 05 · 算法创新与迭代加速机制</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在 §1.4 探讨深度学习崛起的三大驱动力（Data / Computation / Algorithms）时，将激活函数从 Sigmoid 替换为 ReLU 为何被视作标志性的算法创新？而更快的计算速度除了能训练更大模型外，还带来了什么深层收益？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. ReLU 在正半轴梯度恒为 1，避免了 Sigmoid 平坦区梯度接近 0 导致的梯度下降停滞，从而极大加速训练；更快的计算大幅压缩“想法 → 代码 → 实验”的迭代周期，使研究者能高频验证更多创意</button>
+          <button type="button" class="ex-choice" data-val="1">B. ReLU 能把任意输出严格压缩到 $(0, 1)$ 概率区间；快速计算唯一的作用是省电</button>
+          <button type="button" class="ex-choice" data-val="2">C. ReLU 在整个实数轴上的梯度处处等于 1；快速计算能彻底省去写代码与做实验的环节</button>
+          <button type="button" class="ex-choice" data-val="3">D. ReLU 消除了对训练数据的需求，使得小数据集也能媲美海量数据</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §1.5–§1.6 关于这门课、课程资源与全章速查表
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §1.5–§1.6（p.28–29）</p>
+        <h2>第一门课四周路线图、课程资源与第 1 周速查表</h2>
+      </div>
+
+      <h3>5.1 第一门课《神经网络和深度学习》四周学习地图（§1.5）</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>周次</th><th>主题</th><th>核心收获与练习安排</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第 1 周（本周）</strong></td>
+              <td>深度学习引言</td>
+              <td>建立神经网络、监督学习架构与崛起驱动力的全局直觉；原课程每周结尾配有 10 道选择题自测（可反复尝试直至全部理解）。</td>
+            </tr>
+            <tr>
+              <td><strong>第 2 周（下周）</strong></td>
+              <td>神经网络的编程基础</td>
+              <td>学习逻辑回归作为神经网络视角、计算图与向量化高效实现，正式开启亲手编码的编程实践。</td>
+            </tr>
+            <tr>
+              <td><strong>第 3 周</strong></td>
+              <td>浅层神经网络</td>
+              <td>掌握单隐藏层神经网络的前向传播、四大激活函数、6 步反向传播与随机初始化破缺对称性。</td>
+            </tr>
+            <tr>
+              <td><strong>第 4 周</strong></td>
+              <td>深层神经网络</td>
+              <td>将单隐层推广到任意 $L$ 层深层网络，核对深层矩阵维度并构建可实际运行的深度模型。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.2 课程讨论与官方联系资源（§1.6）</h3>
+      <p>
+        原课程特别强调<strong>学习社群的力量</strong>：当你对概念存疑、希望与同学或教学团队探讨问题、汇报笔记勘误，或者想要主动解答同学疑惑时，<strong>课程论坛（Discussion Forums）</strong>是最高效的交流平台。针对不同场景的官方联系渠道如下：
+      </p>
+      <ul>
+        <li><strong>一般建议与课程反馈</strong>：<code>feedback@deeplearning.ai</code></li>
+        <li><strong>企业级员工深度学习培训合作</strong>：<code>enterprise@deeplearning.ai</code></li>
+        <li><strong>高校与学术机构课程合作</strong>：<code>academic@deeplearning.ai</code></li>
+      </ul>
+
+      <h3>5.3 第 1 周核心概念一页速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>核心主题</th><th>关键公式 / 符号</th><th>一句话核心记忆</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ReLU 神经元</td>
+              <td>$\operatorname{ReLU}(z) = \max(0, z)$</td>
+              <td>负区归零截断、正区线性增长，神经网络的乐高基础单元。</td>
+            </tr>
+            <tr>
+              <td>隐藏层全连接</td>
+              <td>$x \to \text{Hidden} \to \hat{y}$</td>
+              <td>无需手工定义隐藏单元语义，数据充足时网络自动学出中间特征。</td>
+            </tr>
+            <tr>
+              <td>架构匹配口诀</td>
+              <td>表→Std · 图→CNN · 序→RNN</td>
+              <td>结构化表格用标准 NN，图像用 CNN，音频/文本序列用 RNN，多模态定制 Hybrid。</td>
+            </tr>
+            <tr>
+              <td>崛起铁三角</td>
+              <td>Data ($m$) × Compute × Algorithms</td>
+              <td>海量带标签样本 + 大网络规模 + 提速算法（如 ReLU）共同引爆深度学习。</td>
+            </tr>
+            <tr>
+              <td>科研迭代飞轮</td>
+              <td>Idea → Code → Experiment</td>
+              <td>算力与算法加速训练，把迭代周期从数月缩到分钟级，指数级放大创新效率。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第一门课 · 第一周《深度学习引言》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 13–29 页（§1.1–§1.6）编写。下一章将正式进入代码与数学推导：<strong>第 2 周《神经网络的编程基础》</strong>（二分类记号、逻辑回归代价函数、计算图求导与 NumPy 向量化加速）。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="../">↑ 返回全书 5 门课目录</a>
+          <a href="../ch02/">下一章：第 2 周 神经网络的编程基础 →</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

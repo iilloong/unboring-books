@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二门课·第 2 周：优化算法 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第二门课第 2 周完整交互式教材：Mini-batch 梯度下降、指数加权平均与偏差修正、Momentum、RMSprop、Adam 峡谷实时竞速、学习率衰减调度与高维鞍点平稳段可视化。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c2w1/" style="color:var(--blue);">← 上一章：第二门课·第1周 实践层面与正则化</a>
+      <a class="back-link" href="../c2w3/" style="color:var(--blue);">下一章：第二门课·第3周 超参数调试与BatchNorm →</a>
+      <div>
+        <p class="sb-title">优化算法</p>
+        <p class="sb-sub">Course 2 · Week 2 · §2.1–§2.10</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>Mini-batch 梯度下降（§2.1–2.2）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>指数加权平均与偏差修正（§2.3–2.5）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>Momentum 与 RMSprop（§2.6–2.7）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>Adam 算法与峡谷竞速（§2.8）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>学习率衰减调度策略（§2.9）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>局部最优、鞍点与平稳段（§2.10）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>全章综合与优化器速查表</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 02 · WEEK 02 · 对应原书 PDF p.186–222（10 节全涵盖）</div>
+      <h1>优化算法</h1>
+      <p class="en-title">Optimization Algorithms — Mini-batch GD, EWMA, Momentum, RMSprop, Adam, LR Decay &amp; Saddle Points</p>
+      <p class="lead">
+        机器学习是一个高度依赖经验与高频迭代的过程：在大规模数据集（数百万至数千万样本）上，更快的优化算法直接决定了你和团队的研发上限。本章系统拆解深度学习训练加速的完整武器库——从切分数据集的 <strong>Mini-batch 梯度下降</strong>，到核心数学积木 <strong>指数加权平均（EWMA）与偏差修正</strong>，再到制霸狭长代价峡谷的 <strong>Momentum、RMSprop 与 Adam</strong>，最后剖析<strong>学习率衰减</strong>与高维参数空间中真正的瓶颈：<strong>鞍点与平稳段</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§2.1–§2.10</b> 全部 10 节</span>
+        <span class="hero-stat"><b>5</b> 个高互动可视化实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>四大优化器实时竞速引擎</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §2.1–§2.2 Mini-batch 梯度下降
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §2.1–§2.2（PDF p.186–194）</p>
+        <h2>Mini-batch 梯度下降：在向量化速度与更新频率间找平衡</h2>
+      </div>
+
+      <p>
+        向量化虽然让你无需显式 <code>for</code> 循环就能同时处理全部 $m$ 个样本，但当训练集规模达到 $m = 5{,}000{,}000$ 甚至 $50{,}000{,}000$ 时，传统的 <strong>Batch 梯度下降（Batch GD）</strong>每执行<strong>区区一步</strong>参数更新，都必须完整扫描一遍 500 万样本，耗时极其缓慢。解决办法是将庞大的训练矩阵 $X \in \mathbb{R}^{n_x \times m}$、$Y \in \mathbb{R}^{1 \times m}$ 切分为若干规模较小的子集——<strong>Mini-batch（小批量）</strong>。
+      </p>
+
+      <h3>1.1 全书三大上标符号约定与单代（1 Epoch）流程（§2.1）</h3>
+      <p>
+        假设 $m = 5{,}000{,}000$，每个 mini-batch 取 $1{,}000$ 个样本，于是整个训练集被均匀切成 $5{,}000$ 份，记作 $X^{\{1\}}, X^{\{2\}}, \dots, X^{\{5000\}}$ 与 $Y^{\{1\}}, Y^{\{2\}}, \dots, Y^{\{5000\}}$，其中每一份的维度分别是 $(n_x, 1000)$ 和 $(1, 1000)$。
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">务必分清全书三种上标符号</div>
+        <p>
+          <strong>圆括号 $(i)$</strong> 表示第 $i$ 个训练样本 $x^{(i)}$；<strong>方括号 $[l]$</strong> 表示神经网络第 $l$ 层（如 $Z^{[l]}, W^{[l]}$）；本章新引入的<strong>花括号 $\{t\}$</strong> 表示第 $t$ 个 mini-batch（如 $X^{\{t\}}, Y^{\{t\}}$ 与该批上的代价 $J^{\{t\}}$）。
+        </p>
+      </div>
+
+      <div class="eq-box">
+        <span class="eq-label">Mini-batch 梯度下降 1 代（1 Epoch）核心更新流程（§2.1）</span>
+        $$\text{For } t = 1, 2, \dots, T \quad \bigl(\text{遍历完所有 } T \text{ 个 mini-batch 即完成 } 1 \text{ epoch}\bigr):$$
+        $$Z^{[1]} = W^{[1]} X^{\{t\}} + b^{[1]}, \quad A^{[1]} = g^{[1]}\bigl(Z^{[1]}\bigr), \quad \dots, \quad A^{[L]} = g^{[L]}\bigl(Z^{[L]}\bigr)$$
+        $$J^{\{t\}} = \frac{1}{B}\sum_{i=1}^{B} \mathcal{L}\bigl(\hat{y}^{(i)}, y^{(i)}\bigr) + \frac{\lambda}{2B}\sum_{l=1}^{L} \bigl\|W^{[l]}\bigr\|_F^2$$
+        $$\text{反向传播求 } dW^{[l]},\, db^{[l]}, \qquad W^{[l]} := W^{[l]} - \alpha\, dW^{[l]}, \quad b^{[l]} := b^{[l]} - \alpha\, db^{[l]}$$
+        <p class="eq-note">
+          以 $m = 500$ 万、批大小 $B = 1000$ 为例：<strong>1 代（1 epoch，即遍历一次完整训练集）</strong>在 Batch GD 下只能走 <strong>1 步</strong>梯度下降，而在 Mini-batch GD 下可以连走 <strong>5,000 步</strong>！实际训练中还会在外层再套一层多代循环，直到收敛。
+        </p>
+      </div>
+
+      <h3>1.2 三种极端对比与 Mini-batch 大小选型指南（§2.2）</h3>
+      <p>
+        绘制训练过程中的代价曲线时，Batch GD 每次看到的是同一个完整训练集，因此<strong>代价 $J$ 应当每步严格单调下降</strong>（若上升必有 Bug 或 $\alpha$ 过大）。而在 Mini-batch GD 中，每步计算的 $J^{\{t\}}$ 对应不同子集——某些子集碰巧较“简单”，某些子集可能混入难例或残缺标签——因此 <strong>$J^{\{t\}}$ 曲线必然带有上下噪声抖动，但宏观走势一路向下</strong>。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>算法变体</th><th>批大小 $B$</th><th>优化轨迹与代价特点</th><th>核心短板与适用场景</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Batch GD</strong><br><span style="font-size:12px;color:var(--soft);">批量梯度下降</span></td>
+              <td>$B = m$</td>
+              <td>噪声极低、大步直指最小值；代价曲线严格单调下降。</td>
+              <td>大数据集下单步迭代极慢；<strong>仅推荐小训练集（$m \le 2000$）</strong>直接使用。</td>
+            </tr>
+            <tr>
+              <td><strong>SGD</strong><br><span style="font-size:12px;color:var(--soft);">随机梯度下降</span></td>
+              <td>$B = 1$</td>
+              <td>噪声极大、常走偏方向；<strong>永不严格收敛</strong>，一直在最小值附近盘旋震荡。</td>
+              <td><strong>彻底失去向量化带来的并行加速</strong>，单样本计算效率极低（减缓 $\alpha$ 可缩小震荡范围但仍无向量化优势）。</td>
+            </tr>
+            <tr>
+              <td><strong>Mini-batch GD</strong><br><span style="font-size:12px;color:var(--soft);">小批量梯度下降</span></td>
+              <td>$1 &lt; B &lt; m$</td>
+              <td>兼得<strong>向量化加速</strong>与<strong>无需等全集即可高频推进</strong>两大红利，收敛最快。</td>
+              <td>大数据集首选；在最优解附近仍有小幅震荡，可配合 §2.9 学习率衰减收口。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout good">
+        <div class="callout-title">工程实践：如何选择 Mini-batch 大小？</div>
+        <p>
+          ① <strong>小训练集（$m \le 2000$）</strong>：直接用 Batch GD；② <strong>大训练集</strong>：优先尝试 <strong>2 的幂次</strong>，最常见区间为 <code>64, 128, 256, 512</code>（偶见 <code>1024</code>），因为计算机内存排布与 SIMD/GPU 显存对齐对 $2^k$ 尺寸运行更快；③ <strong>硬约束</strong>：必须保证单个 mini-batch $(X^{\{t\}}, Y^{\{t\}})$ 能完整装进 <strong>CPU/GPU 内存</strong>，一旦溢出性能会断崖式暴跌。把它当作一个超参数，快速试几个 2 的幂即可。
+        </p>
+      </div>
+
+      <!-- LAB 1: Batch GD vs Mini-batch GD vs SGD 路径与代价曲线模拟器 -->
+      <div class="lab" id="lab-mb">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">Batch GD vs Mini-batch GD vs SGD 路径与代价曲线模拟器</h4>
+            <p class="lab-sub">在含 $m=512$ 个样本的真实二次回归目标上，切换批大小（<code>m=512</code> / <code>64</code> / <code>1</code> 或三者同屏叠加），点击播放观察等高线轨迹与实时批次代价 $J^{\{t\}}$ 的鲜明差异。</p>
+          </div>
+          <div class="lab-tabs" id="mb-mode-tabs">
+            <button class="lab-tab" data-mode="batch">Batch (size=m)</button>
+            <button class="lab-tab active" data-mode="mini">Mini-batch (size=64)</button>
+            <button class="lab-tab" data-mode="sgd">SGD (size=1)</button>
+            <button class="lab-tab" data-mode="all">三者同屏对比</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn primary" id="mb-play">播放动画</button>
+            <button class="btn" id="mb-step">单步 +1</button>
+            <button class="btn" id="mb-reset">重置起点</button>
+            <label class="ctrl">学习率 $\alpha$：<input type="range" id="mb-lr" min="0.04" max="0.16" step="0.01" value="0.10"><output id="mb-lr-v">0.10</output></label>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-mb-contour" width="380" height="295"></canvas>
+              <div class="canvas-cap" id="mb-cap-left">2D 参数等高线轨迹：蓝 Batch 平滑直达 · 绿 Mini-batch 快速微震 · 橙红 SGD 剧烈盘旋</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-mb-cost" width="380" height="295"></canvas>
+              <div class="canvas-cap" id="mb-cap-right">实时批次代价 $J^{\{t\}}$：观察 Batch 单调下降、Mini-batch 温和波动向下、SGD 噪声剧烈</div>
+            </div>
+          </div>
+          <div class="readout-row" id="mb-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · Mini-batch 符号、Epoch 与批大小选型</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          设某图像分类任务训练集样本数 $m = 512{,}000$，输入特征维数 $n_x = 128$，选用 mini-batch 大小 $B = 256$。关于 $X^{\{t\}}$ 的形状、每个 epoch 的更新次数以及不选 $B=1$（SGD）的主要原因，哪一项完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex1">
+          <button type="button" class="ex-choice" data-val="0">A. <code>X{t}</code> 形状为 <code>(256, 128)</code>；1 epoch 更新 256 次；不用 SGD 是因为它每步耗尽 GPU 显存</button>
+          <button type="button" class="ex-choice" data-val="1">B. <code>X{t}</code> 形状为 <code>(128, 256)</code>；1 epoch 更新 2,000 次；不用 SGD 是因为单样本会丧失全部向量化加速且噪声极大</button>
+          <button type="button" class="ex-choice" data-val="2">C. <code>X{t}</code> 形状为 <code>(128, 256)</code>；1 epoch 仅更新 1 次；Mini-batch GD 保证每步代价 $J^{\{t\}}$ 严格单调下降</button>
+          <button type="button" class="ex-choice" data-val="3">D. <code>X{t}</code> 形状为 <code>(128, 512000)</code>；无论样本多大，Mini-batch 大小都应固定设为 1000</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §2.3–§2.5 指数加权平均与偏差修正
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §2.3–§2.5（PDF p.195–205）</p>
+        <h2>指数加权平均（EWMA）与冷启动偏差修正</h2>
+      </div>
+
+      <p>
+        比标准梯度下降更快的 Momentum、RMSprop、Adam 都建立在同一个统计积木之上——<strong>指数加权平均（Exponentially Weighted Averages，统计学又称指数加权移动平均 EWMA）</strong>。以吴恩达家乡<strong>伦敦全年每日气温</strong> $\theta_1, \theta_2, \dots, \theta_{365}$ 为例（1 月 1 日约 $40^\circ\text{F} \approx 4^\circ\text{C}$，年中转暖、年末降温），原始气温散点杂乱起伏，我们只需一行递推就能平滑提取趋势：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">指数加权平均核心递推与偏差修正公式（§2.3–2.5）</span>
+        $$v_0 = 0, \qquad v_t = \beta\, v_{t-1} + (1 - \beta)\,\theta_t \qquad \Bigl(\text{等效平均窗口} \approx \frac{1}{1 - \beta} \text{ 天}\Bigr)$$
+        $$v_t^{\text{corrected}} = \frac{v_t}{1 - \beta^t} \qquad \bigl(\text{消除 } v_0 = 0 \text{ 导致的初期低估偏差}\bigr)$$
+        <p class="eq-note">
+          三个典型 $\beta$ 的直观手感：<strong>$\beta = 0.9$</strong> 平均过去约 <strong>10 天</strong>（平滑与响应最均衡）；<strong>$\beta = 0.98$</strong> 平均过去约 <strong>50 天</strong>（曲线极平稳，但只给当天 0.02 权重导致明显<strong>右移延迟</strong>）；<strong>$\beta = 0.5$</strong> 仅平均约 <strong>2 天</strong>（响应飞快，但噪声剧烈、易被异常值带偏）。
+        </p>
+      </div>
+
+      <h3>2.1 为什么等效窗口约等于 $\frac{1}{1-\beta}$ 天？为何极其省内存？（§2.4）</h3>
+      <p>
+        将递推式反复向历史展开，会发现 $v_t$ 本质上是把历史每日气温 $\theta_t, \theta_{t-1}, \theta_{t-2}, \dots$ 与一条<strong>指数衰减权重核</strong>逐元素相乘再求和。而在实际代码中，无需维护过去 10 天或 50 天的历史数组，只需在内存中保留<strong>单个变量</strong>不断覆写：
+      </p>
+
+<pre><code>v = <span class="nu">0</span>
+<span class="kw">for</span> theta_t <span class="kw">in</span> temperatures:
+    v = beta * v + (<span class="nu">1</span> - beta) * theta_t   <span class="cm"># 仅 1 行代码、O(1) 内存占用！</span></code></pre>
+
+      <details class="proof">
+        <summary>展开严谨推导：EWMA 权重展开、$(1-\varepsilon)^{1/\varepsilon} \approx 1/e$ 与偏差修正恒等式（§2.4–2.5）</summary>
+        <div class="proof-body">
+          <p><strong>1. 递推展开（以 $\beta = 0.9$、第 100 天为例）：</strong></p>
+          $$\begin{aligned}
+          v_{100} &= 0.1\,\theta_{100} + 0.9\,v_{99} = 0.1\,\theta_{100} + 0.9\bigl(0.1\,\theta_{99} + 0.9\,v_{98}\bigr) \\
+                  &= 0.1\,\theta_{100} + 0.1(0.9)\,\theta_{99} + 0.1(0.9)^2\theta_{98} + \cdots + 0.1(0.9)^{99}\theta_1
+          \end{aligned}$$
+          <p><strong>2. 等效时间常数 $\frac{1}{1-\beta}$ 的由来：</strong>令 $\varepsilon = 1 - \beta$。回顾自然常数定义，当 $\varepsilon$ 较小时：</p>
+          $$(1 - \varepsilon)^{1/\varepsilon} \approx \frac{1}{e} \approx 0.368 \qquad \bigl(\text{例如 } 0.9^{10} \approx 0.349,\;\; 0.98^{50} \approx 0.364\bigr)$$
+          <p>也就是说，往前追溯 $\frac{1}{1-\beta}$ 天后，历史数据的权重已经衰减到当天峰值的约 $1/e$（约三分之一）以下，因此可将 $v_t$ 直观理解为“约过去 $\frac{1}{1-\beta}$ 天的加权平均”。</p>
+          <p><strong>3. 为什么冷启动偏低，而除以 $1 - \beta^t$ 能精确修复？</strong></p>
+          <p>因初始化 $v_0 = 0$，展开到第 $t$ 天时全部历史权重之和并非 $1$，而是等比数列部分和：</p>
+          $$(1 - \beta)\sum_{k=0}^{t-1} \beta^k = (1 - \beta)\cdot \frac{1 - \beta^t}{1 - \beta} = 1 - \beta^t$$
+          <p>当 $\beta = 0.98$ 且 $\theta_1 = 40^\circ\text{F}$ 时，$v_1 = 0.02 \times 40 = 0.8$（远低于 $40$）；到第 2 天 $v_2 = 0.0196\,\theta_1 + 0.02\,\theta_2$，系数和只有 $0.0396$。用 $v_t$ 除以精确的权重和 $1 - \beta^t$，即令系数重新归一化为 $1$：例如 $t=2$ 时 $v_2^{\text{corr}} = \frac{0.0196\,\theta_1 + 0.02\,\theta_2}{0.0396}$。而当 $t$ 很大时 $\beta^t \to 0$，分母趋近 $1$，修正项自动无缝淡出。</p>
+        </div>
+      </details>
+
+      <!-- LAB 2: 伦敦气温 EWMA & 偏差修正实验室 -->
+      <div class="lab" id="lab-ewma">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">伦敦气温指数加权平均（EWMA）&amp; 偏差修正实验室</h4>
+            <p class="lab-sub">拖动 $\beta \in [0.50, 0.99]$ 观察平均窗口 $\frac{1}{1-\beta}$、平滑度与右移延迟的权衡；切换<strong>偏差修正</strong>并放大冷启动区，亲眼验证 $\frac{v_t}{1-\beta^t}$ 如何瞬间拉起 $t=1,2,\dots$ 的低估深坑！（鼠标移到曲线上可精确探查任意一天）</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">衰减系数 $\beta$：<input type="range" id="ewma-beta" min="0.50" max="0.99" step="0.01" value="0.90"><output id="ewma-beta-v">0.90</output></label>
+            <button class="btn" data-eb="0.50">β=0.50 (2天)</button>
+            <button class="btn" data-eb="0.90">β=0.90 (10天)</button>
+            <button class="btn" data-eb="0.98">β=0.98 (50天)</button>
+            <button class="btn green" id="ewma-bc">偏差修正：已开启</button>
+            <button class="btn" id="ewma-zoom">放大前 35 天冷启动</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-ewma" width="760" height="325"></canvas>
+            <div class="canvas-cap" id="ewma-cap">紫虚线：原始未修正 v_t（从 0 起步严重偏低） · 绿实线：偏差修正 v_t / (1−β^t) · 悬停画布查看任意日期精确数值。</div>
+          </div>
+          <div class="readout-row" id="ewma-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 指数加权平均与偏差修正精确手算</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知初始化 $v_0 = 0$，衰减超参数 $\beta = 0.9$，伦敦前两天的气温分别为 $\theta_1 = 38^\circ\text{F}$、$\theta_2 = 57^\circ\text{F}$。请精确算出未修正的 $v_1$、$v_2$，以及第 2 天经过偏差修正后的 $v_2^{\text{corrected}} = \dfrac{v_2}{1 - \beta^2}$：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$v_1 =$ <input type="text" id="in-ex2-v1" placeholder="如 3.8"></label>
+          <label class="ex-field">$v_2 =$ <input type="text" id="in-ex2-v2" placeholder="如 9.12"></label>
+          <label class="ex-field">$v_2^{\text{corrected}} =$ <input type="text" id="in-ex2-vc" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §2.6–§2.7 Momentum 与 RMSprop
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §2.6–§2.7（PDF p.206–212）</p>
+        <h2>征服狭长代价峡谷：动量梯度下降（Momentum）与 RMSprop</h2>
+      </div>
+
+      <p>
+        深度神经网络的代价函数等高线极少是完美的圆形，而往往呈现<strong>纵轴极陡、横轴平缓</strong>的狭长椭圆形峡谷。标准梯度下降在此会陷入两难：学习率 $\alpha$ 稍大，纵轴方向就会来回剧烈震荡甚至发散；被迫调小 $\alpha$ 后，横轴前进又变得极其龟速。<strong>Momentum</strong> 与 <strong>RMSprop</strong> 分别从“方向平均抵消”与“各维自适应缩放”两条路径漂亮地打破了这一僵局。
+      </p>
+
+      <h3>3.1 动量梯度下降法（Gradient Descent with Momentum，§2.6）</h3>
+      <p>
+        核心思想只有一句话：<strong>先对梯度求指数加权平均，再用平均后的速度项更新权重</strong>。想象一只小球从碗坡滚下——梯度 $dW$ 是<strong>加速度</strong>，动量项 $v_{dW}$ 是<strong>速度</strong>，系数 $\beta &lt; 1$ 提供<strong>摩擦力</strong>防止速度无限膨胀。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Momentum 梯度下降更新方程（§2.6，第 $t$ 次迭代）</span>
+        $$v_{dW} = \beta\, v_{dW} + (1 - \beta)\,dW, \qquad v_{db} = \beta\, v_{db} + (1 - \beta)\,db$$
+        $$W := W - \alpha\, v_{dW}, \qquad b := b - \alpha\, v_{db}$$
+        <p class="eq-note">
+          <strong>为何能加速？</strong>在陡峭纵轴上，相邻迭代的梯度一正一负，加权平均后<strong>正负相互抵消</strong>、摆动大幅收窄；在平缓横轴上，梯度始终指向同一方向，加权平均保留强劲合力，从而允许你调大 $\alpha$ 沿峡谷飞奔。初始化 $v_{dW} = \mathbf{0},\, v_{db} = \mathbf{0}$；最常用默认超参数为 <strong>$\beta = 0.9$</strong>（平均约前 10 步梯度），因 10 步后热身结束，Momentum 实践中通常不做偏差修正。
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">文献对照：省略 $(1-\beta)$ 的写法有什么区别？</div>
+        <p>
+          你在部分教材或框架中常会见到省去 $(1-\beta)$ 的版本：$v_{dW} = \beta v_{dW} + dW$。它等价于把 $v_{dW}$ 整体放大了 $\frac{1}{1-\beta}$ 倍，因此学习率 $\alpha$ 也必须跟着缩放 $1-\beta$ 倍——这意味着<strong>每当你调整 $\beta$，都不得不重新调试 $\alpha$</strong>。吴恩达更推荐保留 $(1-\beta)$，使 $\alpha$ 与 $\beta$ 的尺度彼此解耦。
+        </p>
+      </div>
+
+      <h3>3.2 RMSprop（Root Mean Square Propagation，§2.7）</h3>
+      <p>
+        由 <strong>Geoffrey Hinton</strong> 首次在其 Coursera 课程中提出。它不再只平均梯度本身，而是追踪<strong>梯度逐元素平方</strong>的指数加权平均 $S_{dW}, S_{db}$（为了稍后与 Momentum 联用时不混淆，衰减系数改记作 $\beta_2$）：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">RMSprop 更新方程（§2.7，平方与开方均为逐元素操作）</span>
+        $$S_{dW} = \beta_2\, S_{dW} + (1 - \beta_2)\,(dW)^2, \qquad S_{db} = \beta_2\, S_{db} + (1 - \beta_2)\,(db)^2$$
+        $$W := W - \alpha\,\frac{dW}{\sqrt{S_{dW}} + \epsilon}, \qquad b := b - \alpha\,\frac{db}{\sqrt{S_{db}} + \epsilon}$$
+        <p class="eq-note">
+          <strong>自适应分轴缩放机理</strong>：纵轴 $b$ 坡度极陡 $\implies (db)^2$ 很大 $\implies S_{db}$ 很大 $\implies$ 更新时除以一个很大的 $\sqrt{S_{db}}$，瞬间压制纵轴震荡！横轴 $W$ 坡度平缓 $\implies S_{dW}$ 很小 $\implies$ 除以较小的 $\sqrt{S_{dW}}$，水平步伐依然矫健。分母加上极小常数 <strong>$\epsilon \approx 10^{-8}$</strong> 是为了确保数值稳定，防止分母趋零爆炸。注意在高维参数空间中，“$W$ 与 $b$”只是二维示意，该运算对每一个标量参数维度独立生效。
+        </p>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · Momentum 与 RMSprop 加速机理解析</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在纵轴（$b$ 方向）非常陡峭、横轴（$w$ 方向）非常平缓的狭长代价峡谷中，Momentum 与 RMSprop 各自是如何抑制纵轴震荡、加速横轴收敛的？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. Momentum 靠除以梯度平方根缩小纵轴步长；RMSprop 靠正负梯度相加相互抵消</button>
+          <button type="button" class="ex-choice" data-val="1">B. Momentum 对梯度做指数加权平均使纵轴正负震荡相互抵消、横轴同向累积；RMSprop 对梯度平方做指数加权平均并除以 $\sqrt{S}+\epsilon$，自动压小陡峭维度的步长、相对放大平缓维度的步长</button>
+          <button type="button" class="ex-choice" data-val="2">C. 两者都会彻底取消学习率 $\alpha$，无需任何超参数即可在 1 步内直达全局最优</button>
+          <button type="button" class="ex-choice" data-val="3">D. RMSprop 只能用于单变量 $b$，无法扩展到高维权重矩阵 $W$</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §2.8 Adam 优化算法与四大优化器峡谷竞速
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §2.8（PDF p.213–215）</p>
+        <h2>Adam 优化算法：集 Momentum、RMSprop 与偏差修正于大成</h2>
+      </div>
+
+      <p>
+        深度学习历史上涌现过无数昙花一现的优化器，很多仅在特定任务上有效而难以泛化。<strong>RMSprop</strong> 与 <strong>Adam（Adaptive Moment Estimation，自适应矩估计）</strong> 是极少数经受住时间与海量架构检验、被业界毫不犹豫广泛采用的算法。本质上，<strong>Adam = Momentum（第一矩） + RMSprop（第二矩） + 偏差修正</strong>。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Adam 优化算法完整 5 步更新方程（§2.8，初始化 $v_{dW}=S_{dW}=v_{db}=S_{db}=0$）</span>
+        $$\begin{aligned}
+        &\text{① 计算当前 mini-batch 梯度 } dW,\; db \quad \bigl(\text{第 } t \text{ 次迭代}\bigr) \\
+        &\text{② 第一矩 (Momentum)：} && v_{dW} = \beta_1 v_{dW} + (1 - \beta_1)\,dW, \qquad v_{db} = \beta_1 v_{db} + (1 - \beta_1)\,db \\
+        &\text{③ 第二矩 (RMSprop)：}  && S_{dW} = \beta_2 S_{dW} + (1 - \beta_2)\,(dW)^2, \quad S_{db} = \beta_2 S_{db} + (1 - \beta_2)\,(db)^2 \\
+        &\text{④ 偏差修正：}           && v_{dW}^{\text{corr}} = \frac{v_{dW}}{1 - \beta_1^t},\quad v_{db}^{\text{corr}} = \frac{v_{db}}{1 - \beta_1^t},\quad S_{dW}^{\text{corr}} = \frac{S_{dW}}{1 - \beta_2^t},\quad S_{db}^{\text{corr}} = \frac{S_{db}}{1 - \beta_2^t} \\
+        &\text{⑤ 参数更新：}           && W := W - \alpha\,\frac{v_{dW}^{\text{corr}}}{\sqrt{S_{dW}^{\text{corr}}} + \epsilon}, \qquad b := b - \alpha\,\frac{v_{db}^{\text{corr}}}{\sqrt{S_{db}^{\text{corr}}} + \epsilon}
+        \end{aligned}$$
+        <p class="eq-note">
+          <strong>为什么叫 Adam？</strong>$\beta_1$ 计算梯度的加权均值称为<strong>第一矩（1st moment）</strong>，$\beta_2$ 计算梯度平方的加权均值称为<strong>第二矩（2nd moment）</strong>，合称 <em>Adaptive Moment Estimation</em>（吴恩达在课上幽默补充：它和自己的好友兼合作者 Adam Coates 毫无关系）。
+        </p>
+      </div>
+
+      <h3>4.1 Adam 的四枚超参数：哪一个必须调，哪三个直接用默认值？</h3>
+      <ul>
+        <li><strong>学习率 $\alpha$（必须认真调试）</strong>：对收敛速度与最终精度影响最大，务必尝试一组候选值；</li>
+        <li><strong>$\beta_1 = 0.9$（缺省即可）</strong>：控制一阶动量平均窗口（约 10 步），业内极少改动；</li>
+        <li><strong>$\beta_2 = 0.999$（缺省即可）</strong>：Adam 原论文作者推荐的二阶矩衰减系数（约 1000 步），也因此必须配合第 ④ 步偏差修正以防冷启动爆炸；</li>
+        <li><strong>$\epsilon = 10^{-8}$（缺省即可）</strong>：仅用于防止分母除零，几乎不影响模型表现，通常完全无需调整。</li>
+      </ul>
+
+      <!-- LAB 3: 四大优化器峡谷同屏竞速：GD vs Momentum vs RMSprop vs Adam -->
+      <div class="lab" id="lab-race">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">四大优化器峡谷同屏竞速：GD vs Momentum vs RMSprop vs Adam</h4>
+            <p class="lab-sub">真实二维峡谷函数 $J(w, b) = 0.08\,w^2 + 3.2\,b^2$（纵轴曲率是横轴的 40 倍！），从 $(-8.0,\, 2.2)$ 同步出发。自由调节 $\alpha, \beta_1, \beta_2$，实时观看四条优化轨迹、步数与精确数值收敛过程。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn primary" id="race-play">开始竞速</button>
+            <button class="btn" id="race-step">单步 +1</button>
+            <button class="btn" id="race-fast">快进 +15 步</button>
+            <button class="btn" id="race-reset">重置起点</button>
+            <button class="btn amber" id="race-div">演示 α=0.35：GD 发散！</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">学习率 $\alpha$：<input type="range" id="race-a" min="0.06" max="0.38" step="0.01" value="0.28"><output id="race-a-v">0.28</output></label>
+            <label class="ctrl">$\beta_1$（一阶矩）：<input type="range" id="race-b1" min="0.50" max="0.96" step="0.01" value="0.90"><output id="race-b1-v">0.90</output></label>
+            <label class="ctrl">$\beta_2$（二阶矩）：<input type="range" id="race-b2" min="0.850" max="0.999" step="0.001" value="0.999"><output id="race-b2-v">0.999</output></label>
+            <span id="race-step-lbl" style="font:600 13px/1 var(--font-mono);color:var(--blue);margin-left:auto;">当前步数 t = 0</span>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-race-2d" width="380" height="305"></canvas>
+              <div class="canvas-cap" id="race-cap-left">红 GD · 橙 Momentum · 蓝 RMSprop · 绿 Adam（注：RMSprop 同步启用 S/(1−β₂ᵗ) 修正以便共享 β₂=0.999）</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-race-loss" width="380" height="305"></canvas>
+              <div class="canvas-cap" id="race-cap-right">实时对数代价曲线 $\log_{10} J(w,b)$：虚线 $J=0.01$ 为收敛达标线</div>
+            </div>
+          </div>
+          <div class="readout-row" id="race-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · Adam 超参数默认配置与机制</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          使用 Adam 优化算法训练深度神经网络时，关于超参数 $(\alpha, \beta_1, \beta_2, \epsilon)$ 的推荐实践做法，下列哪一项最准确？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. $\alpha$ 保持固定 1.0 不调，重点精调 $\epsilon$ 在 $10^{-1}$ 到 $10^{-12}$ 之间搜索</button>
+          <button type="button" class="ex-choice" data-val="1">B. 重点调试学习率 $\alpha$；其余三个通常直接使用缺省值 $\beta_1 = 0.9$、$\beta_2 = 0.999$、$\epsilon = 10^{-8}$，且必须保留偏差修正</button>
+          <button type="button" class="ex-choice" data-val="2">C. $\beta_1$ 对应二阶平方梯度默认取 $0.999$，$\beta_2$ 对应一阶梯度均值默认取 $0.9$</button>
+          <button type="button" class="ex-choice" data-val="3">D. Adam 是 Momentum 与 L2 正则化的结合，与 RMSprop 无关</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §2.9 学习率衰减
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §2.9（PDF p.216–218）</p>
+        <h2>学习率衰减：前期大步快跑，后期小步精准收口</h2>
+      </div>
+
+      <p>
+        在使用较小的 mini-batch（如 64 或 128）时，每个批次的梯度噪声会使参数在逼近最小值后，若学习率 $\alpha$ 始终固定不变，就只能在最优解周围一片较大的区域内来回摆动、难以严密收敛。<strong>学习率衰减（Learning Rate Decay）</strong>的直觉非常朴素：<strong>训练初期用较大的 $\alpha$ 快速逼近谷底，随着代数（epoch）推进逐步缩小 $\alpha$，把后期震荡半径压缩到最优解极小邻域内。</strong>
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">常见 4 类解析学习率衰减调度公式（§2.9）</span>
+        $$\begin{aligned}
+        &\text{① 反比例衰减：} && \alpha = \frac{1}{1 + \text{decay\_rate} \cdot \text{epoch\_num}}\,\alpha_0 \\
+        &\text{② 指数衰减：}   && \alpha = 0.95^{\text{epoch\_num}}\,\alpha_0 \\
+        &\text{③ 平方根衰减：} && \alpha = \frac{k}{\sqrt{\text{epoch\_num}}}\,\alpha_0 \quad \text{或} \quad \frac{k}{\sqrt{t}}\,\alpha_0 \;\;(t\text{ 为 mini-batch 步数}) \\
+        &\text{④ 离散阶梯衰减（Discrete Staircase）：} && \text{每隔固定若干代将 } \alpha \text{ 折半（如 } \alpha_0 \to \tfrac{1}{2}\alpha_0 \to \tfrac{1}{4}\alpha_0 \cdots\text{）}
+        \end{aligned}$$
+        <p class="eq-note">
+          此外，当一次只训练单个耗时数小时甚至数天的超大模型时，工程师也常根据实时损失曲线采用<strong>⑤ 手动衰减（Manual Decay）</strong>。吴恩达同时提醒：虽然学习率衰减往往锦上添花，但它<strong>并非首要超参数</strong>——先把固定学习率 $\alpha$ 调好带来的收益远大于过早纠结衰减公式。
+        </p>
+      </div>
+
+      <!-- LAB 4: 学习率衰减调度器对比 -->
+      <div class="lab" id="lab-lr">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">学习率衰减调度器对比 &amp; 收口半径可视化</h4>
+            <p class="lab-sub">调节初始学习率 $\alpha_0$ 与衰减率 <code>decay_rate</code>，左侧同屏对比 5 种学习率调度曲线（悬停查看任意代数值），右侧直观对比“固定 $\alpha_0$”与“启用衰减”在最优解附近的 mini-batch 摆动收口效果。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">初始 $\alpha_0$：<input type="range" id="lr-a0" min="0.05" max="0.80" step="0.05" value="0.20"><output id="lr-a0-v">0.20</output></label>
+            <label class="ctrl"><code>decay_rate</code>：<input type="range" id="lr-decay" min="0.05" max="2.00" step="0.05" value="1.00"><output id="lr-decay-v">1.00</output></label>
+            <label class="ctrl">总代数 Epochs：<input type="range" id="lr-ep" min="10" max="50" step="2" value="24"><output id="lr-ep-v">24</output></label>
+            <button class="btn" id="lr-preset-ng">原书示例 (α₀=0.2, d=1)</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-lr-curve" width="380" height="295"></canvas>
+              <div class="canvas-cap" id="lr-cap-left">灰虚线 Constant · 蓝 1/(1+d·t) · 绿 0.95^t · 橙 1/√t · 紫 离散阶梯折半（悬停探针）</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-lr-orbit" width="380" height="295"></canvas>
+              <div class="canvas-cap" id="lr-cap-right">固定 $\alpha_0$（红）在谷底大范围震荡 vs 反比例衰减（绿）收口贴近最优解</div>
+            </div>
+          </div>
+          <div class="readout-row" id="lr-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 学习率衰减数值计算</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          采用反比例学习率衰减公式 $\alpha = \dfrac{\alpha_0}{1 + \text{decay\_rate}\cdot \text{epoch\_num}}$，设初始学习率 $\alpha_0 = 0.2$，衰减率 $\text{decay\_rate} = 1$。请分别计算第 1 代、第 3 代与第 4 代的学习率（精确小数）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$\text{epoch}=1$ 时 $\alpha =$ <input type="text" id="in-ex5-e1" placeholder="如 0.1"></label>
+          <label class="ex-field">$\text{epoch}=3$ 时 $\alpha =$ <input type="text" id="in-ex5-e3" placeholder="数值"></label>
+          <label class="ex-field">$\text{epoch}=4$ 时 $\alpha =$ <input type="text" id="in-ex5-e4" placeholder="数值"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §2.10 局部最优、鞍点与平稳段
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §2.10（PDF p.219–222）</p>
+        <h2>高维世界的反转：局部最优罕见，鞍点与平稳段才是真敌人</h2>
+      </div>
+
+      <p>
+        深度学习发展早期，研究者普遍担心庞大的非凸神经网络损失曲面像低维山地一样遍布“坏的局部最优陷阱”。然而随着现代深度学习理论的深入，人们发现：<strong>从二维/三维图景建立起的低维直觉，在高维参数空间中几乎完全失效！</strong>
+      </p>
+
+      <h3>6.1 为什么 $20{,}000$ 维空间里几乎遇不到局部极小值？</h3>
+      <p>
+        在一个零梯度临界点（$\nabla J = \mathbf{0}$）上，沿着每一个独立参数方向，曲率既可能<strong>向上弯曲（局部凸）</strong>，也可能<strong>向下弯曲（局部凹）</strong>。要成为一个名副其实的局部极小值，必须让<strong>全部 $n$ 个方向同时向上弯曲</strong>。粗略假设每个方向向上/向下的概率各占 $\tfrac{1}{2}$，那么在一个拥有 $n = 20{,}000$ 个参数的神经网络中，某个零梯度点恰好是局部极小值的概率大约只有：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">高维临界点成为局部极小值的概率估计（§2.10）</span>
+        $$P(\text{严格局部极小值}) \approx \left(\frac{1}{2}\right)^n = 2^{-n} \;\xrightarrow{n = 20{,}000}\; 2^{-20000} \approx 2.5 \times 10^{-6021} \approx 0$$
+        <p class="eq-note">
+          绝大部分零梯度点在部分方向向上弯、另一些方向向下弯——形似马背上的马鞍（如二维典范 $z = x^2 - y^2$），称为<strong>鞍点（Saddle Point）</strong>。只要沿着向下弯曲的方向施加微小扰动，算法依然能继续降低代价！
+        </p>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">真正拖慢深度网络训练的元凶：平稳段（Plateaus）</div>
+        <p>
+          既然几乎不会被困死在坏局部最优中，那什么问题最折磨训练速度？答案是<strong>平稳段（Plateaus）</strong>——鞍点附近一大片<strong>导数长时间接近于 0 的平坦区域</strong>。标准梯度下降在此如同陷入泥沼，步幅微乎其微，需要熬过漫长迭代才靠一丝侧向扰动慢慢溜下长坡；而 <strong>Momentum、RMSprop 与 Adam</strong> 正是帮你积累速度、自适应放大微小梯度、<strong>迅速冲出平稳段</strong>的核心引擎！
+        </p>
+      </div>
+
+      <!-- LAB 5: 高维鞍点 Saddle Point 与平稳段可视化 -->
+      <div class="lab" id="lab-saddle">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">3D 鞍面 $z = x^2 - y^2$ 可旋转可视化 &amp; 高维 $2^{-n}$ 概率计算器</h4>
+            <p class="lab-sub">拖动视角旋转滑块（或直接在左图上拖拽鼠标）360° 审视马鞍曲面；点击“演示冲出平稳段”对比标准 GD 与 Momentum 逃离鞍点速度；拖动右侧维度 $n$ 感受 $2^{-n}$ 如何断崖归零。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">水平旋转 $\theta$：<input type="range" id="sd-yaw" min="0" max="360" step="1" value="38"><output id="sd-yaw-v">38°</output></label>
+            <label class="ctrl">俯仰角 $\phi$：<input type="range" id="sd-pitch" min="14" max="62" step="1" value="28"><output id="sd-pitch-v">28°</output></label>
+            <button class="btn primary" id="sd-drop">演示冲出平稳段</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">参数维度 $n$（对数刻度）：<input type="range" id="sd-dim-log" min="1" max="4.301" step="0.01" value="1.30"><output id="sd-dim-v">20</output></label>
+            <button class="btn" data-dim="2">n = 2</button>
+            <button class="btn" data-dim="10">n = 10</button>
+            <button class="btn" data-dim="100">n = 100</button>
+            <button class="btn amber" data-dim="20000">n = 20,000（原书）</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-saddle-3d" width="380" height="310" style="cursor:grab;"></canvas>
+              <div class="canvas-cap" id="sd-cap-left">蓝弧 $z=+x^2$（向上凸） · 红弧 $z=-y^2$（向下凹） · 金点 $(0,0,0)$ 即鞍点</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-saddle-prob" width="380" height="310"></canvas>
+              <div class="canvas-cap" id="sd-cap-right">零梯度点沿 $n$ 个方向的曲率分布：维度越高，几乎 100% 落在中间的鞍点区</div>
+            </div>
+          </div>
+          <div class="readout-row" id="sd-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 高维鞍点、概率与平稳段辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于训练拥有数万乃至数百万参数的深度神经网络时的“局部最优问题”，下列哪一项表述完全符合现代深度学习理论与本章 §2.10 的结论？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 维度越高，零梯度点是糟糕局部极小值的概率越接近 100%，因此必须反复随机重启上千次</button>
+          <button type="button" class="ex-choice" data-val="1">B. 在 $n$ 维空间中，全方向向上弯曲的概率仅为 $2^{-n}$ 级，故绝大多数零梯度点是鞍点；真正拖慢学习的是梯度近零的平稳段，可用 Momentum / RMSprop / Adam 加速脱离</button>
+          <button type="button" class="ex-choice" data-val="2">C. 鞍点处的梯度模长非常大，所以标准梯度下降会被直接弹飞</button>
+          <button type="button" class="ex-choice" data-val="3">D. 平稳段只出现在二维模型中，高维网络不存在平稳段问题</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: 全章优化器公式速查表
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · 全章核心公式速查</p>
+        <h2>优化算法全览与超参数默认速查表</h2>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>算法 / 工具</th><th>核心更新公式</th><th>关键超参数与建议值</th><th>解决的核心痛点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mini-batch GD</strong></td>
+              <td>按 $X^{\{t\}}, Y^{\{t\}}$ 分批更新 $W := W - \alpha\, dW$</td>
+              <td>$m \le 2000$ 用 Batch；大集选 $B \in \{64, 128, 256, 512\}$</td>
+              <td>大数据集每步耗时过长 vs SGD 丧失向量化</td>
+            </tr>
+            <tr>
+              <td><strong>EWMA + 修正</strong></td>
+              <td>$v_t = \beta v_{t-1} + (1-\beta)\theta_t,\;\; v_t^{\text{corr}} = \dfrac{v_t}{1-\beta^t}$</td>
+              <td>窗口 $\approx \dfrac{1}{1-\beta}$；$\beta=0.9 \to 10$ 步，$\beta=0.98 \to 50$ 步</td>
+              <td>$O(1)$ 内存平滑噪声序列，修正冷启动低估</td>
+            </tr>
+            <tr>
+              <td><strong>Momentum</strong></td>
+              <td>$v_{dW}=\beta v_{dW}+(1-\beta)dW,\;\; W := W-\alpha v_{dW}$</td>
+              <td>$\alpha$ 调试；$\beta = 0.9$（默认极稳健，通常免修正）</td>
+              <td>抵消纵轴正负震荡，沿平缓峡谷与平稳段加速</td>
+            </tr>
+            <tr>
+              <td><strong>RMSprop</strong></td>
+              <td>$S_{dW}=\beta_2 S_{dW}+(1-\beta_2)(dW)^2,\;\; W := W-\alpha\dfrac{dW}{\sqrt{S_{dW}}+\epsilon}$</td>
+              <td>$\alpha$ 调试；$\beta_2 \in [0.9, 0.999]$，$\epsilon=10^{-8}$</td>
+              <td>按维度自适应缩放步长，抑制陡峭轴剧烈摆动</td>
+            </tr>
+            <tr>
+              <td><strong>Adam</strong></td>
+              <td>一阶 $v^{\text{corr}}$ + 二阶 $S^{\text{corr}}$：$W := W - \alpha\dfrac{v^{\text{corr}}}{\sqrt{S^{\text{corr}}}+\epsilon}$</td>
+              <td><strong>$\alpha$ 必调</strong>；默认 $\beta_1=0.9,\; \beta_2=0.999,\; \epsilon=10^{-8}$</td>
+              <td>集 Momentum + RMSprop + 偏差修正，泛化能力最强</td>
+            </tr>
+            <tr>
+              <td><strong>学习率衰减</strong></td>
+              <td>$\alpha = \dfrac{\alpha_0}{1+d\cdot \text{epoch}}$ / $0.95^{\text{epoch}}\alpha_0$ / 阶梯折半</td>
+              <td>优先级低于调好固定 $\alpha$；后期收口时启用</td>
+              <td>缩小 mini-batch 噪声在最优解附近的盘旋半径</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第二门课 · 第 2 周《优化算法》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》PDF 第 186–222 页（§2.1–§2.10）编写。下一章预告：<strong>第二门课 · 第 3 周《超参数调试、Batch 归一化与编程框架》</strong>（随机搜索、对数标尺采样、BatchNorm 加速与 Softmax 多分类）。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="../c2w1/">← 上一章：第二门课·第1周 实践层面与正则化</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+          <a href="../c2w3/">下一章：第二门课·第3周 超参数调试与BatchNorm →</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Books · 交互式网页书架</title>
+<meta name="description" content="纯静态、零后端、全程静音的交互式网页书架：含《Deeplearning 深度学习笔记》全书 5 门课 16 章交互实验课本与《提问的智慧》滚动叙事图解。">
+<style>
+:root {
+  --bg: #f6f2ea;
+  --paper: #fdfbf7;
+  --ink: #19202b;
+  --ink-2: #3d4859;
+  --soft: #667387;
+  --border: #e3dbcd;
+  --blue: #1d4ed8;
+  --blue-soft: #eff4ff;
+  --emerald: #047857;
+  --emerald-soft: #ecfdf5;
+  --amber: #d97706;
+  --dark-card: #0d1117;
+  --dark-border: #26303d;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei UI", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", "SFMono-Regular", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background:
+    radial-gradient(960px 420px at 14% -8%, rgba(29, 78, 216, 0.07), transparent 60%),
+    radial-gradient(840px 420px at 88% 0%, rgba(217, 119, 6, 0.07), transparent 62%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) clamp(18px, 3vw, 32px) 64px;
+}
+
+.shelf-hero {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(24px, 4vw, 40px);
+  box-shadow: 0 12px 32px rgba(25, 32, 43, 0.05);
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 12.5px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.shelf-hero h1 {
+  font: 700 clamp(28px, 4.2vw, 42px)/1.2 var(--font-serif);
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+
+.shelf-hero p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16.5px;
+  max-width: 52rem;
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stat-chip {
+  font: 500 13px/1.3 var(--font-mono);
+  color: var(--ink-2);
+  background: #f3eee4;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+.stat-chip b { color: var(--ink); }
+
+.section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 16px;
+  gap: 12px;
+}
+
+.section-label h2 {
+  font: 700 20px/1.3 var(--font-serif);
+  margin: 0;
+}
+
+.section-label span {
+  font: 500 13px/1.3 var(--font-mono);
+  color: var(--soft);
+}
+
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 22px;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  box-shadow: 0 10px 28px rgba(25, 32, 43, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 38px rgba(25, 32, 43, 0.09);
+}
+
+.book-card.featured { grid-column: span 7; }
+.book-card.secondary {
+  grid-column: span 5;
+  background: var(--dark-card);
+  border-color: var(--dark-border);
+  color: #e6edf3;
+}
+
+@media (max-width: 880px) {
+  .book-card.featured,
+  .book-card.secondary { grid-column: span 12; }
+}
+
+.cover-art {
+  position: relative;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.book-card.featured .cover-art {
+  background: linear-gradient(135deg, #f8f5ee 0%, #edf3ff 55%, #f4f9f6 100%);
+}
+
+.book-card.secondary .cover-art {
+  background: radial-gradient(circle at 20% 20%, rgba(240, 165, 0, 0.14), transparent 55%),
+              radial-gradient(circle at 82% 80%, rgba(45, 212, 191, 0.14), transparent 52%),
+              #080c12;
+  border-bottom-color: var(--dark-border);
+}
+
+.cover-art svg {
+  width: 100%;
+  height: 100%;
+  max-width: 480px;
+}
+
+.card-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.badge {
+  font: 600 12px/1.2 var(--font-mono);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.badge.ready { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
+.badge.kind { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+.badge.dark-amber { background: rgba(240, 165, 0, 0.14); color: #f0a500; border: 1px solid rgba(240, 165, 0, 0.35); }
+.badge.dark-teal { background: rgba(45, 212, 191, 0.12); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.3); }
+
+.card-body h3 {
+  font: 700 23px/1.28 var(--font-serif);
+  margin: 0 0 6px;
+}
+
+.card-sub {
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--soft);
+  margin: 0 0 12px;
+}
+
+.book-card.secondary .card-sub { color: #8b949e; }
+
+.card-desc {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0 0 16px;
+}
+
+.book-card.secondary .card-desc { color: #b7c2ce; }
+
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.quick-links a {
+  font: 500 12.5px/1.3 var(--font-mono);
+  color: var(--ink-2);
+  text-decoration: none;
+  background: #f5f1e8;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.quick-links a:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font: 600 14.5px/1.2 var(--font-sans);
+  text-decoration: none;
+  transition: filter 0.16s, transform 0.16s;
+}
+
+.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+.btn-primary {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: #f3efe6;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.btn-amber {
+  background: #f0a500;
+  color: #0d1117;
+}
+
+.shelf-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+
+.shelf-footer a { color: var(--blue); text-decoration: none; }
+.shelf-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="shelf-hero">
+    <div class="eyebrow">LIVING BOOKS · CRAFTED WITH PAPERMORPH</div>
+    <h1>Living Books · 交互式网页书架</h1>
+    <p>纯静态 HTML / CSS / JavaScript 打造的离线可交互读书体验：零后端、零账号、全程静音，内置实时数学与算法实验沙盒、自动判题练习与滚动叙事图解。</p>
+    <div class="stats-row">
+      <span class="stat-chip">已上架 <b>2</b> 部作品</span>
+      <span class="stat-chip">深度课本 <b>5</b> 门课 <b>16</b> 章</span>
+      <span class="stat-chip">交互实验室 <b>83</b> 套</span>
+      <span class="stat-chip">自动判题练习 <b>98</b> 道</span>
+    </div>
+  </header>
+
+  <div class="section-label">
+    <h2>书架目录</h2>
+    <span>Static · Offline-Ready · Silent by Default</span>
+  </div>
+
+  <main class="shelf-grid">
+    <!-- Featured: Deep Learning Interactive Textbook -->
+    <article class="book-card featured">
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 460 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dlLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.25"/>
+              <stop offset="50%" stop-color="#1d4ed8" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#059669" stop-opacity="0.8"/>
+            </linearGradient>
+          </defs>
+          <!-- Subtle graph paper grid -->
+          <path d="M20 140 H440 M20 100 H440 M20 60 H440 M20 20 H440 M80 15 V155 M170 15 V155 M260 15 V155 M350 15 V155" stroke="#d9d2c4" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <!-- Neural net connections -->
+          <g stroke="url(#dlLine)" stroke-width="1.6">
+            <line x1="70" y1="45" x2="175" y2="35"/><line x1="70" y1="45" x2="175" y2="85"/><line x1="70" y1="45" x2="175" y2="135"/>
+            <line x1="70" y1="90" x2="175" y2="35"/><line x1="70" y1="90" x2="175" y2="85"/><line x1="70" y1="90" x2="175" y2="135"/>
+            <line x1="70" y1="135" x2="175" y2="35"/><line x1="70" y1="135" x2="175" y2="85"/><line x1="70" y1="135" x2="175" y2="135"/>
+            <line x1="175" y1="35" x2="280" y2="60"/><line x1="175" y1="35" x2="280" y2="112"/>
+            <line x1="175" y1="85" x2="280" y2="60"/><line x1="175" y1="85" x2="280" y2="112"/>
+            <line x1="175" y1="135" x2="280" y2="60"/><line x1="175" y1="135" x2="280" y2="112"/>
+            <line x1="280" y1="60" x2="380" y2="86"/><line x1="280" y1="112" x2="380" y2="86"/>
+          </g>
+          <!-- Loss curve overlay -->
+          <path d="M295 36 C322 40, 336 122, 430 128" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="332" cy="84" r="4.5" fill="#d97706"/>
+          <!-- Nodes -->
+          <g fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2">
+            <circle cx="70" cy="45" r="9"/><circle cx="70" cy="90" r="9"/><circle cx="70" cy="135" r="9"/>
+            <circle cx="175" cy="35" r="10"/><circle cx="175" cy="85" r="10"/><circle cx="175" cy="135" r="10"/>
+            <circle cx="280" cy="60" r="10"/><circle cx="280" cy="112" r="10"/>
+          </g>
+          <circle cx="380" cy="86" r="12" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="58" y="160" font-family="monospace" font-size="11" fill="#5a6577">X</text>
+          <text x="163" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[1]</text>
+          <text x="268" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[2]</text>
+          <text x="366" y="114" font-family="monospace" font-size="11" fill="#047857">y_hat</text>
+          <text x="352" y="34" font-family="monospace" font-size="11" fill="#d97706">J(W,b) → min</text>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="badge-row">
+          <span class="badge ready">全书 16 章完结</span>
+          <span class="badge kind">深度交互实验课本</span>
+        </div>
+        <h3>Deeplearning 深度学习笔记</h3>
+        <p class="card-sub">吴恩达专项课程 v5.72 · 5 门课 16 周 · 83 实验室 · 95 习题</p>
+        <p class="card-desc">学术论文浅色纸张精排，内置本地离线 MathJax SVG 公式引擎。涵盖逻辑回归、反向传播、正则化与优化算法、机器学习策略、CNN / ResNet / YOLO / 风格迁移以及 RNN / LSTM / Word2Vec / Attention 全套推导与实时可操作实验。</p>
+        <div class="quick-links">
+          <a href="deep-learning/ch02/">C1W2 编程基础</a>
+          <a href="deep-learning/ch03/">C1W3 XOR 训练</a>
+          <a href="deep-learning/c2w2/">C2W2 Adam 竞速</a>
+          <a href="deep-learning/c4w3/">C4W3 YOLO/NMS</a>
+          <a href="deep-learning/c5w3/">C5W3 Attention</a>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="deep-learning/">打开全书目录 →</a>
+          <a class="btn btn-ghost" href="deep-learning/ch01/">从第 1 章读起</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Secondary: Smart Questions Scroll Story -->
+    <article class="book-card secondary">
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 380 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="18" width="340" height="134" rx="10" fill="#151b23" stroke="#26303d" stroke-width="1.5"/>
+          <circle cx="38" cy="34" r="4" fill="#f85149"/>
+          <circle cx="52" cy="34" r="4" fill="#f0a500"/>
+          <circle cx="66" cy="34" r="4" fill="#2dd4bf"/>
+          <line x1="20" y1="48" x2="360" y2="48" stroke="#26303d" stroke-width="1"/>
+          <text x="36" y="72" font-family="monospace" font-size="12" fill="#8b949e">$ ask --format "object - deviation"</text>
+          <rect x="36" y="84" width="128" height="22" rx="4" fill="rgba(248,81,73,0.14)" stroke="rgba(248,81,73,0.45)"/>
+          <text x="45" y="99" font-family="monospace" font-size="11" fill="#f85149" text-decoration="line-through">救命！！急求解答</text>
+          <path d="M174 95 H196" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M191 90 L197 95 L191 100" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="206" y="84" width="138" height="22" rx="4" fill="rgba(45,212,191,0.12)" stroke="rgba(45,212,191,0.5)"/>
+          <text x="214" y="99" font-family="monospace" font-size="11" fill="#2dd4bf">症状 + 复现 + 目标 X</text>
+          <text x="36" y="132" font-family="monospace" font-size="11" fill="#f0a500">[16 steps] Scroll-driven Canvas Story</text>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="badge-row">
+          <span class="badge dark-amber">滚动叙事单页</span>
+          <span class="badge dark-teal">极客深色终端风</span>
+        </div>
+        <h3>提问的智慧 · 核心技法篇</h3>
+        <p class="card-sub">How To Ask Questions The Smart Way · 16 步图解 · 3 道诊断题</p>
+        <p class="card-desc">基于 Eric S. Raymond &amp; Rick Moen 经典指南制作的滚动驱动 Canvas 动效图解，涵盖 7 步自查清单、「目标—差异」标题公式、SIG11 证据链、XY 问题迷宫与原书实战测验。</p>
+        <div class="card-actions">
+          <a class="btn btn-amber" href="smart-questions/">开始滚动阅读 →</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="shelf-footer">
+    <span><a href="https://github.com/iilloong/living-books" target="_blank" rel="noopener">iilloong/living-books</a> · Crafted with <a href="https://github.com/DozenTwelve/Papermorph" target="_blank" rel="noopener">Papermorph</a></span>
+    <span>纯静态开源学习资料 · 支持本地离线打开或 GitHub Pages 在线浏览</span>
+  </footer>
+</div>
+</body>
+</html>

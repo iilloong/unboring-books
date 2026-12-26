@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 周：深层神经网络 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第一门课第 4 周完整交互式教材：L 层深层网络符号与矩阵维度实时核对器、前向/反向传播块与 Cache 缓存流步进器、层级特征表示与电路理论 XOR 指数爆炸实验、参数 vs 超参数分拣与经验调优循环、深度学习与大脑客观对照。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<style>
+  /* Chapter-scoped compact UI helpers reusing textbook.css tokens */
+  .layer-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .layer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    font: 600 12.5px/1.2 var(--font-mono);
+    color: var(--ink-2);
+    transition: border-color .15s, background .15s;
+  }
+  .layer-pill.active-pill {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .layer-pill button {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font: 700 13px/1 var(--font-mono);
+    cursor: pointer;
+    padding: 0;
+  }
+  .layer-pill button:hover:not(:disabled) {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .layer-pill button:disabled { opacity: .4; cursor: not-allowed; }
+  .dim-table tbody tr { cursor: pointer; transition: background .12s; }
+  .dim-table tbody tr:hover { background: var(--blue-soft); }
+  .dim-table tbody tr.row-sel { background: #dbeafe; font-weight: 600; }
+  .dim-table td, .dim-table th { font-family: var(--font-mono); font-size: 13px; padding: 8px 10px; }
+  .dim-table th { font-family: var(--font-sans); font-size: 13px; }
+  .dim-changed { color: var(--blue); font-weight: 700; }
+  .dim-fixed { color: var(--green); font-weight: 600; }
+
+  .sort-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .sort-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .sort-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color .15s, background .15s;
+  }
+  .sort-card.ok { background: var(--green-soft); border-color: var(--green-bd); }
+  .sort-card.bad { background: var(--red-soft); border-color: var(--red-bd); }
+  .sort-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sort-name { font: 700 14.5px/1.3 var(--font-sans); color: var(--ink); }
+  .sort-sym { font: 600 12.5px/1.2 var(--font-mono); color: var(--blue); }
+  .sort-btns { display: flex; gap: 6px; }
+  .sort-btns .btn { flex: 1; padding: 5px 8px; font-size: 12.5px; }
+  .sort-note { font-size: 12.8px; line-height: 1.5; color: var(--ink-2); }
+
+  .brain-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (min-width: 720px) {
+    .brain-cards { grid-template-columns: 1fr 1fr; }
+  }
+  .brain-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .brain-card h5 {
+    margin: 0 0 6px;
+    font: 700 13.5px/1.3 var(--font-sans);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .verdict-pill {
+    display: inline-block;
+    font: 700 12px/1.2 var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-bd);
+    color: var(--amber);
+  }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../ch03/" style="color:var(--blue);">← 上一章：第 3 周 浅层神经网络</a>
+      <div>
+        <p class="sb-title">深层神经网络</p>
+        <p class="sb-sub">Course 1 · Week 4 · §4.1–§4.8</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>$L$ 层符号与矩阵维度核对（§4.1/4.3/4.4）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>深层前/反向传播与 Cache 块（§4.2/4.6）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>为何需要深层表示？（§4.5）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>参数 vs 超参数与迭代盘（§4.7）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>深度学习与大脑的关联（§4.8）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合挑战与公式速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+
+      <a class="back-link" href="../c2w1/" style="color:var(--green);margin-top:4px;">下一章：第二门课·第1周 实践层面与正则化 →</a>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 01 · WEEK 04 · 对应原书 p.117–136（8 节全涵盖）</div>
+      <h1>深层神经网络</h1>
+      <p class="en-title">Deep L-Layer Neural Networks — Matrix Dimensions, Modular Cache Blocks, Deep Representations &amp; Hyperparameters</p>
+      <p class="lead">
+        当你掌握了第 3 周的单隐层神经网络，就只差一步就能搭建任意深度的 <strong>$L$ 层深层神经网络</strong>。本章把前向传播、反向传播、<strong>Cache 缓存模块</strong>和<strong>矩阵维度核对法</strong>彻底通用化到第 $l$ 层；进一步从<strong>金字塔层级特征</strong>与<strong>电路理论指数爆炸</strong>两面揭示“为什么深层有效”；最后理清<strong>参数 vs 超参数</strong>的经验调优循环，并客观祛魅神经网络与大脑的类比。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§4.1–§4.8</b> 全部 8 节</span>
+        <span class="hero-stat"><b>5</b> 个动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">第一门课 <b>收官之章</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §4.1, §4.3, §4.4 深层网络符号、前向递推与矩阵维度核对
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §4.1、§4.3、§4.4（p.117–118, 122–124）</p>
+        <h2>$L$ 层深层网络符号、前向递推与矩阵维度核对</h2>
+      </div>
+
+      <p>
+        回顾前三周的模型演进：逻辑回归没有隐藏层，严格来说是一个 <strong>1 层神经网络</strong>；单隐藏层模型是 <strong>2 层神经网络</strong>；含 2 个隐藏层的是 <strong>3 层网络</strong>；含 5 个隐藏层的则是 <strong>6 层网络</strong>。“浅”与“深”只是程度上的差异，但深度学习实践表明，存在许多复杂函数只有足够深的网络才能学会，浅层模型无法胜任。
+      </p>
+
+      <h3>1.1 通用 $L$ 层符号约定（§4.1）</h3>
+      <ul>
+        <li><strong>层数计数法则</strong>：总层数记为 $L$。<strong>输入层编号为第 $0$ 层且不计入 $L$</strong>，我们只计算隐藏层与输出层之和（例如 3 个隐藏层 + 1 个输出层 $\Rightarrow L = 4$）。</li>
+        <li><strong>各层神经元数 $n^{[l]}$</strong>：以原书 p.118 的 4 层网络为例，$L = 4$，输入特征数 $n^{[0]} = n_x = 3$，三个隐藏层分别为 $n^{[1]} = 5,\; n^{[2]} = 5,\; n^{[3]} = 3$，输出层 $n^{[4]} = n^{[L]} = 1$。</li>
+        <li><strong>激活值与参数</strong>：第 $l$ 层的激活向量记作 $a^{[l]} = g^{[l]}(z^{[l]})$，权重与偏置记作 $W^{[l]}, b^{[l]}$。特别地，输入特征即为第 $0$ 层激活 $x = a^{[0]}$，网络最终预测输出为第 $L$ 层激活 $\hat{y} = a^{[L]}$。</li>
+        <li><strong>工程起步策略</strong>：面对新任务无法预先猜出最佳深度，应从逻辑回归、1–2 个隐藏层起步，把层数 $L$ 当作一个<strong>超参数</strong>在开发集（保留交叉验证集）上评估选择。</li>
+      </ul>
+
+      <h3>1.2 深层网络的前向传播：跨层 <code>for</code> 循环不可消除（§4.3）</h3>
+      <p>
+        对单个样本 $x = a^{[0]}$，第 1 层算 $z^{[1]} = W^{[1]}x + b^{[1]},\; a^{[1]} = g^{[1]}(z^{[1]})$，第 2 层算 $z^{[2]} = W^{[2]}a^{[1]} + b^{[2]},\; a^{[2]} = g^{[2]}(z^{[2]})$，依次递推至第 $L$ 层。对整个含 $m$ 个样本的训练集 $A^{[0]} = X$，第 $l$ 层的向量化通式为：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">深层神经网络通用向量化前向递推（§4.3）</span>
+        $$Z^{[l]} = W^{[l]} A^{[l-1]} + b^{[l]}, \qquad A^{[l]} = g^{[l]}\bigl(Z^{[l]}\bigr) \qquad (l = 1, 2, \dots, L,\;\; A^{[0]} = X)$$
+        <p class="eq-note">
+          <strong>重要工程认知</strong>：我们在第 2–3 周竭力消除了遍历 $m$ 个样本的循环，但<strong>遍历网络层数 $l = 1 \dots L$ 时，只能使用一个显式 <code>for</code> 循环</strong>！因为第 $l$ 层必须等第 $l-1$ 层算出 $A^{[l-1]}$ 才能继续，这里写 <code>for l in range(1, L + 1)</code> 完全正当且无法并行消去。
+        </p>
+      </div>
+
+      <h3>1.3 核对矩阵维数：减少代码 Bug 的头号武器（§4.4）</h3>
+      <p>
+        吴恩达反复强调：实现深层神经网络时，拿出一张纸从头到尾过一遍每个矩阵的维数，是排查 Bug 最有效的方法。请牢记下面两条黄金规则：
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">深层网络矩阵维数两条黄金法则（§4.4）</div>
+        <p>
+          <strong>① 参数与参数梯度（单样本与 $m$ 样本完全不变）</strong>：
+          $$W^{[l]},\; dW^{[l]} : \bigl(n^{[l]},\; n^{[l-1]}\bigr), \qquad b^{[l]},\; db^{[l]} : \bigl(n^{[l]},\; 1\bigr)$$
+          即 $W^{[l]}$ 永远是 <code>(本层单元数, 上一层单元数)</code>，$b^{[l]}$ 永远是 <code>(本层单元数, 1)</code>。<br>
+          <strong>② 线性输出与激活值（随样本数 $m$ 水平扩展）</strong>：
+          单样本时 $z^{[l]}, a^{[l]}, dz^{[l]}, da^{[l]}$ 为 $(n^{[l]}, 1)$；向量化叠加 $m$ 个样本 $Z^{[l]} = [z^{[l](1)}, \dots, z^{[l](m)}]$ 后，全部变为
+          $$Z^{[l]},\; A^{[l]},\; dZ^{[l]},\; dA^{[l]} : \bigl(n^{[l]},\; m\bigr), \qquad A^{[0]} = X : \bigl(n^{[0]},\; m\bigr)$$
+        </p>
+      </div>
+
+      <!-- Exercise 1: Layer Count L -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 层数 $L$ 与索引约定（§4.1）</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某深度学习分类系统包含 1 个输入层（$n_x = 12$）、<strong>4 个隐藏层</strong>与 1 个输出层。请按照课程标准符号约定填写下面三个整数：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">网络总层数 $L =$ <input type="text" id="in-ex1-L" placeholder="整数"></label>
+          <label class="ex-field">输入 $x = a^{[?]}$ 层号 <input type="text" id="in-ex1-x" placeholder="整数"></label>
+          <label class="ex-field">输出 $\hat{y} = a^{[?]}$ 层号 <input type="text" id="in-ex1-y" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+
+      <!-- LAB 1: L-Layer Architecture & Live Matrix Dimension Checker -->
+      <div class="lab" id="lab-dims">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">$L$ 层深层网络架构与矩阵维度实时核对器（§4.1 &amp; §4.4）</h4>
+            <p class="lab-sub">默认加载吴恩达 §4.4 经典 5 层示例 <code>[2, 3, 5, 4, 2, 1]</code>。自由增减层数（$L \in [2..6]$）、调节每层单元数 $n^{[l]}$ 与样本数 $m$，切换单样本/向量化模式，点击拓扑层或表格行实时核对所有矩阵维数！</p>
+          </div>
+          <div class="lab-tabs" id="l1-mode-tabs">
+            <button class="lab-tab active" data-mode="vec">向量化（$m$ 样本）</button>
+            <button class="lab-tab" data-mode="single">单样本（$m=1$）</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn primary" id="l1-preset-ng5">§4.4 经典 5 层 [2,3,5,4,2,1]</button>
+            <button class="btn" id="l1-preset-ng4">§4.1 符号 4 层 [3,5,5,3,1]</button>
+            <button class="btn" id="l1-preset-shallow">浅层 2 层 [3,4,1]</button>
+            <button class="btn" id="l1-rem-layer">− 删减一层</button>
+            <button class="btn" id="l1-add-layer">+ 增加一层</button>
+            <span id="l1-L-badge" style="font:700 13px/1 var(--font-mono);color:var(--blue);">L = 5</span>
+            <label class="ctrl" style="margin-left:auto;">样本数 $m$：<input type="range" id="l1-m" min="2" max="256" value="100"><output id="l1-m-v">100</output></label>
+          </div>
+
+          <div class="layer-pills" id="l1-layer-ctrls" aria-label="各层神经元数量调节"></div>
+
+          <div class="canvas-frame" style="margin-bottom:14px;">
+            <svg id="svg-l1-net" viewBox="0 0 780 265" aria-label="L层深层神经网络拓扑图"></svg>
+            <div class="canvas-cap" id="l1-cap">点击图中任意层或下方维度表任意行，实时检验前向与反向矩阵乘法维度相容性。</div>
+          </div>
+
+          <div class="tbl-wrap" style="margin:12px 0;">
+            <table class="academic dim-table">
+              <thead>
+                <tr>
+                  <th>层号 $l$</th>
+                  <th>单元数 $n^{[l]}$</th>
+                  <th>$W^{[l]},\; dW^{[l]}$</th>
+                  <th>$b^{[l]},\; db^{[l]}$</th>
+                  <th>$Z^{[l]},\; A^{[l]}$</th>
+                  <th>$dZ^{[l]},\; dA^{[l]}$</th>
+                  <th>本层参数量</th>
+                </tr>
+              </thead>
+              <tbody id="l1-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="readout-row" id="l1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2: Exact Matrix Dimensions -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 纸面核对 5 层矩阵维数（§4.4）</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          给定经典 5 层深层网络架构 $[n^{[0]}=2,\; n^{[1]}=3,\; n^{[2]}=5,\; n^{[3]}=4,\; n^{[4]}=2,\; n^{[5]}=1]$，训练集共 $m = 100$ 个样本（向量化模式）。请直接写出下面四个矩阵的精确维数（格式如 <code>4,5</code> 或 <code>(4,5)</code>）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$W^{[3]}$：<input type="text" id="in-ex2-w3" placeholder="如 4,5"></label>
+          <label class="ex-field">$b^{[3]}$：<input type="text" id="in-ex2-b3" placeholder="如 4,1"></label>
+          <label class="ex-field">$Z^{[2]}$：<input type="text" id="in-ex2-z2" placeholder="如 5,100"></label>
+          <label class="ex-field">$dW^{[4]}$：<input type="text" id="in-ex2-dw4" placeholder="如 2,4"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证全部维数</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §4.2 & §4.6 深层前向/反向传播与模块化 Cache 搭建块
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §4.2 &amp; §4.6（p.119–121, 129–131）</p>
+        <h2>深层前向/反向传播方程与模块化 Cache 搭建块</h2>
+      </div>
+
+      <p>
+        不管网络有 3 层还是 50 层，它的工程结构都高度统一：<strong>每一层 $l$ 只由一对互逆的函数块构成——正向函数（Forward）与反向函数（Backward），中间靠一块缓存（Cache）桥接。</strong>
+      </p>
+
+      <h3>2.1 第 $l$ 层的通用前向与反向传播方程（§4.2）</h3>
+      <div class="eq-box">
+        <span class="eq-label">第 $l$ 层前向函数与反向函数完整向量化公式（§4.2）</span>
+        $$\begin{aligned}
+        \textbf{前向（输入 } A^{[l-1]}\textbf{，缓存 } Z^{[l]}, W^{[l]}, b^{[l]}, A^{[l-1]}\textbf{）：}\quad
+        & Z^{[l]} = W^{[l]} A^{[l-1]} + b^{[l]}, \qquad A^{[l]} = g^{[l]}\bigl(Z^{[l]}\bigr) \\[8pt]
+        \textbf{反向（输入 } dA^{[l]} \textbf{ 与缓存，输出 } dA^{[l-1]}, dW^{[l]}, db^{[l]}\textbf{）：}\quad
+        (1)\; & dZ^{[l]} = dA^{[l]} * g^{[l]\prime}\bigl(Z^{[l]}\bigr) \\
+        (2)\; & dW^{[l]} = \frac{1}{m}\, dZ^{[l]} A^{[l-1]T} \\
+        (3)\; & db^{[l]} = \frac{1}{m}\, \operatorname{np.sum}\bigl(dZ^{[l]},\; \text{axis}=1,\; \text{keepdims}=\text{True}\bigr) \\
+        (4)\; & dA^{[l-1]} = W^{[l]T} dZ^{[l]}
+        \end{aligned}$$
+        <p class="eq-note">
+          <strong>递推关系验证</strong>：将第 $l+1$ 层的式 (4) $dA^{[l]} = W^{[l+1]T} dZ^{[l+1]}$ 代入第 $l$ 层的式 (1)，立得 $dZ^{[l]} = W^{[l+1]T} dZ^{[l+1]} * g^{[l]\prime}(Z^{[l]})$——这恰好就是第 3 周浅层网络的核心递推式！因此，只需实现上述 4 条方程，就足以递归贯穿任意 $L$ 层。
+        </p>
+      </div>
+
+      <h3>2.2 反向递归如何启动？又在哪里停止？（§4.2 &amp; §4.6）</h3>
+      <ul>
+        <li><strong>前向起点</strong>：用原始输入矩阵 $A^{[0]} = X$ 初始化第 1 层前向函数，一路向右算出 $A^{[1]}, \dots, A^{[L]} = \hat{Y}$。</li>
+        <li><strong>反向起点</strong>：对于二分类（输出层 Sigmoid + 交叉熵损失），对最终激活 $A^{[L]}$ 求导初始化反向链：
+          $$dA^{[L]} = -\frac{Y}{A^{[L]}} + \frac{1 - Y}{1 - A^{[L]}}$$
+          （注：进入第 $L$ 层反向块乘以 Sigmoid 导数 $A^{[L]}(1 - A^{[L]})$ 后，精确化简为熟悉的 $dZ^{[L]} = A^{[L]} - Y$。）</li>
+        <li><strong>反向终点与梯度更新</strong>：向左递推依次得到 $(dW^{[L]}, db^{[L]}), \dots, (dW^{[1]}, db^{[1]})$。虽然第 1 层也能顺带算出 $dA^{[0]}$（对输入特征的导数），但在监督学习中我们只更新权重而不修改输入数据，因此<strong>通常不需要使用 $dA^{[0]}$</strong>。最后对所有层 $l = 1 \dots L$ 执行梯度下降更新：
+          $$W^{[l]} := W^{[l]} - \alpha\, dW^{[l]}, \qquad b^{[l]} := b^{[l]} - \alpha\, db^{[l]}$$</li>
+      </ul>
+
+      <div class="callout good">
+        <div class="callout-title">编程实战贴士：Cache 里究竟应该放什么？（§4.6）</div>
+        <p>
+          从数学概念看，前向函数至少必须把 $Z^{[l]}$ 存入 <strong>Cache</strong>（因为计算 $g^{[l]\prime}(Z^{[l]})$ 需要它）；而从工程实现角度，我们在编程作业里通常把 <strong>$(Z^{[l]},\; W^{[l]},\; b^{[l]},\; A^{[l-1]})$</strong> 一起打包进第 $l$ 层的 Cache，这样调用反向函数时无需再去全局字典里到处翻找参数和上一层激活，接口极其清爽！
+        </p>
+      </div>
+
+      <!-- LAB 2: Forward / Backward Modular Blocks & Cache Stepper -->
+      <div class="lab" id="lab-blocks">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">深层前向/反向传播块与 Cache 缓存流步进器（§4.2, §4.3, §4.6）</h4>
+            <p class="lab-sub">点击“下一步”或直接点击图中任意模块，逐步追踪<strong>蓝色前向流</strong>、<strong>琥珀色 Cache 缓存写入/读取</strong>、<strong>深红色反向梯度回传</strong>与最终的<strong>梯度下降参数更新</strong>！</p>
+          </div>
+          <div class="lab-tabs" id="l2-depth-tabs">
+            <button class="lab-tab active" data-depth="3">3 层：ReLU→ReLU→Sigmoid</button>
+            <button class="lab-tab" data-depth="4">4 层：ReLU×3→Sigmoid</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn" id="l2-prev">← 上一步</button>
+            <button class="btn primary" id="l2-next">下一步 →</button>
+            <button class="btn amber" id="l2-play">▶ 自动步进</button>
+            <button class="btn" id="l2-reset">↺ 重置</button>
+            <span id="l2-step-badge" style="font:700 13px/1 var(--font-mono);color:var(--blue);margin-left:auto;">步骤 1 / 8</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-l2-blocks" width="780" height="335"></canvas>
+            <div class="canvas-cap" id="l2-cap">点击“下一步”观察第 1 层前向传播如何计算 A^[1] 并写入 Cache[1]。</div>
+          </div>
+          <div class="readout-row" id="l2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3: Cache & Modular Backprop -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · Cache 缓存机制与反向模块（§4.2 &amp; §4.6）</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在搭建 $L$ 层深层网络的模块化 <code>Forward</code> / <code>Backward</code> 函数时，关于第 $l$ 层的 <strong>Cache（缓存）</strong>与反向传播输出，下列哪项描述最准确？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. Cache 只需缓存最终损失值 $J$；反向函数输入 $A^{[l]}$，输出 $W^{[l]}$ 与 $b^{[l]}$</button>
+          <button type="button" class="ex-choice" data-val="1">B. 前向块将 $Z^{[l]}$（以及工程实现中常用的 $W^{[l]}, b^{[l]}, A^{[l-1]}$）存入 Cache 供反向块使用；反向块接收 $dA^{[l]}$ 与 Cache，输出 $dA^{[l-1]}, dW^{[l]}, db^{[l]}$，且监督学习训练权重时通常不需要用到 $dA^{[0]}$</button>
+          <button type="button" class="ex-choice" data-val="2">C. 前向传播可以彻底消除跨层 <code>for</code> 循环，且反向传播必须使用 $dA^{[0]}$ 来更新输入样本 $X$</button>
+          <button type="button" class="ex-choice" data-val="3">D. Cache 仅在正向传播阶段被下一层读取，反向传播时已经全部清空释放</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §4.5 为什么使用深层表示？
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §4.5（p.125–128）</p>
+        <h2>为什么使用深层表示？层级组合与电路理论</h2>
+      </div>
+
+      <p>
+        为什么深度神经网络不需要每层塞进海量神经元，只要有足够多的隐藏层（<strong>Small &amp; Deep</strong>），就能解决极其复杂的感知与决策问题？原书给出了两条相辅相成的核心直觉：
+      </p>
+
+      <h3>3.1 直觉一：从简单到复杂的金字塔层级特征表示</h3>
+      <ul>
+        <li><strong>人脸识别（视觉）</strong>：第 1 层隐藏单元只盯着照片中极小的局部区域，充当<strong>边缘探测器</strong>（例如有的单元专门寻找竖直边缘 <code>|</code>，有的专门寻找水平边缘 <code>—</code>）；中间层把许多局部边缘组合起来，在稍大的区域内探测<strong>面部部件</strong>（眼睛、鼻子、耳朵、下巴）；更深层把这些部件拼装在一起，最终识别或检测<strong>不同的人脸</strong>。</li>
+        <li><strong>语音识别（听觉）</strong>：第 1 层探测极短时间窗内的<strong>低层音频波形特征</strong>（音调升高/降低、白噪音、咝咝声）；中间层将波形组合成语言学中的基本声音单元——<strong>音位（Phonemes）</strong>（例如英文词 <code>cat</code> 拆解为 <code>c</code>“嗑”、<code>a</code>“啊”、<code>t</code>“特”三个音位）；更深层把音位拼成<strong>单词</strong>，再组合成<strong>词组与完整句子</strong>。</li>
+      </ul>
+
+      <h3>3.2 直觉二：电路理论与浅层网络的指数爆炸（Circuit Theory）</h3>
+      <p>
+        电路理论中有一条非正式但极具启发性的结论：存在许多由基本逻辑门（与、或、非等）构成的数学函数，可以用<strong>相对较小（每层隐藏单元少）但很深</strong>的网络轻松计算；而一旦强行压缩成<strong>浅层网络（如仅允许 1 个隐藏层）</strong>，所需的隐藏单元数量就会发生<strong>指数级爆炸</strong>！
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">经典案例：$n$ 位异或 / 奇偶校验函数 $y = x_1 \oplus x_2 \oplus x_3 \oplus \dots \oplus x_n$（§4.5）</span>
+        $$\text{深层异或二叉树：深度 } = O(\log_2 n),\quad \text{异或节点数 } = n - 1 = O(n)$$
+        $$\text{浅层单隐藏层：必须穷举 } 2^n \text{ 种输入配置中输出为 } 1 \text{ 的全部情形} \;\Longrightarrow\; \text{隐藏单元数 } = 2^{n-1} = O(2^n)$$
+        <p class="eq-note">
+          例如当输入仅有 $n = 16$ 位时，深层二叉树仅需 $\log_2 16 = 4$ 层、$15$ 个二元异或节点；而强制使用单隐藏层则暴涨至 $2^{15} = 32{,}768$ 个隐藏单元！
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">吴恩达的坦诚提醒：别被“深度学习”这个炫酷名字带偏（§4.5）</div>
+        <p>
+          “深度学习（Deep Learning）”在某种程度上也是“多隐藏层神经网络”一次极其成功的品牌重包装，激发了公众想象力。切忌为了“深”而盲目堆叠几十层——解决新问题时，仍应从逻辑回归和 1–2 个隐藏层开始，把隐藏层数当成超参数逐步验证；只有在验证集确实收益明显时（例如某些视觉与语音难题需要数十层），再不断加深网络。
+        </p>
+      </div>
+
+      <!-- LAB 3: Deep Hierarchy vs Circuit Theory XOR Explosion -->
+      <div class="lab" id="lab-why">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">深层层级特征表示 vs 浅层电路理论指数爆炸实验（§4.5）</h4>
+            <p class="lab-sub">在两个标签页间切换：先逐层透视人脸与语音的<strong>金字塔层级组合</strong>，再拖动输入位数 $n \in [2..16]$ 亲眼目睹浅层单隐层在 XOR 任务上的 <strong>$2^{n-1}$ 指数爆炸</strong>！</p>
+          </div>
+          <div class="lab-tabs" id="l3-tabs">
+            <button class="lab-tab active" data-tab="hier">Tab A · 层级特征（人脸/语音）</button>
+            <button class="lab-tab" data-tab="xor">Tab B · 电路理论 XOR 爆炸</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Tab A: Visual & Speech Hierarchy -->
+          <div id="l3-panel-hier">
+            <div class="lab-controls">
+              <div class="lab-tabs" id="l3-dom-tabs">
+                <button class="lab-tab active" data-dom="face">视觉：人脸识别</button>
+                <button class="lab-tab" data-dom="speech">听觉：语音识别</button>
+              </div>
+              <button class="btn active-btn" id="l3-hl-0" data-hlayer="0">第 0 层：原始像素</button>
+              <button class="btn" id="l3-hl-1" data-hlayer="1">第 1 层：边缘</button>
+              <button class="btn" id="l3-hl-2" data-hlayer="2">第 2 层：五官部件</button>
+              <button class="btn" id="l3-hl-3" data-hlayer="3">深层：完整人脸</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-l3-hier" width="760" height="295"></canvas>
+              <div class="canvas-cap" id="l3-hier-cap">点击上方层级按钮或直接点击画布中的任一阶段，观察特征如何由小到大逐层组合。</div>
+            </div>
+            <div class="readout-row" id="l3-hier-metrics"></div>
+          </div>
+
+          <!-- Tab B: Circuit Theory XOR Explosion -->
+          <div id="l3-panel-xor" style="display:none;">
+            <div class="lab-controls">
+              <label class="ctrl">输入比特数 $n$：<input type="range" id="l3-n" min="2" max="16" value="8"><output id="l3-n-v">8</output></label>
+              <button class="btn" data-xn="4">n = 4</button>
+              <button class="btn active-btn" data-xn="8">n = 8</button>
+              <button class="btn" data-xn="12">n = 12</button>
+              <button class="btn amber" data-xn="16">n = 16（看爆炸！）</button>
+            </div>
+            <div class="lab-grid-2">
+              <div class="canvas-frame">
+                <canvas id="cv-l3-tree" width="380" height="295"></canvas>
+                <div class="canvas-cap">左：深层 XOR 二叉树 $O(\log_2 n)$ 深度 vs 浅层单隐层 $2^{n-1}$ 穷举</div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="cv-l3-chart" width="380" height="295"></canvas>
+                <div class="canvas-cap">右：对数纵轴对比——深层节点 $n-1$（蓝）与浅层 $2^{n-1}$（红）拉开数量级鸿沟</div>
+              </div>
+            </div>
+            <div class="canvas-cap" id="l3-xor-cap" style="margin-top:10px;border:1px solid var(--border);border-radius:8px;"></div>
+            <div class="readout-row" id="l3-xor-metrics"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 4: Circuit Theory Calculation -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 电路理论 $2^{n-1}$ 数量级测算（§4.5）</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          假设我们要计算 $n = 8$ 位二进制特征的奇偶异或函数 $y = x_1 \oplus x_2 \oplus \dots \oplus x_8$：
+          ① 若强行只用<strong>单隐藏层浅层网络</strong>，精确需要多少个隐藏单元（$2^{n-1}$）？
+          ② 若改用<strong>深层平衡异或二叉树</strong>，树深度（$\log_2 n$）和总二元异或节点数（$n - 1$）各是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">浅层单隐层单元数 $2^{n-1} =$ <input type="text" id="in-ex4-sh" placeholder="整数"></label>
+          <label class="ex-field">深层树深度 $\log_2 8 =$ <input type="text" id="in-ex4-dep" placeholder="整数"></label>
+          <label class="ex-field">深层异或门总数 $n-1 =$ <input type="text" id="in-ex4-gates" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §4.7 参数 vs 超参数与经验迭代过程
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §4.7（p.132–134）</p>
+        <h2>参数 vs 超参数与经验式迭代循环</h2>
+      </div>
+
+      <p>
+        想让深层神经网络发挥威力，除了正确写出前向与反向传播代码，还必须清晰区分<strong>模型参数（Parameters）</strong>和<strong>超参数（Hyperparameters）</strong>，并适应应用深度学习高度依赖实验的迭代节奏。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>类别</th><th>典型成员</th><th>决定方式</th><th>核心关系</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>参数<br>Parameters</strong></td>
+              <td>$W^{[1]}, b^{[1]}, W^{[2]}, b^{[2]}, \dots, W^{[L]}, b^{[L]}$</td>
+              <td>由训练数据通过<strong>梯度下降反向传播自动学出</strong></td>
+              <td>网络最终记住的“知识本体”</td>
+            </tr>
+            <tr>
+              <td><strong>超参数<br>Hyperparameters</strong></td>
+              <td>学习率 $\alpha$、迭代次数（iterations）、隐藏层数 $L$、各层隐藏单元数 $n^{[l]}$、激活函数选择；以及后续将学的 Momentum、Mini-batch size、正则化参数等</td>
+              <td>由<strong>算法工程师预先设定</strong>并在验证集上反复试验调整</td>
+              <td><strong>控制最终学出的参数 $W, b$ 的取值</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.1 为什么说应用深度学习是一个高度经验化的过程？</h3>
+      <ul>
+        <li><strong>Idea → Code → Experiment → Idea 循环</strong>：面对新应用时，事先几乎不可能直接算出一组完美超参数。你必须先提出想法（例如尝试 $\alpha = 0.01$、5 个隐藏层），写代码训练并观察代价曲线 $J$——如果 $J$ 发散就调小 $\alpha$，如果降得太慢就尝试 $\alpha = 0.05$，不断循环直到找到收敛快且验证集表现优的配置。</li>
+        <li><strong>跨领域迁移需谨慎</strong>：深度学习正横扫计算机视觉、语音识别、自然语言处理与结构化数据（在线广告、网页搜索、产品推荐）。某一领域的超参数直觉有时能迁移到另一领域，但有时会完全失效——切忌盲搬，务必在合理范围内做系统试验。</li>
+        <li><strong>最优超参数会随时间漂移</strong>：哪怕同一个长期在线运行的广告系统，过一年后最优学习率或网络规模也可能改变——因为底层的 CPU/GPU 算力架构、网络吞吐和数据分布都在持续演进。养成<strong>定期重新评估超参数</strong>的习惯，你的调参直觉才会越来越准。</li>
+      </ul>
+
+      <!-- LAB 4: Parameters vs Hyperparameters Sorter & Idea-Code-Experiment Loop -->
+      <div class="lab" id="lab-hyper">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">参数 vs 超参数交互分拣台 &amp; <code>Idea → Code → Experiment</code> 调优盘（§4.7）</h4>
+            <p class="lab-sub">先在 Tab A 亲手分拣 10 项深度学习核心量；再切换到 Tab B 亲自扮演调参工程师，走一遍 <strong>Idea → Code → Experiment</strong> 循环对比不同学习率 $\alpha$ 与深度 $L$ 的代价下降曲线！</p>
+          </div>
+          <div class="lab-tabs" id="l4-tabs">
+            <button class="lab-tab active" data-tab="sort">Tab A · 参数/超参数分拣台</button>
+            <button class="lab-tab" data-tab="loop">Tab B · 经验调优循环沙盒</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Tab A: Interactive Sorter -->
+          <div id="l4-panel-sort">
+            <div class="lab-controls">
+              <button class="btn" id="l4-sort-reset">↺ 重新分拣</button>
+              <button class="btn amber" id="l4-sort-reveal">一键查看全部分类</button>
+              <span id="l4-sort-score" style="font:700 13px/1 var(--font-mono);color:var(--green);margin-left:auto;">已正确分拣：0 / 10</span>
+            </div>
+            <div class="sort-grid" id="l4-deck"></div>
+            <div class="readout-row" id="l4-sort-metrics"></div>
+          </div>
+
+          <!-- Tab B: Idea -> Code -> Experiment Loop -->
+          <div id="l4-panel-loop" style="display:none;">
+            <div class="lab-controls">
+              <span style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">候选 $\alpha$：</span>
+              <button class="btn" data-lr="0.002">α = 0.002</button>
+              <button class="btn active-btn" data-lr="0.015">α = 0.015</button>
+              <button class="btn" data-lr="0.06">α = 0.06</button>
+              <button class="btn" data-lr="0.45">α = 0.45</button>
+              <label class="ctrl">深度 $L$：<input type="range" id="l4-depth" min="1" max="5" value="3"><output id="l4-depth-v">3</output></label>
+              <button class="btn primary" id="l4-run-exp">▶ 运行实验</button>
+              <button class="btn" id="l4-clear-exp">清空曲线</button>
+            </div>
+            <div class="lab-grid-2">
+              <div class="canvas-frame">
+                <canvas id="cv-l4-cycle" width="380" height="275"></canvas>
+                <div class="canvas-cap">吴恩达经验迭代闭环：Idea → Code → Experiment → 修正 Idea</div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="cv-l4-loss" width="380" height="275"></canvas>
+                <div class="canvas-cap">多轮实验代价函数 $J$ 同屏对比（尝试运行 4 组不同 $\alpha$ 对比收敛速度与发散）</div>
+              </div>
+            </div>
+            <div class="canvas-cap" id="l4-loop-cap" style="margin-top:10px;border:1px solid var(--border);border-radius:8px;"></div>
+            <div class="readout-row" id="l4-loop-metrics"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 5: Parameters vs Hyperparameters -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 参数 vs 超参数辨析（§4.7）</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          下列四组列表中，哪一组<strong>全部</strong>属于深层神经网络的<strong>超参数（Hyperparameters）</strong>，不含任何模型参数或中间激活量？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 学习率 $\alpha$、权重矩阵 $W^{[2]}$、隐藏层数 $L$、迭代次数</button>
+          <button type="button" class="ex-choice" data-val="1">B. 偏置向量 $b^{[1]}$、激活函数选择、隐藏单元数 $n^{[3]}$、Mini-batch 大小</button>
+          <button type="button" class="ex-choice" data-val="2">C. 学习率 $\alpha$、梯度下降迭代次数、网络层数 $L$、各隐藏层单元数 $n^{[l]}$、激活函数选择、正则化系数</button>
+          <button type="button" class="ex-choice" data-val="3">D. 激活输出 $A^{[2]}$、学习率 $\alpha$、权重梯度 $dW^{[1]}$、网络层数 $L$</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §4.8 深度学习和大脑的关联性
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §4.8（p.135–136）</p>
+        <h2>深度学习和大脑到底有多大关联？</h2>
+      </div>
+
+      <p>
+        对于“深度学习和人类大脑有什么关联”这个高频问题，吴恩达在课程结尾给出了一个极其克制而坦诚的回答：<strong>关联不大。</strong>
+      </p>
+
+      <p>
+        之所以大众媒体和科普文章总爱把神经网络比作“人造大脑”，是因为前向传播、反向传播和矩阵链式求导这些数学公式很难用一句话向公众讲清楚，而“模仿人脑”的说法简洁生动、吸引眼球。但从科学严谨性来看，这个类比存在严重的<strong>过度简化</strong>：
+      </p>
+
+      <ul>
+        <li><strong>单个生物神经元远比人工逻辑单元复杂</strong>：我们常把树突接收电脉冲、细胞体达阈值后沿长轴突放电的过程粗略比作一次 Sigmoid 计算；但实际上，神经科学家至今仍未能彻底弄清单个生物神经元内部究竟完成了多少复杂计算。</li>
+        <li><strong>人脑的学习机制至今成谜</strong>：深度神经网络依靠精确的反向传播（Backpropagation）和梯度下降更新权重，但人类大脑究竟是不是用类似反向传播的算法在学习，还是遵循完全不同的生物学原理，至今仍是神经科学未解之谜。</li>
+        <li><strong>应如何正确看待深度学习</strong>：它本质上是一个极其强大的<strong>数学函数拟合工具</strong>，擅长在监督学习中学出高度灵活复杂的 $x \to y$ 映射。虽然计算机视觉等方向早期确实从生物大脑获得过灵感，但今天“类比人脑”的说法已经逐渐过时，吴恩达本人也越来越少使用这种类比。</li>
+      </ul>
+
+      <!-- LAB 5: Artificial Unit vs Biological Neuron Objective Comparison -->
+      <div class="lab" id="lab-brain">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">深层网络单元 vs 大脑生物神经元：客观类比对照台（§4.8）</h4>
+            <p class="lab-sub">切换下方 5 个对比维度，左右并排观察人工计算单元与生物神经元的真实机制差异，看清类比在哪里成立、又在哪里彻底失效。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn active-btn" data-bdim="0">① 输入与信号汇集</button>
+            <button class="btn" data-bdim="1">② 激活函数 vs 动作电位</button>
+            <button class="btn" data-bdim="2">③ 学习机制（反向传播？）</button>
+            <button class="btn" data-bdim="3">④ 单个单元复杂度</button>
+            <button class="btn" data-bdim="4">⑤ 科学定位与工程启发</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-l5-brain" width="760" height="275"></canvas>
+            <div class="canvas-cap" id="l5-cap">提示：点击上方 5 个维度，高亮左右两侧对应结构并查看客观评价结论。</div>
+          </div>
+          <div class="brain-cards">
+            <div class="brain-card">
+              <h5><span>人工神经网络计算单元</span><span class="verdict-pill" id="l5-verdict">表面相似</span></h5>
+              <div id="l5-nn-text"></div>
+            </div>
+            <div class="brain-card">
+              <h5><span>大脑生物神经元（神经科学现实）</span></h5>
+              <div id="l5-bio-text"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合实算挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 全章综合贯通 · 第一门课收官</p>
+        <h2>全章综合验证 &amp; $L$ 层深层网络工程速查表</h2>
+      </div>
+
+      <!-- Exercise 6: Vectorized vs Single-Sample Shapes & Layer Loop -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 单样本 vs 向量化维数变化规律（§4.3 &amp; §4.4）</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          当你把一个 $L$ 层深层网络的代码从“单样本模式（$m = 1$）”升级为“向量化批量模式（$m = 256$）”时，关于各个矩阵的维数变化与循环结构，下列哪项陈述完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 所有矩阵（包括 $W^{[l]}, b^{[l]}, Z^{[l]}, A^{[l]}$）的第二维都会乘以 $256$，且所有 <code>for</code> 循环都可以彻底消除</button>
+          <button type="button" class="ex-choice" data-val="1">B. $W^{[l]}, b^{[l]}, dW^{[l]}, db^{[l]}$ 的维数保持不变，仍为 $(n^{[l]}, n^{[l-1]})$ 与 $(n^{[l]}, 1)$；而 $Z^{[l]}, A^{[l]}, dZ^{[l]}, dA^{[l]}$ 变为 $(n^{[l]}, 256)$，且跨层 $l=1 \dots L$ 仍保留一个显式 <code>for</code> 循环</button>
+          <button type="button" class="ex-choice" data-val="2">C. $W^{[l]}$ 变为 $(n^{[l]}, 256)$，而 $Z^{[l]}$ 与 $A^{[l]}$ 保持为 $(n^{[l]}, 1)$</button>
+          <button type="button" class="ex-choice" data-val="3">D. $b^{[l]}$ 必须手动复制扩展成 $(n^{[l]}, 256)$，否则无法与 $W^{[l]}A^{[l-1]}$ 相加</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>$L$ 层深层神经网络完整工程速查表（§4.1–§4.7）</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>模块 / 阶段</th><th>核心公式（第 $l$ 层，$l=1\dots L$）</th><th>单样本维数</th><th>$m$ 样本向量化维数</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>输入特征</td><td>$A^{[0]} = X$</td><td>$(n^{[0]}, 1)$</td><td>$(n^{[0]}, m)$</td></tr>
+            <tr><td>可学权重与偏置</td><td>$W^{[l]},\; b^{[l]}$</td><td>$(n^{[l]}, n^{[l-1]})$ / $(n^{[l]}, 1)$</td><td><strong>不变</strong>：$(n^{[l]}, n^{[l-1]})$ / $(n^{[l]}, 1)$</td></tr>
+            <tr><td>前向线性 + 激活</td><td>$Z^{[l]} = W^{[l]}A^{[l-1]} + b^{[l]},\; A^{[l]} = g^{[l]}(Z^{[l]})$</td><td>$(n^{[l]}, 1)$</td><td>$(n^{[l]}, m)$</td></tr>
+            <tr><td>前向缓存 Cache</td><td>存 $Z^{[l]}$（编程常用 $(Z^{[l]}, W^{[l]}, b^{[l]}, A^{[l-1]})$）</td><td>同各分量维数</td><td>同各分量维数</td></tr>
+            <tr><td>反向启动（二分类）</td><td>$dA^{[L]} = -\frac{Y}{A^{[L]}} + \frac{1-Y}{1-A^{[L]}}$</td><td>$(n^{[L]}, 1)$</td><td>$(n^{[L]}, m)$</td></tr>
+            <tr><td>反向激活求导</td><td>$dZ^{[l]} = dA^{[l]} * g^{[l]\prime}(Z^{[l]})$</td><td>$(n^{[l]}, 1)$</td><td>$(n^{[l]}, m)$</td></tr>
+            <tr><td>参数梯度</td><td>$dW^{[l]} = \frac{1}{m}dZ^{[l]}A^{[l-1]T},\; db^{[l]} = \frac{1}{m}\sum_{\text{axis}=1} dZ^{[l]}$</td><td>$(n^{[l]}, n^{[l-1]})$ / $(n^{[l]}, 1)$</td><td><strong>不变</strong>：$(n^{[l]}, n^{[l-1]})$ / $(n^{[l]}, 1)$</td></tr>
+            <tr><td>回传上层梯度</td><td>$dA^{[l-1]} = W^{[l]T}dZ^{[l]}$</td><td>$(n^{[l-1]}, 1)$</td><td>$(n^{[l-1]}, m)$</td></tr>
+            <tr><td>梯度下降更新</td><td>$W^{[l]} \leftarrow W^{[l]} - \alpha dW^{[l]},\; b^{[l]} \leftarrow b^{[l]} - \alpha db^{[l]}$</td><td>同参数维数</td><td>同参数维数</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第一门课《神经网络和深度学习》全 4 周完！</strong>本章依据《Deeplearning 深度学习笔记 v5.72》第 117–136 页（§4.1–§4.8）编写。接下来进入<strong>第二门课《改善深层神经网络：超参数调试、正则化以及优化》</strong>，掌握让深层网络在真实工业场景稳定泛化的核心工程技艺。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;">
+          <a href="../ch03/">← 上一章：第 3 周 浅层神经网络</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+          <a href="../c2w1/" style="font-weight:600;color:var(--green);">下一章：第二门课·第1周 实践层面与正则化 →</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

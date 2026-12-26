@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "tier": "scroll",
+  "book": {
+    "title": "提问的智慧：核心技法篇",
+    "slug": "smart-questions",
+    "language": "zh-CN",
+    "readers": "开发者、开源社区参与者与技术学习者",
+    "from": "How To Ask Questions The Smart Way (Eric S. Raymond & Rick Moen, 中文版 v3.10 译本)"
+  },
+  "words": [
+    "滚动叙事单页（Scroll Story）：无需配音，随页面滚动驱动图解与案例切换，适合电脑/手机随手翻阅",
+    "「核心技法篇：如何把问题问对」（涵盖 目标—差异 标题、症状 vs 猜测、XY 问题与正反案例测验，最具代表性）",
+    "极客深色终端风（深石板底 + 琥珀/青绿高亮 + 等宽代码与清晰中文排版，贴合黑客与日志语境）",
+    "先做静音/字幕版或免配音版本（先快速验收画面、动效和交互，满意后再决定是否配音）",
+    "按这套 16 步分镜 + 底部 3 道互动练习直接开做"
+  ],
+  "angle": "高质量技术回答不是靠祈求或标榜紧急换来的，而是通过做足前置功课、给足原始症状与最终目标、帮回答者省下稀缺时间挣来的。",
+  "look": {
+    "palette": {
+      "paper": "#0d1117",
+      "night": "#080c12",
+      "ink": "#e6edf3",
+      "soft": "#8b949e",
+      "accent": "#f0a500",
+      "good": "#2dd4bf",
+      "bad": "#f85149"
+    },
+    "fonts": {
+      "key words": "Oswald 600 + PingFang SC / Microsoft YaHei UI",
+      "text": "PingFang SC / Microsoft YaHei UI",
+      "code": "Cascadia Code / JetBrains Mono / Consolas"
+    },
+    "pictures": "16 步纯代码矢量终端图解与对比动画，由滚动位置 P 决定性驱动，支持桌面宽屏与 390px 手机双尺寸自适应及减少动态效果模式"
+  },
+  "voice": "none: the cards are read, not heard",
+  "pacing": {
+    "steps": 16,
+    "words": "每张卡片 80–140 字（2–3 句精炼中文），每步聚焦一次画面转换并在步尾前完全落稳"
+  },
+  "models": {
+    "script": "inherit",
+    "pictures": "inherit",
+    "checks": "inherit"
+  },
+  "approved": []
+}

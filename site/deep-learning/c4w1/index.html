@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 第 1 周：卷积神经网络基础 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第四门课第 1 周完整交互式教材：视觉高维输入困境、2D 边缘检测与 Sobel/Scharr 滤波器、Padding 与 Stride 输出尺寸公式、3D 立体卷积与多通道堆叠、Max/Avg Pooling、类 LeNet-5 架构解剖与参数共享机制。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c3w2/">← 上一章：C3W2 误差分析与端到端</a>
+      <a class="back-link" href="../c4w2/" style="color:var(--blue);">下一章：C4W2 深度卷积网络实例 →</a>
+      <div>
+        <p class="sb-title">卷积神经网络基础</p>
+        <p class="sb-sub">Course 4 · Week 1 · §1.1–§1.11</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>视觉挑战与边缘检测（§1.1–1.3）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>Padding 填充与步长（§1.4–1.5）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>三维立体卷积与单层（§1.6–1.7）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>池化层 Max &amp; Avg（§1.9）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>经典 CNN 架构解剖（§1.8/1.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>为何卷积有效与训练（§1.11）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>全章综合实算与速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 04 · WEEK 01 · 对应原书 p.359–412（11 节全涵盖）</div>
+      <h1>卷积神经网络基础</h1>
+      <p class="en-title">Foundations of Convolutional Neural Networks — Edge Detection, Padding, Stride, 3D Convolutions &amp; Pooling</p>
+      <p class="lead">
+        当神经网络遇上高分辨率彩色图像，一张 $1000 \times 1000 \times 3$ 的照片直接接入 1000 个全连接神经元就需要 <strong>30 亿个权重参数</strong>——算力、显存与数据量瞬间崩溃。<strong>卷积神经网络（CNN）</strong>用「局部感受野 + 权重共享」彻底改写了视觉计算范式：仅用几百个参数就能提取横跨整张大图的边缘、纹理与语义结构。本章把卷积运算、Padding、步长、三维多通道堆叠、池化层以及经典类 LeNet-5 架构的每一笔数字与张量维度拆解透彻。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§1.1–§1.11</b> 全部 11 节</span>
+        <span class="hero-stat"><b>5</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">支持 <b>逐格点积 &amp; 3D 张量透视</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §1.1–§1.3 计算机视觉挑战与边缘检测
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §1.1–§1.3（p.359–373）</p>
+        <h2>计算机视觉的维度灾难与 2D 边缘检测卷积</h2>
+      </div>
+
+      <p>
+        第四门课涵盖三大标志性计算机视觉任务：<strong>图像分类（Image Classification）</strong>（判断图中是不是猫）、<strong>目标检测（Object Detection）</strong>（自动驾驶中定位周边多辆车与行人的边界框）以及<strong>神经风格迁移（Neural Style Transfer）</strong>（将内容照片与毕加索画风融合成全新艺术作品）。无论哪一项，首要瓶颈都是<strong>输入维度过于庞大</strong>。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>图像分辨率（RGB 3 通道）</th><th>展平特征维度 $n_x$</th><th>接 $1000$ 单元全连接层权重数 $W^{[1]}$</th><th>工程可行性</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$64 \times 64 \times 3$（极小缩略图）</td><td>$12{,}288$</td><td>$1.23 \times 10^7$（约 1229 万）</td><td>勉强可训，极易过拟合</td></tr>
+            <tr><td>$1000 \times 1000 \times 3$（1 兆像素大图）</td><td>$3{,}000{,}000$（3M）</td><td><strong>$3{,}000{,}000{,}000$（30 亿）</strong></td><td>显存爆炸、数据远不足以防止过拟合</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>1.1 卷积运算的本质：滑动窗口逐元素相乘再求和（§1.2）</h3>
+      <p>
+        深度视觉网络的工作方式是分层抽象：浅层先检测<strong>垂直/水平边缘</strong>，中层组合出物体的局部部件（如眼睛、车轮），深层再拼出完整语义对象（如人脸、整车）。要检测 $6 \times 6$ 灰度图中的垂直边缘，我们构造一个 $3 \times 3$ 的<strong>过滤器（Filter，论文中也称卷积核 Kernel）</strong>，按步滑动覆盖图像的每一个 $3 \times 3$ 局部区域，做<strong>逐元素乘积之和（element-wise dot product）</strong>，输出一个 $4 \times 4$ 特征图：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">二维离散卷积输出元素计算（§1.2）</span>
+        $$(I * K)_{i,j} = \sum_{u=0}^{f-1} \sum_{v=0}^{f-1} I_{i+u,\, j+v} \cdot K_{u,v}$$
+        <p class="eq-note">符号提示：数学中常以 $*$ 表示卷积，但在 Python/NumPy 中 <code>*</code> 表示逐元素乘法；编程框架中对应 <code>conv_forward</code>、<code>tf.nn.conv2d</code>、Keras <code>Conv2D</code> 或 PyTorch <code>nn.Conv2d</code>。</p>
+      </div>
+
+      <h3>1.2 正边缘、负边缘与经典手工滤波器 → 可学习参数（§1.3）</h3>
+      <p>
+        假设左侧亮（像素值 $10$）、右侧暗（像素值 $0$）的 $6 \times 6$ 图像与垂直边缘核 $\begin{bmatrix}1&0&-1\\1&0&-1\\1&0&-1\end{bmatrix}$ 做卷积：纯白区与纯黑区左右相抵全为 $0$，只有在明暗交界处得到高响应 $+30$（<strong>由亮到暗的正边缘</strong>）；如果左右翻转变成左暗右亮，交界处则输出 $-30$（<strong>由暗到亮的负边缘</strong>）。若不关心过渡方向，只需取绝对值。
+      </p>
+      <ul>
+        <li><strong>水平边缘滤波器</strong>：将垂直核转置为 $\begin{bmatrix}1&1&1\\0&0&0\\-1&-1&-1\end{bmatrix}$，上亮下暗输出正值，上暗下亮输出负值。</li>
+        <li><strong>Sobel 滤波器</strong>：$\begin{bmatrix}1&0&-1\\2&0&-2\\1&0&-1\end{bmatrix}$，加大中心行权重以增强抗噪鲁棒性。</li>
+        <li><strong>Scharr 滤波器</strong>：$\begin{bmatrix}3&0&-3\\10&0&-10\\3&0&-3\end{bmatrix}$，进一步强化旋转对称性与边缘梯度精度。</li>
+      </ul>
+
+      <div class="callout tip">
+        <div class="callout-title">深度学习最核心的范式跃迁：不再手写这 9 个数字！</div>
+        <p>
+          计算机视觉界曾争论数十年究竟该选 Prewitt、Sobel 还是 Scharr。深度学习的做法彻底跳出了争论：<strong>直接把 $3 \times 3$ 矩阵里的 9 个位置设为可学习权重 $w_1, \dots, w_9$</strong>，通过反向传播让网络从海量数据中自动学出任意角度（$45^\circ$、$73^\circ$）乃至人类都叫不出名字的复杂纹理滤波器。
+        </p>
+      </div>
+
+      <!-- LAB 1: 交互式 2D 边缘检测与卷积核步进器 -->
+      <div class="lab" id="lab-conv2d">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">交互式 2D 边缘检测与卷积核逐格步进器</h4>
+            <p class="lab-sub">点击右侧 $4\times 4$ 输出矩阵任意一格（或点步进/自动滑窗），实时查看左侧 $3\times 3$ 感受野与滤波器 9 项逐元素相乘求和的完整算式！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">输入图像：
+              <select id="c1-img" class="btn" style="padding:5px 8px;">
+                <option value="ng6">原书 §1.2 经典 6×6 数字矩阵</option>
+                <option value="vpos">亮→暗垂直边界（左10右0）</option>
+                <option value="vneg">暗→亮垂直边界（左0右10）</option>
+                <option value="checker">原书 §1.3 棋盘亮块（左上/右下10）</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">滤波器：
+              <select id="c1-ker" class="btn" style="padding:5px 8px;">
+                <option value="v">垂直边缘 [1,0,-1]</option>
+                <option value="h">水平边缘 [1,1,1 / -1,-1,-1]</option>
+                <option value="sobel">Sobel 垂直 [1,0,-1 / 2,0,-2]</option>
+                <option value="scharr">Scharr 垂直 [3,0,-3 / 10,0,-10]</option>
+              </select>
+            </label>
+            <button class="btn" id="c1-prev">← 上一步</button>
+            <button class="btn primary" id="c1-next">下一步 →</button>
+            <button class="btn" id="c1-play">自动滑窗</button>
+            <span id="c1-pos" style="font:600 12.5px/1 var(--font-mono);color:var(--blue);margin-left:auto;">位置 (0, 0)</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-conv2d" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="c1-cap">提示：直接点击右侧 4×4 输出矩阵中的任意单元格，即可把蓝色滑窗定位到该输出对应的输入区域。</div>
+          </div>
+          <div class="readout-row" id="c1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 2D 卷积点积与正负边缘</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          使用垂直边缘滤波器 $K = \begin{bmatrix}1&0&-1\\1&0&-1\\1&0&-1\end{bmatrix}$：（1）对原书 §1.2 的 $6\times 6$ 矩阵左上角 $3\times 3$ 区域 $\begin{bmatrix}3&0&1\\1&5&8\\2&7&2\end{bmatrix}$ 做卷积，输出左上角元素是多少？（2）对「左半全 $0$、右半全 $10$」的暗→亮阶跃图做同样卷积，中间交界处的输出数值是多少（含正负号）？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">左上角输出元素 $=$ <input type="text" id="in-ex1-v1" placeholder="整数"></label>
+          <label class="ex-field">暗→亮边界响应 $=$ <input type="text" id="in-ex1-v2" placeholder="含符号整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §1.4–§1.5 Padding 与 Stride 步长
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §1.4–§1.5（p.374–382）</p>
+        <h2>Padding 填充与步长（Stride）：精确掌控特征图尺寸</h2>
+      </div>
+
+      <p>
+        直接用 $f \times f$ 过滤器卷积 $n \times n$ 图像，输出尺寸为 $(n - f + 1) \times (n - f + 1)$。这会带来两个严重缺陷：
+      </p>
+      <ol>
+        <li><strong>图像持续萎缩</strong>：每经一层 $3\times 3$ 卷积宽高各减 $2$，若构建 100 层深网，图像早就缩成 $1\times 1$ 了；</li>
+        <li><strong>边缘像素信息大量丢失</strong>：角落像素（如 $(0,0)$）只被滑窗覆盖<strong>1 次</strong>，而中心像素却被重叠使用多达 $9$ 次，导致图像四周的重要视觉线索权重被严重低估。</li>
+      </ol>
+
+      <h3>2.1 Valid 卷积 vs Same 卷积，以及为什么 $f$ 几乎总是奇数？（§1.4）</h3>
+      <p>
+        解决办法是在输入四周填充 $p$ 圈零值像素（Zero Padding），将 $n \times n$ 扩展为 $(n + 2p) \times (n + 2p)$：
+      </p>
+      <ul>
+        <li><strong>Valid 卷积</strong>：不填充（$p = 0$），输出 $(n - f + 1) \times (n - f + 1)$；</li>
+        <li><strong>Same 卷积</strong>：选取 $p$ 使输出宽高与输入完全相等（当步长 $s=1$ 时，令 $n + 2p - f + 1 = n$，解得 $p = \dfrac{f - 1}{2}$）。例如 $f=3 \Rightarrow p=1$，$f=5 \Rightarrow p=2$。</li>
+      </ul>
+      <p>
+        正因为 $p = (f-1)/2$ 需要整数解，计算机视觉中过滤器尺寸 $f$ 惯例取<strong>奇数</strong>（$1, 3, 5, 7$）：一方面避免左右上下不对称填充，另一方面奇数核拥有唯一的<strong>几何中心像素</strong>，方便定位特征位置。
+      </p>
+
+      <h3>2.2 卷积步长 $s$、向下取整法则与「互相关」约定（§1.5）</h3>
+      <p>
+        若滤波器每次横向和纵向跳过 $s$ 格（Stride $= s$），并且约定<strong>只有当 $f \times f$ 窗口完全落在填充后的图像内部时才计算输出</strong>，就得到全书最常用的空间尺寸通式：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">卷积输出空间尺寸黄金公式（§1.5）</span>
+        $$n_{\text{out}} = \left\lfloor \frac{n + 2p - f}{s} \right\rfloor + 1$$
+        <p class="eq-note">例（原书 p.378）：$7 \times 7$ 图像，$f=3,\; p=0,\; s=2 \Rightarrow \lfloor(7 + 0 - 3)/2\rfloor + 1 = 3$，输出 $3 \times 3$ 矩阵 $\begin{bmatrix}91&100&83\\69&91&127\\44&72&74\end{bmatrix}$。若商非整数，直接<strong>地板除（向下取整）</strong>，丢弃滑出边界的位置。</p>
+      </div>
+
+      <details class="proof">
+        <summary>展开辨析：深度学习的“卷积”在数学上其实是互相关（Cross-Correlation）</summary>
+        <p>
+          传统信号处理与数学教材中，二维卷积要求先将滤波器沿水平轴和垂直轴做<strong>双重镜像翻转（即旋转 $180^\circ$）</strong>后再做滑窗点积，这么做是为了保证卷积运算满足<strong>结合律</strong> $(A * B) * C = A * (B * C)$。
+        </p>
+        <p>
+          深度学习框架统一<strong>省略了翻转步骤</strong>（数学严格名称为<strong>互相关 cross-correlation</strong>）。因为滤波器权重本身就是通过反向传播学习出来的——无论翻不翻转，网络都能学到等价的镜像核；省去翻转能大幅简化代码实现，因此深度学习文献一致习惯将其直接称为“卷积”。
+        </p>
+      </details>
+
+      <!-- LAB 2: Padding、Stride 与像素覆盖热力图实验室 -->
+      <div class="lab" id="lab-padstride">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">Padding、Stride 与感受野 / 像素覆盖热力图实验室</h4>
+            <p class="lab-sub">调节输入尺寸 $n$、核大小 $f$、填充 $p$ 与步长 $s$，点击任意输出格查看对应感受野；开启「像素访问热力图」亲眼对比 Valid 与 Same 模式下角落像素的信息留存率！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>$n$: <strong id="c2-n-v">6</strong></label><input type="range" id="c2-n" min="4" max="10" step="1" value="6"></div>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">$f$:
+              <select id="c2-f" class="btn" style="padding:4px 8px;">
+                <option value="1">1×1</option>
+                <option value="3" selected>3×3</option>
+                <option value="5">5×5</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>$p$: <strong id="c2-p-v">0</strong></label><input type="range" id="c2-p" min="0" max="3" step="1" value="0"></div>
+            <div class="ctrl-group"><label>$s$: <strong id="c2-s-v">1</strong></label><input type="range" id="c2-s" min="1" max="3" step="1" value="1"></div>
+            <button class="btn" id="c2-valid">Valid (p=0)</button>
+            <button class="btn" id="c2-same">Same (s=1)</button>
+            <button class="btn primary" id="c2-heat">切换像素覆盖热力图</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-padstride" width="760" height="320"></canvas>
+            <div class="canvas-cap" id="c2-cap">点击右侧输出格子可切换当前高亮的感受野；浅灰虚线格表示补零（Zero Padding）区域，橙色边框提示因地板除而被跳过的余数边缘。</div>
+          </div>
+          <div class="readout-row" id="c2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 步长与填充输出尺寸公式</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          请运用公式 $n_{\text{out}} = \lfloor(n+2p-f)/s\rfloor + 1$ 依次完成以下 3 个计算：（1）$n=7,\; f=3,\; p=0,\; s=2$ 的输出边长；（2）$n=8,\; f=3,\; p=0,\; s=2$ 的输出边长（注意向下取整）；（3）当 $f=5,\; s=1$ 时，要实现 <strong>Same 卷积</strong>所需的填充层数 $p$。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）输出边长 $=$ <input type="text" id="in-ex2-o1" placeholder="整数"></label>
+          <label class="ex-field">（2）输出边长 $=$ <input type="text" id="in-ex2-o2" placeholder="整数"></label>
+          <label class="ex-field">（3）Same 填充 $p =$ <input type="text" id="in-ex2-p" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §1.6–§1.7 三维立体卷积与单层卷积网络
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §1.6–§1.7（p.383–393）</p>
+        <h2>三维立体卷积、多过滤器堆叠与单层 CNN 规范</h2>
+      </div>
+
+      <p>
+        真实的彩色图像是三维立方体（Volume）：例如 $6 \times 6 \times 3$（高度 $n_H$、宽度 $n_W$、RGB 通道数 $n_c = 3$）。此时过滤器也必须是<strong>同通道数的三维立方体</strong> $3 \times 3 \times 3$——输入通道数与过滤器通道数<strong>必须严格相等</strong>！
+      </p>
+
+      <h3>3.1 单核降成二维，多核堆成新深度 $n_c'$（§1.6）</h3>
+      <p>
+        计算时，将 $3 \times 3 \times 3$ 核的 $27$ 个权重与当前覆盖的 $3 \times 3 \times 3$ 图像局部像素（红 9 个 + 绿 9 个 + 蓝 9 个）全部逐元素相乘并<strong>累加成一个标量</strong>。因此，<strong>单个三维滤波器</strong>扫描完 $6 \times 6 \times 3$ 图像后，输出的是一个<strong>单通道 $4 \times 4 \times 1$ 二维平面</strong>（不再是 3 通道）。
+      </p>
+      <p>
+        如果要同时检测垂直边缘、水平边缘、颜色边界等 $n_c'$ 种特征，只需准备 $n_c'$ 个彼此独立的 $f \times f \times n_c$ 过滤器，各自卷积出一张 $4 \times 4$ 特征图，再沿通道维把它们堆叠成 $4 \times 4 \times n_c'$ 的新三维立方体！
+      </p>
+
+      <h3>3.2 从线性卷积到完整单层卷积网络（§1.7）</h3>
+      <p>
+        把卷积操作放回熟悉的前向方程 $z^{[l]} = W^{[l]} a^{[l-1]} + b^{[l]},\; a^{[l]} = g(z^{[l]})$ 中：多个三维过滤器扮演 $W^{[l]}$ 的角色；每个过滤器输出的整张二维特征图通过广播机制加上<strong>同一个实数偏置 $b_k$</strong>；最后逐元素通过 ReLU 非线性激活，堆叠输出激活张量 $a^{[l]}$。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">第 $l$ 层卷积层全套张量维度与参数量公式（§1.7）</span>
+        $$\text{输入 } a^{[l-1]}:\; n_H^{[l-1]} \times n_W^{[l-1]} \times n_c^{[l-1]} \quad\longrightarrow\quad \text{输出 } a^{[l]}:\; n_H^{[l]} \times n_W^{[l]} \times n_c^{[l]}$$
+        $$n_H^{[l]} = \left\lfloor \frac{n_H^{[l-1]} + 2p^{[l]} - f^{[l]}}{s^{[l]}} \right\rfloor + 1, \qquad n_W^{[l]} = \left\lfloor \frac{n_W^{[l-1]} + 2p^{[l]} - f^{[l]}}{s^{[l]}} \right\rfloor + 1$$
+        $$\text{权重 } W^{[l]}:\; \bigl(f^{[l]},\, f^{[l]},\, n_c^{[l-1]},\, n_c^{[l]}\bigr), \quad \text{偏置 } b^{[l]}:\; \bigl(1, 1, 1, n_c^{[l]}\bigr), \quad \text{总参数} = \bigl(f^{[l]2} n_c^{[l-1]} + 1\bigr) \cdot n_c^{[l]}$$
+        <p class="eq-note">小批量（Mini-batch）下，输入与输出在最前面增加样本维 $m$：$A^{[l]}:\; m \times n_H^{[l]} \times n_W^{[l]} \times n_c^{[l]}$（TensorFlow/Keras 默认 NHWC 布局；PyTorch 默认通道前置 NCHW，只要工程内前后一致即可）。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">震撼人心的“分辨率无关”参数量（原书 p.390 例题）</div>
+        <p>
+          假设某卷积层有 $10$ 个 $3 \times 3 \times 3$ 过滤器：每个过滤器含 $3\times 3\times 3 = 27$ 个权重外加 $1$ 个偏置，共 $28$ 个参数；$10$ 个过滤器总计只有 <strong>$280$ 个参数</strong>！无论你输入的照片是 $64 \times 64$、$1000 \times 1000$ 还是 $5000 \times 5000$ 巨幅遥感图，这一层的可学习参数永远只有 $280$ 个——这是 CNN 极强抗过拟合能力的根源。
+        </p>
+      </div>
+
+      <!-- LAB 3: 3D 立体卷积与参数量对比器 -->
+      <div class="lab" id="lab-conv3d">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">3D 立体卷积、多通道堆叠与全连接参数量压缩对比器</h4>
+            <p class="lab-sub">试着把输入分辨率从 $6\times 6$ 一路拉到 $1000\times 1000$，观察输出立方体形状如何变化、卷积参数量为何纹丝不动，以及相对等价全连接层的参数压缩倍率！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">输入分辨率：
+              <select id="c3-n" class="btn" style="padding:4px 8px;">
+                <option value="6">6×6</option>
+                <option value="32" selected>32×32</option>
+                <option value="64">64×64</option>
+                <option value="224">224×224</option>
+                <option value="1000">1000×1000</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">$n_c^{[l-1]}$：
+              <select id="c3-nc0" class="btn" style="padding:4px 8px;">
+                <option value="1">1 (灰度)</option>
+                <option value="3" selected>3 (RGB)</option>
+                <option value="16">16</option>
+                <option value="64">64</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">$f$：
+              <select id="c3-f" class="btn" style="padding:4px 8px;">
+                <option value="1">1×1</option>
+                <option value="3" selected>3×3</option>
+                <option value="5">5×5</option>
+                <option value="7">7×7</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">核数 $n_c^{[l]}$：
+              <select id="c3-nc1" class="btn" style="padding:4px 8px;">
+                <option value="2">2</option>
+                <option value="6">6</option>
+                <option value="10" selected>10</option>
+                <option value="32">32</option>
+                <option value="64">64</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">填充：
+              <select id="c3-pad" class="btn" style="padding:4px 8px;">
+                <option value="valid" selected>Valid (p=0)</option>
+                <option value="same">Same</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">步长 $s$：
+              <select id="c3-s" class="btn" style="padding:4px 8px;">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-conv3d" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="c3-cap">每个 3D 过滤器的深度强制匹配输入通道 n_c^[l-1]；所有过滤器输出 2D 切片沿深度维堆叠形成输出立方体。</div>
+          </div>
+          <div class="readout-row" id="c3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 单层 3D 卷积维度与参数计算</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          输入为 $6 \times 6 \times 3$ 的 RGB 图像，经过一层包含 $10$ 个 $3 \times 3 \times 3$ 过滤器的卷积层（Valid 填充 $p=0$、步长 $s=1$，每个过滤器带 $1$ 个偏置 $b$）。请算出输出激活张量的高/宽 $n_H^{[1]}$、输出通道数 $n_c^{[1]}$ 以及该层总可学习参数量：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">输出边长 $n_H^{[1]} =$ <input type="text" id="in-ex3-h" placeholder="整数"></label>
+          <label class="ex-field">输出通道 $n_c^{[1]} =$ <input type="text" id="in-ex3-c" placeholder="整数"></label>
+          <label class="ex-field">总参数量（含偏置）$=$ <input type="text" id="in-ex3-p" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §1.9 池化层（Pooling Layers）
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §1.9（p.398–402）</p>
+        <h2>池化层（Pooling）：无参数的降维与特征鲁棒性</h2>
+      </div>
+
+      <p>
+        除卷积层（CONV）外，CNN 常在卷积层之后插入<strong>池化层（POOL）</strong>来缩减特征图空间尺寸、加速计算并增强提取特征对微小位置抖动的鲁棒性。最常见的是<strong>最大池化（Max Pooling）</strong>与<strong>平均池化（Average Pooling）</strong>。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>池化类型</th><th>运算方式</th><th>直观机理与典型用途</th><th>通道变化</th><th>可学习参数</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Max Pooling</strong></td><td>取每个 $f \times f$ 窗口内的<strong>最大值</strong></td><td>只要该局部象限探测到某特征（如猫眼、垂直边）就保留其强激活；日常特征提取最常用（典型 $f=2, s=2$ 宽高减半）</td><td>$n_c$ <strong>保持不变</strong>（逐通道独立运算）</td><td><strong>$0$ 个</strong></td></tr>
+            <tr><td><strong>Average Pooling</strong></td><td>取每个 $f \times f$ 窗口内的<strong>算术平均值</strong></td><td>平滑空间响应；现代极深网络（如 ResNet / GoogLeNet）末尾常用于将 $7\times 7\times 1000$ 全局压成 $1\times 1\times 1000$</td><td>$n_c$ <strong>保持不变</strong></td><td><strong>$0$ 个</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="eq-box">
+        <span class="eq-label">池化层输出张量尺寸（通常 $p = 0$，§1.9）</span>
+        $$n_H \times n_W \times n_c \quad\xrightarrow{\text{Pool}(f, s)}\quad \left\lfloor \frac{n_H - f}{s} + 1 \right\rfloor \times \left\lfloor \frac{n_W - f}{s} + 1 \right\rfloor \times n_c$$
+        <p class="eq-note"><strong>关键辨析</strong>：池化层只有需要人为指定的<strong>超参数</strong>（$f, s$，偶尔含类型/padding），<strong>没有任何需要通过梯度下降学习的参数</strong>！反向传播时只需将梯度路由回前向最大值所在的位置（或均分给窗口元素），不更新池化层权重。</p>
+      </div>
+
+      <!-- LAB 4: Max vs Average Pooling 交互实验室 -->
+      <div class="lab" id="lab-pool">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">Max Pooling vs Average Pooling 交互实验室（支持编辑像素 &amp; 平移测试）</h4>
+            <p class="lab-sub">点击右侧输出格子查看对应池化区域，或直接<strong>点击左侧输入格子（+1 递增）</strong>实时改变特征值；点击「特征右移 1 格」亲身感受 Max Pooling 的局部平移不变性！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">模式：
+              <select id="c4-mode" class="btn" style="padding:4px 8px;">
+                <option value="max" selected>Max Pooling（最大池化）</option>
+                <option value="avg">Average Pooling（平均池化）</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">原书算例：
+              <select id="c4-preset" class="btn" style="padding:4px 8px;">
+                <option value="ng4" selected>原书 4×4 (f=2, s=2) → [[9,2],[6,3]]</option>
+                <option value="ng5">原书 5×5 (f=3, s=1) → 3×3</option>
+                <option value="shift">平移不变性演示 4×4 (f=2, s=2)</option>
+              </select>
+            </label>
+            <button class="btn primary" id="c4-shift">特征整体右移 1 格 →</button>
+            <button class="btn" id="c4-reset">重置数值</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-pool" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="c4-cap">点击左侧矩阵的任意单元格可使其数值 +1（超过 9 归 0），观察右侧 Max / Avg 输出的实时联动；金色边框标出当前窗口内的最大值胜出格。</div>
+          </div>
+          <div class="readout-row" id="c4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 池化层维度与参数辨析</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          一个形状为 $14 \times 14 \times 6$ 的三维特征张量经过 Max Pooling 层（$f=2,\; s=2,\; p=0$），下列关于输出形状与该层可学习参数量的描述哪一项完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. 输出 $7 \times 7 \times 1$，可学习参数 $24$ 个</button>
+          <button type="button" class="ex-choice" data-val="1">B. 输出 $7 \times 7 \times 6$，可学习参数 $0$ 个（仅含超参数 $f, s$）</button>
+          <button type="button" class="ex-choice" data-val="2">C. 输出 $7 \times 7 \times 6$，可学习参数 $6$ 个（每个通道一个偏置）</button>
+          <button type="button" class="ex-choice" data-val="3">D. 输出 $13 \times 13 \times 6$，可学习参数 $0$ 个</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §1.8 & §1.10 完整卷积神经网络示例与类 LeNet-5 架构
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §1.8 &amp; §1.10（p.394–397, 403–408）</p>
+        <h2>把积木搭成网络：从简易 ConvNet 到类 LeNet-5 完整剖析</h2>
+      </div>
+
+      <p>
+        一个标准卷积神经网络由三类基本积木串联而成：<strong>卷积层（CONV）</strong>、<strong>池化层（POOL）</strong>和<strong>全连接层（FC）</strong>。原书先后给出了两个极富启发性的完整架构：
+      </p>
+      <ul>
+        <li><strong>§1.8 简易猫分类网络（纯 CONV + 展平）</strong>：$39\times 39\times 3 \xrightarrow{f=3,s=1,10\text{核}} 37\times 37\times 10 \xrightarrow{f=5,s=2,20\text{核}} 17\times 17\times 20 \xrightarrow{f=5,s=2,40\text{核}} 7\times 7\times 40 \xrightarrow{\text{Flatten}} 1960 \to \text{Logistic/Softmax}$。</li>
+        <li><strong>§1.10 类 LeNet-5 手写数字识别网络（灵感源自 Yann LeCun）</strong>：采用经典 <code>CONV → POOL → CONV → POOL → FC → FC → Softmax</code> 范式，输入 $32\times 32\times 3$，最终输出 0–9 十类概率。</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">层数统计惯例与三大黄金架构规律（§1.10）</div>
+        <p>
+          1. <strong>层数统计</strong>：因为 POOL 层没有权重，文献中通常把 <code>CONV1 + POOL1</code> 合并记作 <strong>Layer 1</strong>（只统计含权重的层）。<br>
+          2. <strong>空间与通道趋势</strong>：随着网络加深，特征图的高度 $n_H$ 和宽度 $n_W$ 逐步缩小（$32 \to 28 \to 14 \to 10 \to 5$），而通道数 $n_c$ 逐步加深（$3 \to 6 \to 16$），把空间分辨率转化为高阶语义维度。<br>
+          3. <strong>激活量 vs 参数量分布</strong>：激活值总数随着深度稳步缓降（切忌降得过猛导致信息丢失）；而<strong>卷积层参数极少、池化层零参数，绝大部分参数都集中在网络末端的全连接层（FC3 一层就占了约 78% 参数！）</strong>。
+        </p>
+      </div>
+
+      <!-- LAB 5: 经典 CNN 形状、激活量与参数瀑布解剖仪 -->
+      <div class="lab" id="lab-lenet">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">经典 CNN 形状、激活量与参数瀑布解剖仪</h4>
+            <p class="lab-sub">在 §1.8 简易 ConvNet 与 §1.10 类 LeNet-5 之间切换，点击任意一层查看其精确张量尺寸、激活元素总数、参数计算拆解及全网占比！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">选择网络架构：
+              <select id="c5-net" class="btn" style="padding:5px 8px;">
+                <option value="lenet" selected>§1.10 类 LeNet-5 手写数字网络 (32×32×3)</option>
+                <option value="simple">§1.8 简易猫分类网络 (39×39×3)</option>
+              </select>
+            </label>
+            <div class="lab-tabs" id="c5-stage-tabs"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-lenet" width="760" height="330"></canvas>
+            <div class="canvas-cap" id="c5-cap">上方展示逐层三维张量演变（高宽渐缩、通道渐增）；下方双瀑布图直观对比每层的「激活值规模」与「参数量集中度」。</div>
+          </div>
+          <div class="readout-row" id="c5-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 经典 CNN 架构规律辨析</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          回顾 §1.10 类 LeNet-5 架构（$32\times 32\times 3 \to \text{CONV1} \to \text{POOL1} \to \text{CONV2} \to \text{POOL2}(5\times 5\times 16) \to \text{FC3}(120) \to \text{FC4}(84) \to \text{Softmax}(10)$），以下说法哪项<strong>完全正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 随着网络加深，高宽 $n_H, n_W$ 逐渐增大，通道数 $n_c$ 逐渐减小</button>
+          <button type="button" class="ex-choice" data-val="1">B. 卷积层通常拥有全网最多的参数，而全连接层（FC3/FC4）参数最少</button>
+          <button type="button" class="ex-choice" data-val="2">C. POOL2 展平为 $400$ 维后接入 FC3（$120$ 单元），仅 FC3 的权重与偏置就有 $400 \times 120 + 120 = 48{,}120$ 个参数，远超两个卷积层参数之和</button>
+          <button type="button" class="ex-choice" data-val="3">D. CONV1 与 POOL1 都各自需要通过梯度下降更新独立的权重矩阵</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §1.11 为什么使用卷积？
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §1.11（p.409–412）</p>
+        <h2>为什么卷积如此强大：参数共享、稀疏连接与平移不变性</h2>
+      </div>
+
+      <p>
+        为什么仅仅用卷积替代全连接，就能把 $32\times 32\times 3 \to 28\times 28\times 6$ 这一层的参数从全连接的 $4704 \times 3072 \approx \mathbf{1445\text{ 万}}$ 暴降到卷积层的<strong>几百个</strong>？原书精准提炼出两大结构先验：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>核心机制</th><th>几何与数学含义</th><th>带来的收益</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 参数共享<br>（Parameter Sharing）</strong></td>
+              <td>适用于图像左上角的特征检测器（如垂直边缘核），同样适用于右下角及其他所有位置；整张特征图复用同一套 $f\times f\times n_c$ 滤波器权重。</td>
+              <td>参数量与输入图像分辨率彻底解耦，大幅减少参数并显著缓解过拟合。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 稀疏连接<br>（Sparsity of Connections）</strong></td>
+              <td>输出特征图的每一个像素，仅与输入图像中对应 $f\times f$ 局部邻域内的少数像素相连，其余像素对它毫无直接影响。</td>
+              <td>局部连接大幅削减冗余自由度，天然契合自然图像的局部空间相关性。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">原书 p.409 数值细节点睛（避免复习混淆）</div>
+        <p>
+          原书在 §1.11 对比 $32\times 32\times 3 \to 28\times 28\times 6$ 时，口头简化以单平面 $5\times 5$ 计算卷积层参数 $(25 + 1)\times 6 = 156$（文字中还误把 $4704$ 拼写成了 4074）。在严格三通道 RGB 输入下，每个 $5\times 5\times 3$ 核实际包含 $75$ 个权重加 $1$ 个偏置，6 个核精确为 <strong>$(5\times 5\times 3 + 1)\times 6 = 456$ 个参数</strong>；而等价全连接层为 $4704 \times 3072 = 14{,}450{,}688$ 个权重——无论 $156$ 还是 $456$，相比 $1445$ 万都是超过 <strong>3 万倍</strong>的参数压缩！
+        </p>
+      </div>
+
+      <p>
+        此外，参数共享与局部池化共同赋予了 CNN 优异的<strong>平移不变性（Translation Invariance）</strong>：把照片里的猫向右平移两个像素，同一个滤波器仍能在新位置激活相似的响应模式，不会像全连接网络那样把平移后的猫当成完全陌生的输入。最终，把所有卷积层和全连接层的 $(W, b)$ 拼接成一个整体模型，定义标准交叉熵代价函数 $J = \frac{1}{m}\sum_{i=1}^m \mathcal{L}(\hat{y}^{(i)}, y^{(i)})$，用梯度下降、Momentum、RMSProp 或 Adam 端到端联合优化即可完成训练。
+      </p>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: 全章综合实算挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · 全章综合贯通</p>
+        <h2>全章综合实算挑战 &amp; 卷积层核心公式速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 端到端 CNN 尺寸与精确参数手推</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          构造一个微型视觉网络：输入 RGB 图像 $32 \times 32 \times 3$ → <strong>CONV1</strong>（$6$ 个 $5 \times 5 \times 3$ 过滤器，Valid $p=0$，步长 $s=1$，含偏置）→ <strong>POOL1</strong>（Max Pooling，$f=2,\; s=2,\; p=0$）。请依次算出：（1）CONV1 输出的空间边长；（2）POOL1 输出的空间边长；（3）CONV1 在三通道 RGB 输入下的<strong>精确可学习参数总数</strong>（含偏置）。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">CONV1 输出边长 $=$ <input type="text" id="in-ex6-c1" placeholder="整数"></label>
+          <label class="ex-field">POOL1 输出边长 $=$ <input type="text" id="in-ex6-p1" placeholder="整数"></label>
+          <label class="ex-field">CONV1 精确参数量 $=$ <input type="text" id="in-ex6-fc" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证全套答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第四门课第 1 周核心公式与维度速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>项目</th><th>核心表达式 / 维度</th><th>工程要点与易错提示</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>输出空间高/宽</td><td>$n^{[l]} = \left\lfloor\dfrac{n^{[l-1]} + 2p^{[l]} - f^{[l]}}{s^{[l]}}\right\rfloor + 1$</td><td>非整数一律<strong>向下取整</strong>（窗口不可越界）</td></tr>
+            <tr><td>Same 卷积填充</td><td>$p = \dfrac{f - 1}{2}$（当 $s=1$）</td><td>故 $f$ 通常取奇数（$1, 3, 5, 7$）</td></tr>
+            <tr><td>单层权重张量</td><td>$W^{[l]}: (f^{[l]},\, f^{[l]},\, n_c^{[l-1]},\, n_c^{[l]})$</td><td>核通道数必等于输入通道数 $n_c^{[l-1]}$</td></tr>
+            <tr><td>单层总参数量</td><td>$\bigl(f^{[l]2} \cdot n_c^{[l-1]} + 1\bigr) \cdot n_c^{[l]}$</td><td>与输入分辨率 $n_H, n_W$ 完全无关</td></tr>
+            <tr><td>小批量激活张量</td><td>$A^{[l]}: (m,\, n_H^{[l]},\, n_W^{[l]},\, n_c^{[l]})$</td><td>NHWC 惯例；输出通道数 $=$ 过滤器个数</td></tr>
+            <tr><td>池化层输出</td><td>$\lfloor\frac{n_H-f}{s}+1\rfloor \times \lfloor\frac{n_W-f}{s}+1\rfloor \times n_c$</td><td><strong>$0$ 个可学习参数</strong>，通道数保持不变</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第四门课 · 第一周《卷积神经网络基础》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 359–412 页（§1.1–§1.11）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c3w2/">← 上一章：C3W2 误差分析与端到端学习</a>
+          <a class="btn primary" href="../c4w2/">进入下一章：C4W2《深度卷积网络：实例探究》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C5 第 1 周：循环序列模型 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第五门课第 1 周完整交互式教材：序列符号与 One-Hot、RNN 前向传播与 BPTT、五大拓扑架构、语言模型自回归采样、梯度消失与梯度裁剪、GRU 与 LSTM 门控记忆高速公路、双向 BRNN 与深层 RNN。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c4w4/">← 上一章：C4W4 人脸识别与风格迁移</a>
+      <a class="back-link" href="../c5w2/" style="color:var(--blue);">下一章：C5W2 自然语言处理与词嵌入 →</a>
+      <div>
+        <p class="sb-title">循环序列模型</p>
+        <p class="sb-sub">Course 5 · Week 1 · §1.1–§1.12</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>序列符号、RNN 前向与 BPTT（§1.1–1.4）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>五大拓扑、语言模型与采样（§1.5–1.7）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>梯度消失与梯度裁剪（§1.8）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>GRU 与 LSTM 门控记忆（§1.9–1.10）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>双向 BRNN 与深层 RNN（§1.11–1.12）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合挑战与公式速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 05 · WEEK 01 · 对应原书 p.547–594（12 节全涵盖）</div>
+      <h1>循环序列模型</h1>
+      <p class="en-title">Recurrent Neural Networks — BPTT, Language Modeling, Gradient Clipping, GRU, LSTM, BRNN &amp; Deep RNNs</p>
+      <p class="lead">
+        从图像跨入语音、音乐、DNA、情感分析和机器翻译，数据的核心结构变成了<strong>长度可变、前后依赖的有序序列</strong>。标准全连接网络既处理不了变长输入，又无法在不同位置共享语义特征；<strong>循环神经网络（RNN）</strong>沿着时间步共享参数并传递隐状态 $a^{\langle t\rangle}$。但真正让序列模型跨过长程依赖天堑（记住十几个词之前的主语单复数）的，是 <strong>GRU 与 LSTM 的门控记忆细胞高速公路</strong>，以及能够同时瞻前顾后的<strong>双向 BRNN</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§1.1–§1.12</b> 全部 12 节</span>
+        <span class="hero-stat"><b>5</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>LSTM/GRU 门控记忆 &amp; LM 采样器</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §1.1–§1.4 序列符号、基础 RNN 与 BPTT
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §1.1–§1.4（p.547–560）</p>
+        <h2>序列符号体系、基础 RNN 前向传播与穿越时间反向传播（BPTT）</h2>
+      </div>
+
+      <p>
+        以<strong>命名实体识别（NER）</strong>为例，输入句子 <code>"Harry Potter and Hermione Granger invented a new spell."</code>（共 $T_x = 9$ 个词），目标是逐词输出 $0$ 或 $1$ 判断该词是否为人名的一部分（$T_y = 9$）。我们约定：
+      </p>
+      <ul>
+        <li><strong>尖括号上标 $\langle t\rangle$</strong> 表示序列第 $t$ 个时间步；第 $i$ 个训练样本的第 $t$ 个词记作 $x^{(i)\langle t\rangle}$，其输入/输出长度分别记为 $T_x^{(i)}$ 和 $T_y^{(i)}$；</li>
+        <li><strong>One-Hot 词表表示</strong>：建立常用词典（教学示例 $10{,}000$ 词，如 <code>a=1, Aaron=2, and=367, Harry=4075, Potter=6830, Zulu=10000</code>；商业应用常为 $3\sim 5$ 万乃至百万词），每个词编码为仅对应行取 $1$、其余全 $0$ 的 10,000 维向量；词表外的罕见词统一映射为伪标记 <strong><code>&lt;UNK&gt;</code></strong>。</li>
+      </ul>
+
+      <h3>1.1 为什么标准神经网络搞不定序列？→ RNN 共享参数递推（§1.3）</h3>
+      <p>
+        把所有词的 One-Hot 拼成一整条向量送入标准全连接网络有两大硬伤：① 不同句子的长度 $T_x, T_y$ 各不相同；② <strong>不同位置不共享参数</strong>——就算网络在第 1 位学会了 <code>Harry</code> 是人名，换到第 6 位它还是不认识，且输入层参数量会暴炸。
+      </p>
+      <p>
+        <strong>循环神经网络（RNN）</strong>从左向右逐词扫描，初始化零向量 $a^{\langle 0\rangle} = \mathbf{0}$，在每个时间步把上一步的隐藏激活 $a^{\langle t-1\rangle}$ 与当前词 $x^{\langle t\rangle}$ 融合，<strong>在所有时间步严格共享同一套权重 $(W_{aa}, W_{ax}, b_a, W_{ya}, b_y)$</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">基础 RNN 前向传播与拼接简写方程（§1.3）</span>
+        $$a^{\langle t\rangle} = g_1\bigl(W_{aa} a^{\langle t-1\rangle} + W_{ax} x^{\langle t\rangle} + b_a\bigr) = g_1\Bigl(W_a \bigl[a^{\langle t-1\rangle},\; x^{\langle t\rangle}\bigr] + b_a\Bigr)$$
+        $$\hat{y}^{\langle t\rangle} = g_2\bigl(W_{ya} a^{\langle t\rangle} + b_y\bigr) = g_2\bigl(W_y a^{\langle t\rangle} + b_y\bigr)$$
+        <p class="eq-note"><strong>矩阵拼接技巧</strong>：将 $W_{aa}$ 与 $W_{ax}$ 水平并排写成 $W_a = [W_{aa} \;\vdots\; W_{ax}]$，把列向量 $a^{\langle t-1\rangle}$ 与 $x^{\langle t\rangle}$ 纵向堆叠。例如 $a\in\mathbb{R}^{100},\; x\in\mathbb{R}^{10000}$ 时，$W_a$ 维度为 <strong>$(100,\; 10100)$</strong>！隐藏激活 $g_1$ 最常用 <code>tanh</code>（偶尔 ReLU），输出激活 $g_2$ 二分类用 Sigmoid、多分类用 Softmax。</p>
+      </div>
+
+      <h3>1.2 穿越时间反向传播（Backpropagation Through Time, BPTT，§1.4）</h3>
+      <p>
+        定义单时间步交叉熵损失 $\mathcal{L}^{\langle t\rangle}(\hat{y}^{\langle t\rangle}, y^{\langle t\rangle}) = -y^{\langle t\rangle}\log\hat{y}^{\langle t\rangle} - (1-y^{\langle t\rangle})\log(1-\hat{y}^{\langle t\rangle})$，整条序列总损失为各步之和 $\mathcal{L}(\hat{y}, y) = \sum_{t=1}^{T_x} \mathcal{L}^{\langle t\rangle}$。反向传播像坐上“时光机”一样，将前向计算图的所有箭头<strong>从右向左沿时间倒流</strong>，把所有时间步对共享参数 $W_a, b_a, W_y, b_y$ 的梯度累加求和后做一次梯度下降更新。
+      </p>
+
+      <!-- LAB 1: RNN 时间展开前向与 BPTT 步进器 -->
+      <div class="lab" id="lab-rnn">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">交互式 RNN 时间展开器：前向隐状态传递 &amp; BPTT 时光倒流</h4>
+            <p class="lab-sub">在经典例句 <code>"Harry Potter and Hermione Granger invented a new spell"</code> 上逐时间步推进，观察共享权重如何把历史隐状态 $a^{\langle t-1\rangle}$ 传给下一词；切换 BPTT 视角观察反向梯度如何从右向左倒灌！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn" id="r1-prev">← 上一时间步</button>
+            <button class="btn primary" id="r1-next">下一时间步 →</button>
+            <button class="btn" id="r1-mode">切换到 BPTT 反向传播流</button>
+            <span id="r1-step" style="font:600 13px/1 var(--font-mono);color:var(--blue);margin-left:auto;">时间步 t = 1 / 9</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-rnn" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="r1-cap">蓝色箭头 = 前向时间展开（t: 1→9）；切换 BPTT 后红色虚线箭头展示梯度如何从右向左倒流并累加到同一套共享权重 W_a, W_y。</div>
+          </div>
+          <div class="readout-row" id="r1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · RNN 拼接权重矩阵 $W_a$ 维度</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在原书 §1.3 的命名实体识别 RNN 中，隐藏激活向量 $a^{\langle t\rangle}$ 维度为 $100$，输入词 One-Hot 向量 $x^{\langle t\rangle}$ 来自 $10{,}000$ 词词表（维度 $10{,}000$）。使用简化拼接方程 $a^{\langle t\rangle} = \tanh\bigl(W_a [a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_a\bigr)$，合并权重矩阵 $W_a = [W_{aa} \;\vdots\; W_{ax}]$ 的精确行数与列数分别是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$W_a$ 行数 $=$ <input type="text" id="in-ex1-r" placeholder="整数"></label>
+          <label class="ex-field">$W_a$ 列数 $=$ <input type="text" id="in-ex1-c" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §1.5–§1.7 五大拓扑、语言模型与自回归采样
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §1.5–§1.7（p.561–573）</p>
+        <h2>五大 RNN 拓扑家族、语言模型与新序列采样</h2>
+      </div>
+
+      <p>
+        现实中并非所有序列任务都满足 $T_x = T_y$。借鉴 Andrej Karpathy 的经典分类，RNN 积木可以拼出五种结构：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>RNN 拓扑结构</th><th>长度关系</th><th>典型现实应用</th><th>结构特征</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>一对一 (One-to-One)</strong></td><td>$T_x=T_y=1$</td><td>常规分类/回归</td><td>退化为标准前馈神经网络</td></tr>
+            <tr><td><strong>一对多 (One-to-Many)</strong></td><td>$T_x=1,\; T_y > 1$</td><td><strong>音乐生成</strong>、图像描述</td><td>输入单个风格/首音符（或零向量），每步把生成的 $\hat{y}^{\langle t-1\rangle}$ 喂给下一步</td></tr>
+            <tr><td><strong>多对一 (Many-to-One)</strong></td><td>$T_x > 1,\; T_y=1$</td><td><strong>电影影评情感打分</strong>（1–5 星）</td><td>读完整个句子，仅在最后时间步输出一个标量或类别</td></tr>
+            <tr><td><strong>多对多（等长）</strong></td><td>$T_x = T_y$</td><td><strong>命名实体识别 (NER)</strong></td><td>每读入一个词同步输出一个标签</td></tr>
+            <tr><td><strong>多对多（不等长）</strong></td><td>$T_x \ne T_y$</td><td><strong>机器翻译</strong>（法语→英语）</td><td>先由<strong>编码器（Encoder）</strong>读完源句，再由<strong>解码器（Decoder）</strong>逐词吐出目标句</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.1 语言模型（Language Model）与自回归采样（§1.6–§1.7）</h3>
+      <p>
+        语音识别里听到近音句 <code>"The apple and pair/pear salad"</code>，系统之所以能果断选 <code>pear</code>，靠的是<strong>语言模型</strong>对整句概率的精准估计：$P(\text{"...pair salad"}) = 3.2\times 10^{-13}$，而 $P(\text{"...pear salad"}) = 5.7\times 10^{-10}$（高出 <strong>1000 多倍</strong>！）。
+      </p>
+      <p>
+        训练 RNN 语言模型时（如 <code>"Cats average 15 hours of sleep a day. &lt;EOS&gt;"</code>），除了 10,000 词典还额外加入 <strong><code>&lt;UNK&gt;</code></strong>（未知词）与 <strong><code>&lt;EOS&gt;</code></strong>（句尾标志），Softmax 输出 $10{,}002$ 维概率分布。训练第 $t$ 步时直接把<strong>真实上一词</strong> $y^{\langle t-1\rangle}$ 喂作输入 $x^{\langle t\rangle}$（$x^{\langle 1\rangle} = \mathbf{0}$），由条件概率链式法则得整句概率：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">语言模型链式联合概率与单步 Softmax 损失（§1.6）</span>
+        $$P\bigl(y^{\langle 1\rangle}, y^{\langle 2\rangle}, y^{\langle 3\rangle}\bigr) = P\bigl(y^{\langle 1\rangle}\bigr) \cdot P\bigl(y^{\langle 2\rangle} \mid y^{\langle 1\rangle}\bigr) \cdot P\bigl(y^{\langle 3\rangle} \mid y^{\langle 1\rangle}, y^{\langle 2\rangle}\bigr)$$
+        $$\mathcal{L}^{\langle t\rangle}\bigl(\hat{y}^{\langle t\rangle}, y^{\langle t\rangle}\bigr) = -\sum_{i} y_i^{\langle t\rangle} \log \hat{y}_i^{\langle t\rangle}, \qquad \mathcal{L} = \sum_{t=1}^{T_y} \mathcal{L}^{\langle t\rangle}$$
+      </div>
+
+      <p>
+        <strong>新序列采样（Sampling）</strong>则完全不同：从 $x^{\langle 1\rangle} = \mathbf{0}, a^{\langle 0\rangle} = \mathbf{0}$ 出发，按 Softmax 分布随机抽样（<code>np.random.choice</code>）得到 $\hat{y}^{\langle 1\rangle}$，再把它<strong>原封不动送作下一步输入 $x^{\langle 2\rangle} = \hat{y}^{\langle 1\rangle}$</strong>，循环滚动直到采出 <code>&lt;EOS&gt;</code>（若不想出现 <code>&lt;UNK&gt;</code> 可拒绝重采样）。用莎士比亚文集训练字符级 RNN 甚至能写出颇具韵味的仿古诗句！
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">词级（Word-level）vs 字符级（Character-level）语言模型权衡（§1.7）</div>
+        <p>
+          <strong>字符级模型</strong>词表极小（仅 a–z、空格、标点），最大优势是<strong>彻底消除 <code>&lt;UNK&gt;</code> 未知词</strong>（能拼出 <code>Mau</code> 等生僻专有名词）；但致命短板在于<strong>序列长度暴增 5–10 倍</strong>，不仅训练算力昂贵，更难捕捉句子前后跨越上百字符的长程依赖。因此绝大多数主流 NLP 应用优先采用词级（或现代子词）模型。
+        </p>
+      </div>
+
+      <!-- LAB 2: RNN 五大拓扑图谱 & 自回归语言模型采样器 -->
+      <div class="lab" id="lab-lm">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">五大 RNN 拓扑结构浏览器 &amp; 语言模型自回归采样器</h4>
+            <p class="lab-sub">左侧切换查看 5 种 RNN 架构图解；右侧亲自操作<strong>自回归语言模型采样器</strong>，调节采样温度 $T$、逐步点击「采样下一个词」，看 $\hat{y}^{\langle t\rangle}$ 如何回流为 $x^{\langle t+1\rangle}$ 并实时累乘链式联合概率！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="lab-tabs" id="r2-tabs">
+              <button type="button" class="lab-tab" data-t="o2o">1对1</button>
+              <button type="button" class="lab-tab" data-t="o2m">1对多(音乐)</button>
+              <button type="button" class="lab-tab" data-t="m2o">多对1(情感)</button>
+              <button type="button" class="lab-tab" data-t="m2me">多对多(NER)</button>
+              <button type="button" class="lab-tab active" data-t="m2mu">多对多(翻译)</button>
+            </div>
+            <div class="ctrl-group"><label>采样温度: <strong id="r2-temp-v">0.8</strong></label><input type="range" id="r2-temp" min="0.3" max="1.6" step="0.1" value="0.8"></div>
+            <button class="btn primary" id="r2-sample">自回归采样下一词 →</button>
+            <button class="btn" id="r2-reset">重置句首</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-lm" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="r2-cap">右侧展示当前时间步 Softmax 候选词概率分布与已生成句子；每次采样出的词立即成为下一步输入 x^{&lt;t+1&gt;}！</div>
+          </div>
+          <div class="readout-row" id="r2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 语言模型词表尺寸与句概率链式法则</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）一个词级 RNN 语言模型采用 $10{,}000$ 个常用英语单词词典，并额外加入 <code>&lt;UNK&gt;</code> 和 <code>&lt;EOS&gt;</code> 两个特殊标记，其每个时间步的 Softmax 输出层维度是多少？（2）某 3 词句子经语言模型逐步给出条件概率：$P(y^{\langle 1\rangle}) = 0.2$，$P(y^{\langle 2\rangle}\mid y^{\langle 1\rangle}) = 0.5$，$P(y^{\langle 3\rangle}\mid y^{\langle 1\rangle}, y^{\langle 2\rangle}) = 0.1$，则该整句的联合概率 $P(y^{\langle 1\rangle}, y^{\langle 2\rangle}, y^{\langle 3\rangle})$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）Softmax 输出维数 $=$ <input type="text" id="in-ex2-v" placeholder="整数"></label>
+          <label class="ex-field">（2）整句联合概率 $=$ <input type="text" id="in-ex2-p" placeholder="小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §1.8 梯度消失与梯度裁剪
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §1.8（p.574–576）</p>
+        <h2>RNN 的长程依赖天敌：梯度消失与梯度爆炸（Gradient Clipping）</h2>
+      </div>
+
+      <p>
+        观察下面两句经典的英语主谓一致长程依赖（Long-term Dependency）：
+      </p>
+      <ul>
+        <li><code>"The <strong>cat</strong>, which already ate ..., <strong>was</strong> full."</code>（单数主语 <code>cat</code> 决定遥远句尾必须是 <code>was</code>）</li>
+        <li><code>"The <strong>cats</strong>, which already ate ..., <strong>were</strong> full."</code>（复数主语 <code>cats</code> 决定句尾必须是 <code>were</code>）</li>
+      </ul>
+      <p>
+        当一个序列长达 $100$ 甚至 $1000$ 步时，展开的 RNN 本质上就是一座 <strong>100 层或 1000 层深的神经网络</strong>！在反向传播 BPTT 中，误差要反复连乘共享矩阵 $W_{aa}^T$：
+      </p>
+      <ul>
+        <li><strong>梯度爆炸（Exploding Gradients）</strong>：若特征值大于 $1$，梯度指数暴涨，参数瞬间溢出成 <strong><code>NaN</code></strong>。它非常容易被察觉，且有一个极其简单稳健的解法——<strong>梯度修剪（Gradient Clipping）</strong>：一旦梯度向量范数超过设定阈值 $M$，就按比例将其缩放回长度 $M$（$g \leftarrow g \cdot \frac{M}{\|g\|}$）；</li>
+        <li><strong>梯度消失（Vanishing Gradients）</strong>：若特征值小于 $1$，句尾 <code>was/were</code> 的误差梯度传回十几个词之前的 <code>cat/cats</code> 时早已衰减到几乎为 $0$！因此<strong>基础 RNN 只能捕捉短程局部依赖</strong>，而且梯度修剪对梯度消失无能为力——必须从细胞结构上革新！</li>
+      </ul>
+
+      <!-- LAB 3: 梯度消失 vs 梯度爆炸 & Gradient Clipping 实验室 -->
+      <div class="lab" id="lab-clip">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">BPTT 梯度消失 / 爆炸 &amp; 梯度裁剪（Gradient Clipping）实验室</h4>
+            <p class="lab-sub">调节循环连乘因子 $\lambda$、从句跨度 $T$ 与裁剪阈值 $M$，亲眼验证：Gradient Clipping 能够完美驯服 $\lambda > 1$ 的梯度爆炸，却无法拯救 $\lambda < 1$ 的长程梯度消失！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>连乘因子 $\lambda$: <strong id="r3-lam-v">0.80</strong></label><input type="range" id="r3-lam" min="0.50" max="1.35" step="0.05" value="0.80"></div>
+            <div class="ctrl-group"><label>跨度 $T$: <strong id="r3-t-v">20</strong> 词</label><input type="range" id="r3-t" min="4" max="40" step="2" value="20"></div>
+            <div class="ctrl-group"><label>裁剪阈值 $M$: <strong id="r3-thr-v">5.0</strong></label><input type="range" id="r3-thr" min="1" max="15" step="1" value="5"></div>
+            <button class="btn" id="r3-van">预设：梯度消失 (λ=0.75)</button>
+            <button class="btn primary" id="r3-exp">预设：梯度爆炸 (λ=1.25)</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-clip" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="r3-cap">横轴为从句尾倒推回句首的 BPTT 时间步数；虚线为未裁剪梯度范数，绿色实线为经 Gradient Clipping 裁剪后的安全梯度。</div>
+          </div>
+          <div class="readout-row" id="r3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 梯度消失 vs 梯度爆炸对策辨析</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在训练长序列 RNN 时，关于梯度消失与梯度爆炸的诊断和修复方法，以下哪项完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. 梯度修剪（Gradient Clipping）能彻底解决基础 RNN 的梯度消失问题</button>
+          <button type="button" class="ex-choice" data-val="1">B. 梯度爆炸常导致权重溢出出现 <code>NaN</code>，可用<strong>梯度修剪</strong>直接限制梯度范数来解决；而<strong>梯度消失</strong>使基础 RNN 难以捕获长程主谓依赖，需要引入 <strong>GRU / LSTM</strong> 门控单元</button>
+          <button type="button" class="ex-choice" data-val="2">C. 梯度消失比梯度爆炸更容易在训练日志里通过 <code>NaN</code> 发现</button>
+          <button type="button" class="ex-choice" data-val="3">D. 把输入词表换回字符级（Character-level）可以缩短序列长度，从而消除梯度消失</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §1.9–§1.10 GRU 与 LSTM 门控记忆单元
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §1.9–§1.10（p.577–589）</p>
+        <h2>攻克梯度消失：GRU 门控循环单元与 LSTM 长短期记忆网络</h2>
+      </div>
+
+      <p>
+        为了记住几十个词之前主语 <code>cat</code> 是单数，<strong>GRU（Cho 等 2014）</strong>与 <strong>LSTM（Hochreiter &amp; Schmidhuber 1997）</strong>引入了专门的<strong>记忆细胞（Memory Cell）$c^{\langle t\rangle}$</strong>，并用 Sigmoid 输出在 $(0, 1)$ 之间的<strong>门（Gate, $\Gamma$）</strong>控制哪些记忆比特该原地封存、哪些该立刻刷新！
+      </p>
+
+      <h3>4.1 门控循环单元（GRU）：双门极简高速路（§1.9）</h3>
+      <p>
+        在 GRU 中记忆细胞与隐藏输出合一（$a^{\langle t\rangle} = c^{\langle t\rangle}$），核心是<strong>更新门 $\Gamma_u$</strong>与完整版新增的<strong>相关门 $\Gamma_r$</strong>（控制旧记忆 $c^{\langle t-1\rangle}$ 对计算候选记忆 $\tilde{c}^{\langle t\rangle}$ 的相关度）：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">完整 GRU 前向更新方程（§1.9，逐元素乘积 $*$）</span>
+        $$\Gamma_u = \sigma\bigl(W_u [c^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_u\bigr), \qquad \Gamma_r = \sigma\bigl(W_r [c^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_r\bigr)$$
+        $$\tilde{c}^{\langle t\rangle} = \tanh\bigl(W_c [\Gamma_r * c^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_c\bigr), \qquad c^{\langle t\rangle} = \Gamma_u * \tilde{c}^{\langle t\rangle} + (1 - \Gamma_u) * c^{\langle t-1\rangle}, \quad a^{\langle t\rangle} = c^{\langle t\rangle}$$
+        <p class="eq-note"><strong>不消失的奥秘</strong>：在看到 <code>"The cat"</code> 时令 $\Gamma_u \approx 1$，把“主语=单数”写入 $c^{\langle t\rangle}$；在随后漫长的定语从句期间，Sigmoid 极易输出 $\Gamma_u \approx 0$，于是 $c^{\langle t\rangle} \approx c^{\langle t-1\rangle}$——信息与反向梯度仿佛走上了无衰减直达高速路！</p>
+      </div>
+
+      <h3>4.2 长短期记忆网络（LSTM）：三门解耦，更强更灵活（§1.10）</h3>
+      <p>
+        LSTM 将内部记忆细胞 $c^{\langle t\rangle}$ 与外部隐藏状态 $a^{\langle t\rangle}$ 分离，并且用两个<strong>完全独立的门</strong>——<strong>更新门 $\Gamma_u$</strong>（写入新知）与<strong>遗忘门 $\Gamma_f$</strong>（替代 GRU 的 $1-\Gamma_u$，独立控制旧记忆留存率）——再配上<strong>输出门 $\Gamma_o$</strong>决定把多少记忆暴露到外部 $a^{\langle t\rangle}$：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">标准 LSTM 三门前向方程（§1.10）</span>
+        $$\tilde{c}^{\langle t\rangle} = \tanh\bigl(W_c [a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_c\bigr)$$
+        $$\Gamma_u = \sigma\bigl(W_u [a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_u\bigr), \quad \Gamma_f = \sigma\bigl(W_f [a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_f\bigr), \quad \Gamma_o = \sigma\bigl(W_o [a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_o\bigr)$$
+        $$\mathbf{c^{\langle t\rangle} = \Gamma_u * \tilde{c}^{\langle t\rangle} + \Gamma_f * c^{\langle t-1\rangle}}, \qquad a^{\langle t\rangle} = \Gamma_o * \tanh\bigl(c^{\langle t\rangle}\bigr)$$
+        <p class="eq-note"><strong>变体与选型</strong>：若三个门的输入还额外“偷看”上一刻细胞状态 $c^{\langle t-1\rangle}$（逐元素一对一连接），则称<strong>窥视孔连接（Peephole Connection）</strong>。实战选型：<strong>LSTM</strong>（3 门）表达最灵活，仍是经典默认首选；<strong>GRU</strong>（2 门）参数少、运算快、更易扩展成超大网络。</p>
+      </div>
+
+      <!-- LAB 4: GRU vs LSTM 门控记忆细胞高速公路解剖仪 -->
+      <div class="lab" id="lab-gate">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">GRU vs LSTM 门控记忆高速公路交互实验室（主谓一致保鲜测试）</h4>
+            <p class="lab-sub">在句子 <code>"The cat which already ate three fish [was/were]"</code> 上，自由拨动从句期间的<strong>遗忘门 $\Gamma_f$</strong>（或 GRU 更新门 $\Gamma_u$）与<strong>输出门 $\Gamma_o$</strong>，实时观察记忆细胞 $c^{\langle t\rangle}$ 能否将“单数主语 $+1.0$”完好无损地护送到句尾！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">架构：
+              <select id="r4-arch" class="btn" style="padding:4px 8px;">
+                <option value="lstm" selected>LSTM（独立遗忘门 Γ_f + 更新门 Γ_u + 输出门 Γ_o）</option>
+                <option value="gru">GRU（耦合更新门 Γ_u，留存率 = 1−Γ_u）</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>从句 $\Gamma_f$: <strong id="r4-gf-v">0.98</strong></label><input type="range" id="r4-gf" min="0.10" max="1.00" step="0.02" value="0.98"></div>
+            <div class="ctrl-group"><label>从句 $\Gamma_u$: <strong id="r4-gu-v">0.02</strong></label><input type="range" id="r4-gu" min="0.00" max="0.90" step="0.02" value="0.02"></div>
+            <div class="ctrl-group"><label>输出门 $\Gamma_o$: <strong id="r4-go-v">0.90</strong></label><input type="range" id="r4-go" min="0.10" max="1.00" step="0.05" value="0.90"></div>
+            <button class="btn primary" id="r4-ideal">理想高速公路 (Γ_f=1, Γ_u=0)</button>
+            <button class="btn" id="r4-forget">模拟遗忘灾难 (Γ_f=0.5)</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-gate" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="r4-cap">蓝线 = 内部记忆高速公路 c^{&lt;t&gt;}（+1 代表单数 cat，趋近 0 代表遗忘）；绿柱 = 句尾动词预测 P(was) vs P(were)。</div>
+          </div>
+          <div class="readout-row" id="r4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · LSTM 记忆细胞更新方程手算</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知某 LSTM 记忆细胞某一维的上一刻状态 $c^{\langle t-1\rangle} = 1.0$，当前候选记忆 $\tilde{c}^{\langle t\rangle} = -0.5$，遵循公式 $c^{\langle t\rangle} = \Gamma_u * \tilde{c}^{\langle t\rangle} + \Gamma_f * c^{\langle t-1\rangle}$。请计算：（1）当遗忘门 $\Gamma_f = 0.9$、更新门 $\Gamma_u = 0.2$ 时，新细胞状态 $c^{\langle t\rangle}$ 是多少？（2）当 $\Gamma_f = 1.0,\; \Gamma_u = 0.0$（理想记忆保持）时，$c^{\langle t\rangle}$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）$c^{\langle t\rangle} =$ <input type="text" id="in-ex4-c1" placeholder="小数"></label>
+          <label class="ex-field">（2）理想保持 $c^{\langle t\rangle} =$ <input type="text" id="in-ex4-c2" placeholder="整数/小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §1.11–§1.12 双向 BRNN 与深层 RNN
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §1.11–§1.12（p.590–594）</p>
+        <h2>瞻前顾后与纵向加深：双向 BRNN 与深层循环网络</h2>
+      </div>
+
+      <h3>5.1 双向循环神经网络（Bidirectional RNN, BRNN，§1.11）</h3>
+      <p>
+        单向 RNN（即使换成 LSTM）只看过去、不看未来，在面对 <code>"He said, 'Teddy Roosevelt was a great President!'"</code> 和 <code>"He said, 'Teddy bears are on sale!'"</code> 时，仅凭前三个词 <code>He said Teddy</code> <strong>根本不可能判断 <code>Teddy</code> 是总统人名还是泰迪熊</strong>！
+      </p>
+      <p>
+        <strong>双向 BRNN</strong>在同一序列上并行搭建一条从左向右的前向链 $\overrightarrow{a}^{\langle t\rangle}$ 和一条从右向左的反向链 $\overleftarrow{a}^{\langle t\rangle}$（注意：两条链都在做<strong>前向推理</strong>，构成无环图！），在每个时间步拼接双向状态共同预测：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">双向 RNN（BRNN）融合预测方程（§1.11）</span>
+        $$\hat{y}^{\langle t\rangle} = g\Bigl(W_y \bigl[\overrightarrow{a}^{\langle t\rangle},\; \overleftarrow{a}^{\langle t\rangle}\bigr] + b_y\Bigr)$$
+        <p class="eq-note">带 LSTM 单元的<strong>双向 LSTM（Bi-LSTM）</strong>是海量 NLP 序列标注任务的首选标配。唯一局限在于：预测任何位置之前，必须<strong>先获取完整输入序列</strong>（因此实时流式语音识别不能直接套用朴素 BRNN，需等对方说完一整句）。</p>
+      </div>
+
+      <h3>5.2 深层循环神经网络（Deep RNNs，§1.12）</h3>
+      <p>
+        把多个循环层纵向堆叠，记第 $l$ 层第 $t$ 步的激活值为 $a^{[l]\langle t\rangle}$，它同时接收<strong>本层左侧（历史）</strong>和<strong>下层当前（低阶特征）</strong>两路输入：
+      </p>
+      <div class="eq-box">
+        <span class="eq-label">深层 RNN 第 $l$ 层递推方程（§1.12）</span>
+        $$a^{[l]\langle t\rangle} = g\Bigl(W_a^{[l]} \bigl[a^{[l]\langle t-1\rangle},\; a^{[l-1]\langle t\rangle}\bigr] + b_a^{[l]}\Bigr)$$
+        <p class="eq-note">与动辄 100 层的 ResNet 不同，由于 RNN 在时间轴上本就展开得很长，<strong>纵向堆叠 3 层循环层就已经相当深、计算量很大了</strong>！工程中更常见的是 2–3 层循环层（RNN/GRU/LSTM/BRNN），上方再为各时间步独立接几层<strong>无水平连接</strong>的深层全连接层。</p>
+      </div>
+
+      <!-- LAB 5: 双向 BRNN 消歧 & 深层 RNN 数据流解剖 -->
+      <div class="lab" id="lab-brnn">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">双向 BRNN「泰迪熊 vs 罗斯福」消歧 &amp; 深层 RNN 结构视图</h4>
+            <p class="lab-sub">在两句极具迷惑性的 <code>Teddy</code> 例句之间切换，对比<strong>单向 RNN（盲猜 50/50）</strong>与<strong>双向 BRNN（借助右侧反传上下文瞬间精准判别）</strong>；并可开启 3 层深层 RNN 视图！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">测试句子：
+              <select id="r5-sent" class="btn" style="padding:4px 8px;">
+                <option value="pres" selected>He said Teddy Roosevelt was great</option>
+                <option value="bear">He said Teddy bears are on sale</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">方向模式：
+              <select id="r5-dir" class="btn" style="padding:4px 8px;">
+                <option value="uni">单向 RNN（仅看左侧过去）</option>
+                <option value="bi" selected>双向 BRNN（融合过去 + 未来）</option>
+              </select>
+            </label>
+            <button class="btn" id="r5-deep">切换 3 层深层 RNN 架构图</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-brnn" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="r5-cap">蓝色实线 = 前向状态 →a^{&lt;t&gt;}；绿色虚线 = 反向状态 ←a^{&lt;t&gt;}（来自未来词 Roosevelt 或 bears 的关键线索！）。</div>
+          </div>
+          <div class="readout-row" id="r5-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 双向 BRNN 机理与局限辨析</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于双向循环神经网络（BRNN），以下哪项描述<strong>完全准确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. BRNN 中的反向连接 $\overleftarrow{a}^{\langle t\rangle}$ 指的是训练阶段的反向传播求导，推理时不存在反向连接</button>
+          <button type="button" class="ex-choice" data-val="1">B. BRNN 只能使用最简单的基础 RNN 单元，无法把隐藏单元替换为 GRU 或 LSTM</button>
+          <button type="button" class="ex-choice" data-val="2">C. BRNN 在前向推理时同时从左向右与从右向左扫描序列并拼接 $[\overrightarrow{a}^{\langle t\rangle}, \overleftarrow{a}^{\langle t\rangle}]$ 预测，能够同时利用上下文信息，但前提是需要获得完整输入序列</button>
+          <button type="button" class="ex-choice" data-val="3">D. BRNN 非常适合实时逐字流式语音识别，无需等待用户说完即可立刻输出</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 全章综合贯通</p>
+        <h2>全章综合挑战 &amp; 序列模型核心方程速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · GRU / LSTM / 深层 RNN 全景辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          综合评估以下关于 GRU、LSTM 与深层 RNN 的论断，哪一项<strong>完全无误</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. GRU 拥有更新门、遗忘门、输出门共 3 个门，且 $a^{\langle t\rangle} \ne c^{\langle t\rangle}$；LSTM 只有 2 个门</button>
+          <button type="button" class="ex-choice" data-val="1">B. GRU 用 2 个门（$\Gamma_u, \Gamma_r$）且 $a^{\langle t\rangle}=c^{\langle t\rangle}$，更简洁高效；LSTM 用 3 个门（$\Gamma_u, \Gamma_f, \Gamma_o$）独立控制写入、遗忘与输出；深层 RNN 中 $a^{[2]\langle 3\rangle}$ 同时依赖 $a^{[2]\langle 2\rangle}$ 与 $a^{[1]\langle 3\rangle}$</button>
+          <button type="button" class="ex-choice" data-val="2">C. 深层 RNN 通常和 ResNet 一样，轻松纵向堆叠 100 层以上的循环层</button>
+          <button type="button" class="ex-choice" data-val="3">D. 字符级语言模型相比词级模型序列更短、计算更便宜，只是容易遇到 <code>&lt;UNK&gt;</code></button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第五门课第 1 周序列模型核心方程速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>模型 / 单元</th><th>核心状态更新方程</th><th>门数与关键特性</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>基础 RNN</strong></td><td>$a^{\langle t\rangle} = \tanh(W_a[a^{\langle t-1\rangle}, x^{\langle t\rangle}] + b_a)$</td><td>0 门；时间步共享参数；易梯度消失（爆炸靠 Clipping 修剪）</td></tr>
+            <tr><td><strong>完整 GRU</strong></td><td>$c^{\langle t\rangle} = \Gamma_u * \tilde{c}^{\langle t\rangle} + (1 - \Gamma_u) * c^{\langle t-1\rangle},\; a^{\langle t\rangle}=c^{\langle t\rangle}$</td><td>2 门（$\Gamma_u, \Gamma_r$）；计算轻量、易构建大网络</td></tr>
+            <tr><td><strong>标准 LSTM</strong></td><td>$c^{\langle t\rangle} = \Gamma_u * \tilde{c}^{\langle t\rangle} + \Gamma_f * c^{\langle t-1\rangle},\; a^{\langle t\rangle}=\Gamma_o * \tanh(c^{\langle t\rangle})$</td><td>3 门（$\Gamma_u, \Gamma_f, \Gamma_o$）；历史默认强力基线，可选 Peephole</td></tr>
+            <tr><td><strong>双向 BRNN</strong></td><td>$\hat{y}^{\langle t\rangle} = g(W_y[\overrightarrow{a}^{\langle t\rangle}, \overleftarrow{a}^{\langle t\rangle}] + b_y)$</td><td>融合过去+未来上下文；需等待完整序列</td></tr>
+            <tr><td><strong>深层 RNN</strong></td><td>$a^{[l]\langle t\rangle} = g(W_a^{[l]}[a^{[l]\langle t-1\rangle}, a^{[l-1]\langle t\rangle}] + b_a^{[l]})$</td><td>3 层循环即很深；可上接无水平连接的深层 FC</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第五门课 · 第一周《循环序列模型》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 547–594 页（§1.1–§1.12）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c4w4/">← 上一章：C4W4 人脸识别与神经风格转换</a>
+          <a class="btn primary" href="../c5w2/">进入下一章：C5W2《自然语言处理与词嵌入》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

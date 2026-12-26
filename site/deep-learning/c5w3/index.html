@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C5 第 3 周：序列模型和注意力机制 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第五门课第 3 周完整交互式教材（全书终章）：Seq2Seq 机器翻译与图像描述、集束搜索 Beam Search 与长度归一化、集束误差分析、BLEU 截断精确度与 BP、Attention 注意力机制对齐热力图、语音识别 CTC 与触发词检测。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c5w2/">← 上一章：C5W2 自然语言处理与词嵌入</a>
+      <a class="back-link" href="../" style="color:var(--green);">★ 全书 16 章终章 · 返回总目录</a>
+      <div>
+        <p class="sb-title">序列模型和注意力机制</p>
+        <p class="sb-sub">Course 5 · Week 3 · §3.1–§3.11</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>Seq2Seq、Beam Search 与归一化（§3.1–3.4）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>集束搜索误差分析（§3.5）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>BLEU 翻译自动评测（§3.6）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>注意力机制 Attention Model（§3.7–3.8）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>语音识别 CTC 与触发词检测（§3.9–3.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全书收官挑战与结语（§3.11）</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 05 · WEEK 03 · 对应原书 p.639–681（11 节全涵盖 · 全书收官终章）</div>
+      <h1>序列模型和注意力机制</h1>
+      <p class="en-title">Sequence Models &amp; Attention Mechanism — Seq2Seq, Beam Search, BLEU, Bahdanau Attention, CTC Speech &amp; Trigger Words</p>
+      <p class="lead">
+        欢迎来到全书 5 门课、16 周征程的压轴终章！在这里，我们把前面学过的 CNN 与 RNN 彻底融会贯通：用 <strong>Seq2Seq + 集束搜索（Beam Search）</strong> 攻克机器翻译与看图说话，用 <strong>BLEU 指标</strong>与<strong>集束误差分析</strong>精准迭代系统，最后揭开现代深度学习皇冠上最璀璨的明珠——<strong>注意力机制（Attention Mechanism）</strong>，并一举打通 <strong>CTC 端到端语音识别</strong>与<strong>智能音箱触发词唤醒</strong>！
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§3.1–§3.11</b> 全部 11 节</span>
+        <span class="hero-stat"><b>5</b> 个旗舰交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>Beam 树 / 活 BLEU / Attention 热力图</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §3.1–§3.4 Seq2Seq, 条件语言模型与 Beam Search
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §3.1–§3.4（p.639–654）</p>
+        <h2>Seq2Seq 架构、集束搜索（Beam Search）与长度归一化</h2>
+      </div>
+
+      <p>
+        <strong>Seq2Seq（编码器-解码器）</strong>架构优雅统一了跨模态序列生成：在<strong>机器翻译</strong>中，Encoder RNN（GRU/LSTM）读完法语 <code>"Jane visite l'Afrique en septembre."</code> 输出上下文编码，Decoder RNN 据此逐词生成英语 <code>"Jane is visiting Africa in September."</code>；在<strong>图像描述（Image Captioning）</strong>中，只需把 Encoder 换成去掉 Softmax 的预训练 CNN（如 AlexNet 的 4096 维特征向量），Decoder 就能看图写出 <code>"A cat sitting on a chair."</code>！
+      </p>
+
+      <h3>1.1 条件语言模型与「贪心搜索陷阱」（§3.2–§3.3）</h3>
+      <p>
+        与第 1 周无条件随机采样的语言模型不同，机器翻译是<strong>条件语言模型</strong>——我们不想要随机译文，而是要寻找令整句条件概率 $P(y^{\langle 1\rangle}, \dots, y^{\langle T_y\rangle} \mid x)$ 最大化的最优译文。但词表 $10{,}000$ 下 10 词句子就有 $10{,}000^{10}$ 种组合，穷举绝无可能；而每步只挑局部最大概率词的<strong>贪心搜索（Greedy Search）</strong>会因 <code>"Jane is going"</code> 比 <code>"Jane is visiting"</code> 局部更常见，掉进啰嗦译文 <code>"Jane is going to be visiting Africa in September."</code> 的陷阱！
+      </p>
+      <p>
+        <strong>集束搜索（Beam Search）</strong>引入超参数<strong>集束宽 $B$</strong>（例如 $B=3$，生产常用 $B=10$，科研刷榜可达 $1000\sim 3000$）：每一步同时保留当前联合概率最高的 $B$ 条候选前缀！只需 <strong>$B$ 个解码器副本</strong>即可每步高效评估 $B \times |V|$ 个扩展候选并剪枝回前 $B$ 名。注意当 <strong>$B = 1$</strong> 时，Beam Search 严格退化为贪心搜索。
+      </p>
+
+      <h3>1.2 对数求和防下溢 + 长度归一化 $T_y^\alpha$（§3.4）</h3>
+      <p>
+        直接连乘大量小于 $1$ 的词概率会引发<strong>浮点数值下溢</strong>；而简单改用对数求和 $\sum \log P$（每项均为负数）又会让算法<strong>不自然地偏袒超短残句</strong>（乘/加的负数越少得分越高）。因此在评估所有候选译文时，必须除以输出句长的 $\alpha$ 次幂：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">改进的集束搜索归一化对数似然目标（§3.4）</span>
+        $$\arg\max_{y} \; \frac{1}{T_y^{\,\alpha}} \sum_{t=1}^{T_y} \log P\Bigl(y^{\langle t\rangle} \;\Big|\; x,\; y^{\langle 1\rangle}, \dots, y^{\langle t-1\rangle}\Bigr)$$
+        <p class="eq-note">$\alpha = 0$ 表示完全不归一化（极度偏爱短句）；$\alpha = 1$ 表示完全按词数线性平均；实践中最经典的启发式甜点值取 <strong>$\alpha \approx 0.7$</strong>！</p>
+      </div>
+
+      <!-- LAB 1: 交互式 Beam Search 搜索树与长度归一化实验室 -->
+      <div class="lab" id="lab-beam">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">交互式 Beam Search 搜索树 &amp; 长度归一化 $\alpha$ 探索器</h4>
+            <p class="lab-sub">在原书经典法译英例句上切换集束宽 $B \in \{1, 2, 3\}$ 与长度归一化 $\alpha \in [0, 1]$，逐步展开搜索树：亲眼看 $B=1$ 贪心搜索如何误入 <code>going to be</code> 歧途，以及 $\alpha=0$ 为何会选出残缺短句！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">集束宽 $B$：
+              <select id="a1-b" class="btn" style="padding:4px 8px;">
+                <option value="1">B = 1（贪心搜索 Greedy！）</option>
+                <option value="2">B = 2</option>
+                <option value="3" selected>B = 3（原书经典配置）</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>归一化 $\alpha$: <strong id="a1-alpha-v">0.70</strong></label><input type="range" id="a1-alpha" min="0.0" max="1.0" step="0.1" value="0.7"></div>
+            <div class="ctrl-group"><label>展开步数 $t$: <strong id="a1-step-v">4</strong></label><input type="range" id="a1-step" min="1" max="4" step="1" value="4"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-beam" width="760" height="315"></canvas>
+            <div class="canvas-cap" id="a1-cap">绿框 = 最终胜出译文；蓝框 = 保留在当前集束宽 B 内的活跃分支；灰红虚线 = 被剪枝淘汰的分支。</div>
+          </div>
+          <div class="readout-row" id="a1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · Beam Search 候选量与长度归一化手算</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）词表规模 $|V| = 10{,}000$、集束宽 $B = 3$，在集束搜索第 2 步一共要评估多少个「第 1 词 + 第 2 词」候选组合？（2）某候选译文长度 $T_y = 4$，其对数概率总和 $\sum_{t=1}^4 \log P(y^{\langle t\rangle}|\dots) = -4.0$，当长度归一化超参数 $\alpha = 0.5$ 时，其归一化目标得分 $\dfrac{1}{T_y^\alpha}\sum\log P$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）第 2 步候选组合数 $=$ <input type="text" id="in-ex1-cand" placeholder="整数"></label>
+          <label class="ex-field">（2）归一化对数得分 $=$ <input type="text" id="in-ex1-norm" placeholder="含符号数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §3.5 集束搜索的误差分析
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §3.5（p.655–658）</p>
+        <h2>集束搜索误差分析：译得差，究竟该怪 RNN 还是怪 Beam Search？</h2>
+      </div>
+
+      <p>
+        开发集上，法语 <code>"Jane visite l'Afrique en septembre"</code> 的人工优译是 $y^* = \text{"Jane visits Africa in September"}$，但你的系统却吐出了歪曲原意的 $\hat{y} = \text{"Jane visited Africa last September"}$。别急着盲目调大集束宽 $B$——直接把 $y^*$ 和 $\hat{y}$ 都送进你现有的 RNN 解码器，对比两者的模型概率（或归一化对数得分），<strong>一秒精准定责</strong>：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>模型打分对比</th><th>背后逻辑</th><th>责任归属</th><th>正确工程动作</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>$P(y^* \mid x) > P(\hat{y} \mid x)$</strong><br>（例：$2\times 10^{-10} > 1\times 10^{-10}$）</td><td>RNN 明明给人类好译文 $y^*$ 打了更高分，但集束搜索没能把它搜出来！</td><td><strong>集束搜索出错 (B)</strong></td><td>值得<strong>增大集束宽 $B$</strong>（改进搜索算法）</td></tr>
+            <tr><td><strong>$P(y^* \mid x) \le P(\hat{y} \mid x)$</strong></td><td>糟糕的 $\hat{y}$ 反而拿了更高分，就算把 $B$ 扩到无穷大还是会挑出 $\hat{y}$！</td><td><strong>RNN 模型出错 (R)</strong></td><td><strong>增大 $B$ 毫无用处！</strong>应增大训练集、加正则化或改用 Attention 架构</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LAB 2: 集束搜索误差归因诊断台 -->
+      <div class="lab" id="lab-berr">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">Beam Search vs RNN 误差归因诊断台（开发集实战表）</h4>
+            <p class="lab-sub">选中开发集中的任意一条误译案例，拖动调节 RNN 对人工译文 $y^*$ 与输出译文 $\hat{y}$ 的对数得分，实时查看单条定责结果与整批开发集的 B/R 占比决策建议！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">当前调校案例：
+              <select id="a2-case" class="btn" style="padding:4px 8px;">
+                <option value="0" selected>案例 #1："Jane visited Africa last Sept." (原书例)</option>
+                <option value="1">案例 #2：长句漏译后半段</option>
+                <option value="2">案例 #3：专有名词误翻</option>
+                <option value="3">案例 #4：语态/时态反转</option>
+                <option value="4">案例 #5：冠词冗余</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>$\log P(y^*|x)$: <strong id="a2-ps-v">-22.3</strong></label><input type="range" id="a2-ps" min="-30" max="-15" step="0.5" value="-22.3"></div>
+            <div class="ctrl-group"><label>$\log P(\hat{y}|x)$: <strong id="a2-ph-v">-23.0</strong></label><input type="range" id="a2-ph" min="-30" max="-15" step="0.5" value="-23.0"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-berr" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="a2-cap">遍历开发集全部误译样本，逐条标记 B（Beam Search 失职）或 R（RNN 失职），优先主攻占比更高的一方！</div>
+          </div>
+          <div class="readout-row" id="a2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 集束搜索误差归因诊断</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在开发集误译分析中，对大多数错误样本你都测得 $P(y^* \mid x) < P(\hat{y} \mid x)$（其中 $y^*$ 为人工标准好译文，$\hat{y}$ 为模型实际输出的差译文）。此时最合理的下一步工程决策是？
+        </p>
+        <div class="ex-choices" id="ch-ex2">
+          <button type="button" class="ex-choice" data-val="0">A. 立即把集束宽 $B$ 从 10 暴增到 1000，就能把所有错误修复</button>
+          <button type="button" class="ex-choice" data-val="1">B. 绝大多数错误应归咎于 <strong>RNN 模型本身</strong>（它错误地给劣质译文打了更高分），盲目增大 $B$ 徒劳无功；应着力扩充训练数据、调正则化或升级网络架构（如引入 Attention）</button>
+          <button type="button" class="ex-choice" data-val="2">C. 说明 $B$ 设得太大了，应该把 $B$ 降回 $1$（贪心搜索）</button>
+          <button type="button" class="ex-choice" data-val="3">D. 说明人工参考译文 $y^*$ 一定是错的，应当丢弃开发集</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §3.6 BLEU 得分（选修）
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §3.6（p.659–664）</p>
+        <h2>BLEU 得分：为多解文本生成打造的单一实数标尺</h2>
+      </div>
+
+      <p>
+        法语 <code>"Le chat est sur le tapis"</code> 既可以译成 <code>"The cat is on the mat."</code>（参考 1），也可以译成 <code>"There is a cat on the mat."</code>（参考 2）。当存在多个同样优秀的译文时，<strong>BLEU（Bilingual Evaluation Understudy，双语评估替补，Papineni 等 2002）</strong>提供了一个自动化的单一实数评估指标（广泛用于机器翻译与图像描述，但<strong>不用于语音识别</strong>，因语音转写通常只有唯一标准字面答案）。
+      </p>
+
+      <h3>3.1 为什么朴素精确度会翻车？→ 截断计数（Clipped Count）与简短惩罚（BP）</h3>
+      <p>
+        若机器翻译瞎输出 7 个 <code>"the the the the the the the"</code>，因为 <code>the</code> 出现在参考句中，朴素词精确度竟高达 <strong>$7/7 = 100\%$</strong>！BLEU 的两道防火墙彻底堵死了刷分漏洞：
+      </p>
+      <ol>
+        <li><strong>改良截断 $n$-gram 精确度 $p_n$</strong>：对任意 $n$-gram（1 元词、2 元词组 Bigram 直至 4 元词组），每个词组的得分上限被<strong>截断为它在任意单条参考句中出现的最大次数</strong>（$\text{Count}_{\text{clip}}$）。上例中 <code>the</code> 在 Ref 1 最多出现 2 次，故 $p_1 = \mathbf{2/7}$；对于 <code>"The cat the cat on the mat"</code>（6 个 bigram），截断计数和 $= 1+0+1+1+1 = 4$，故 $p_2 = \mathbf{4/6 = 2/3}$！</li>
+        <li><strong>简短惩罚（Brevity Penalty, BP）</strong>：防止系统只吐 2 个安全词（如 <code>"The cat"</code>）骗取 $p_1=p_2=1.0$ 满分！译文短于参考句时立即施加指数折扣：</li>
+      </ol>
+
+      <div class="eq-box">
+        <span class="eq-label">BLEU 截断 $n$-gram 精确度、简短惩罚 BP 与综合公式（§3.6）</span>
+        $$p_n = \frac{\sum_{n\text{-gram}\in \hat{y}} \text{Count}_{\text{clip}}(n\text{-gram})}{\sum_{n\text{-gram}\in \hat{y}} \text{Count}(n\text{-gram})}, \qquad \text{BP} = \begin{cases} 1, & \text{MT\_len} > \text{Ref\_len} \\ \exp\bigl(1 - \text{Ref\_len}/\text{MT\_len}\bigr), & \text{MT\_len} \le \text{Ref\_len} \end{cases}$$
+        $$\text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4} \log p_n\right) = \text{BP} \cdot \bigl(p_1\, p_2\, p_3\, p_4\bigr)^{1/4}$$
+      </div>
+
+      <!-- LAB 3: 交互式 BLEU 得分实时计算沙盒 -->
+      <div class="lab" id="lab-bleu">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">活 BLEU 得分计算实验室（支持自填任意译文拆解 $p_1, p_2, \text{BP}$！）</h4>
+            <p class="lab-sub">对照原书双参考句 <code>Ref1: "The cat is on the mat"</code> 与 <code>Ref2: "There is a cat on the mat"</code>，一键测试原书四大典型译文或<strong>亲手输入任意英文句子</strong>，实时观看每个 Unigram/Bigram 的截断上限与简短惩罚！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <input type="text" id="a3-input" value="The cat the cat on the mat" style="flex:1;min-width:220px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:7px;font:600 13px/1.3 var(--font-mono);color:var(--ink);background:#fff;">
+            <button class="btn" id="a3-p1">the × 7 (2/7)</button>
+            <button class="btn primary" id="a3-p2">The cat the cat... (4/6)</button>
+            <button class="btn" id="a3-p3">超短作弊 "The cat"</button>
+            <button class="btn" id="a3-p4">完美译文</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-bleu" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="a3-cap">实时列出每个 Bigram 的原始计数 Count 与截断计数 Count_clip，并直观展示简短惩罚 BP 对最终 BLEU-2 分数的压制效果。</div>
+          </div>
+          <div class="readout-row" id="a3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · BLEU 截断计数手算</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          给定双参考译文：<code>Ref 1: "The cat is on the mat"</code>、<code>Ref 2: "There is a cat on the mat"</code>。（1）机器译文 <code>"the the the the the the the"</code> 的一元词截断计数分子 $\sum \text{Count}_{\text{clip}}$ 是多少（分母为 7）？（2）机器译文 <code>"The cat the cat on the mat"</code> 共有 6 个相邻二元词组（bigram），其截断计数分子之和是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）"the × 7" 一元截断分子 $=$ <input type="text" id="in-ex3-u" placeholder="整数"></label>
+          <label class="ex-field">（2）二元词组截断分子和 $=$ <input type="text" id="in-ex3-b" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §3.7–§3.8 注意力机制（Attention Model）
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §3.7–§3.8（p.665–673）</p>
+        <h2>注意力机制（Attention Model）：解放长句翻译的世纪突破</h2>
+      </div>
+
+      <p>
+        普通 Encoder-Decoder 强迫编码器把整段 50 个词的长句压缩进<strong>唯一一个固定长度的记忆向量</strong>，再让解码器凭空默写整段译文——结果句子一旦超过 <strong>30～40 个词</strong>，BLEU 得分就会断崖式暴跌！真正的人类翻译从不硬背整段话，而是<strong>看一小段原文、译一小段译文</strong>，边译边回头聚焦相关源词。
+      </p>
+
+      <h3>4.1 Bahdanau 注意力机制完整数学架构（§3.8）</h3>
+      <p>
+        <strong>注意力模型（Bahdanau, Cho &amp; Bengio 2014）</strong>彻底打破了定长编码瓶颈：
+      </p>
+      <ol>
+        <li><strong>底层双向编码器</strong>：用双向 RNN/GRU/LSTM 对源句每个位置 $t' = 1,\dots,T_x$ 算出拼接特征向量 $a^{\langle t'\rangle} = \bigl[\overrightarrow{a}^{\langle t'\rangle},\; \overleftarrow{a}^{\langle t'\rangle}\bigr]$；</li>
+        <li><strong>动态注意力权重 $\alpha^{\langle t, t'\rangle}$</strong>：当顶层解码器（状态记作 $s^{\langle t\rangle}$）准备生成第 $t$ 个目标词时，用一个小型全连接神经网络接收<strong>上一步解码状态 $s^{\langle t-1\rangle}$</strong>与<strong>源词特征 $a^{\langle t'\rangle}$</strong>，算出相关性打分 $e^{\langle t, t'\rangle}$，再经 Softmax 归一化确保所有源词权重非负且和为 $1$；</li>
+        <li><strong>加权上下文向量 $c^{\langle t\rangle}$</strong>：用注意力权重对全部源词特征加权求和，送入解码器生成 $\hat{y}^{\langle t\rangle}$！</li>
+      </ol>
+
+      <div class="eq-box">
+        <span class="eq-label">注意力权重、Softmax 归一化与动态上下文向量方程（§3.8）</span>
+        $$c^{\langle t\rangle} = \sum_{t'=1}^{T_x} \alpha^{\langle t, t'\rangle}\, a^{\langle t'\rangle}, \qquad \alpha^{\langle t, t'\rangle} = \frac{\exp\bigl(e^{\langle t, t'\rangle}\bigr)}{\sum_{k=1}^{T_x} \exp\bigl(e^{\langle t, k\rangle}\bigr)}, \qquad \sum_{t'=1}^{T_x} \alpha^{\langle t, t'\rangle} = 1$$
+        $$e^{\langle t, t'\rangle} = \text{SmallNN}\bigl(s^{\langle t-1\rangle},\; a^{\langle t'\rangle}\bigr)$$
+        <p class="eq-note"><strong>计算复杂度辨析</strong>：共有 $T_x \times T_y$ 个注意力权重 $\alpha^{\langle t, t'\rangle}$，因此注意力计算为<strong>平方级复杂度 $O(T_x T_y)$</strong>（注：原书 p.672 翻译笔误写作“三次方”，实为 quadratic $O(T_x T_y)$）。除机器翻译外，该思想同样惊艳用于<strong>图像描述视觉聚焦</strong>与<strong>日期格式标准化</strong>（如把 <code>"July 20th, 1969"</code> 精准对齐重排为 <code>"1969-07-20"</code>）！</p>
+      </div>
+
+      <!-- LAB 4: Attention 注意力对齐热力图 & 动态上下文解剖器 -->
+      <div class="lab" id="lab-attn">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">交互式 Attention 注意力对齐热力图 &amp; 动态上下文 $c^{\langle t\rangle}$ 解剖器</h4>
+            <p class="lab-sub">在「法译英」与「日期标准化（跨序跳跃对齐！）」之间切换，<strong>点击任意目标输出词 $t$</strong>，实时点亮该步对每个源词的注意力柱状图 $\alpha^{\langle t, t'\rangle}$ 与上下文加权求和 $c^{\langle t\rangle}$！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">任务案例：
+              <select id="a4-task" class="btn" style="padding:4px 8px;">
+                <option value="mt" selected>机器翻译：Jane visite l'Afrique en septembre → English</option>
+                <option value="date">日期标准化：July 20th , 1969 → 1969 - 07 - 20（跨序对齐！）</option>
+              </select>
+            </label>
+            <div class="lab-tabs" id="a4-t-tabs"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-attn" width="760" height="325"></canvas>
+            <div class="canvas-cap" id="a4-cap">左：注意力对齐矩阵 α^{&lt;t,t'&gt;} 热力图（点击任意行切换解码步 t）；右上：当前步源词注意力分布；右下：长句 BLEU 对比（普通 Seq2Seq 暴跌 vs Attention 稳健！）。</div>
+          </div>
+          <div class="readout-row" id="a4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 注意力上下文向量加权和与权重总数</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）简化为一维特征：某 3 词源句的编码特征依次为 $a^{\langle 1\rangle} = 10,\; a^{\langle 2\rangle} = 5,\; a^{\langle 3\rangle} = 0$，解码器第 $t$ 步算出的 Softmax 注意力权重为 $\alpha^{\langle t,1\rangle} = 0.7,\; \alpha^{\langle t,2\rangle} = 0.2,\; \alpha^{\langle t,3\rangle} = 0.1$，则该步动态上下文 $c^{\langle t\rangle} = \sum_{t'=1}^3 \alpha^{\langle t,t'\rangle} a^{\langle t'\rangle}$ 等于多少？（2）将一个 $T_x = 5$ 词的法语句子翻译为 $T_y = 6$ 词的英语句子，全句一共需计算多少个注意力权重标量 $\alpha^{\langle t, t'\rangle}$？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）上下文 $c^{\langle t\rangle} =$ <input type="text" id="in-ex4-c" placeholder="数值"></label>
+          <label class="ex-field">（2）权重总数 $T_x \times T_y =$ <input type="text" id="in-ex4-cnt" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §3.9–§3.10 语音识别（CTC）与触发词检测
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §3.9–§3.10（p.674–679）</p>
+        <h2>端到端语音识别（CTC 损失）与唤醒触发词检测</h2>
+      </div>
+
+      <h3>5.1 从声谱图到 CTC 字符折叠（Graves 等 2006，§3.9）</h3>
+      <p>
+        音频进入深度学习模型前，通常先变换为模拟人耳听觉机制的<strong>声谱图（Spectrogram，横轴时间 × 纵轴频率能量）</strong>。借助 300–3,000 小时（商用甚至达 <strong>1万～10万小时</strong>）标注语音数据，端到端深度学习已彻底淘汰了传统的语言学手工<strong>音位（Phonemes）</strong>。
+      </p>
+      <p>
+        语音识别的特殊难题在于<strong>输入帧数远大于输出字符数</strong>：一段 10 秒、100 Hz 采样的音频拥有 <strong>$T_x = 1000$ 个时间步</strong>，对应的文字 <code>"the quick brown fox"</code> 却只有 19 个字符！除了使用 Attention，另一种工业界主力方案是 <strong>CTC（Connectionist Temporal Classification）</strong>：允许等长双向 RNN 输出大量重复字母与特殊<strong>空白符 <code>_</code></strong>（注意 <code>_</code> 不同于单词间空格 <code>␣</code>），再用极简的 <strong>CTC 折叠规则</strong>解码：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">CTC（联结主义时序分类）折叠解码铁律（§3.9）</span>
+        $$\text{步骤 1：将所有未被空白符 \texttt{\_} 分隔的连续重复字符合并为单个字符；}\qquad \text{步骤 2：删除所有空白符 \texttt{\_}。}$$
+        <p class="eq-note"><strong>经典例</strong>：<code>ttt_h_eee___␣___qqq__</code> $\xrightarrow{\text{合并}}$ <code>t_h_e_␣_q_</code> $\xrightarrow{\text{去 \_}}$ <strong><code>the q</code></strong>！若想输出连续相同字母（如 <code>hello</code> 中的双 <code>ll</code>），只需在两个 <code>l</code> 之间插一个空白符 <code>_</code>（<code>hh_ee_ll_ll_oo</code> → <code>hello</code>）！</p>
+      </div>
+
+      <h3>5.2 唤醒触发词检测（Trigger Word Detection，§3.10）</h3>
+      <p>
+        智能音箱的唤醒词（<code>Alexa</code>、<code>小度你好</code>、<code>Hey Siri</code>、<code>Okay Google</code>）只需将声谱图帧送入 RNN，在用户刚说完唤醒词的瞬间把目标标签 $y^{\langle t\rangle}$ 标为 $1$，其余时间标为 $0$。但这样会产生极端的类别不平衡（数千个 <code>0</code> 里只有 1 个 <code>1</code>）——原书给出了一个简单粗暴却立竿见影的工程绝招：<strong>在触发词结束后的短暂窗口内，连续标注一小串 <code>1</code>（如 <code>0000111110000</code>）</strong>，大幅改善正负样本比例！
+      </p>
+
+      <!-- LAB 5: CTC 折叠解码器 & 触发词检测时间轴实验室 -->
+      <div class="lab" id="lab-speech">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">CTC 实时折叠解码台 &amp; 触发词连续 <code>1</code> 标注平衡实验室</h4>
+            <p class="lab-sub">上方输入或点选任意含空白符 <code>_</code> 的原始 RNN 帧序列，观察 CTC 两步折叠（重点对比 <code>ll_ll</code> 与 <code>llll</code>！）；下方拖动触发词突发标签长度，实时感受 1/0 样本比例改善！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <input type="text" id="a5-ctc" value="ttt_h_eee___ ___qqq__" style="flex:1;min-width:200px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:7px;font:600 13px/1.3 var(--font-mono);background:#fff;color:var(--ink);">
+            <button class="btn primary" id="a5-c1">原书 "the q"</button>
+            <button class="btn" id="a5-c2">双写 "hello" (ll_ll)</button>
+            <button class="btn" id="a5-c3">无分隔错成 "helo"</button>
+            <div class="ctrl-group"><label>唤醒连续 1 帧数: <strong id="a5-burst-v">5</strong></label><input type="range" id="a5-burst" min="1" max="10" step="1" value="5"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-speech" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="a5-cap">上方：CTC 原始帧序列 → 步骤 1 合并连续重复 → 步骤 2 删除空白符 _；下方：含两次 "Alexa" 的声谱图与 RNN 监督标签时间轴。</div>
+          </div>
+          <div class="readout-row" id="a5-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 语音帧数与 CTC 折叠实操</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）一段 $10$ 秒长的音频，提取每秒 $100$ Hz 的声谱图帧特征送入 CTC 双向 RNN，输入序列长度 $T_x$ 是多少帧？（2）按照 CTC 折叠规则（合并未被空白符 <code>_</code> 隔开的连续重复字符，再删除所有 <code>_</code>），原始输出 <code>hh_ee_ll_ll_oo</code> 折叠后的最终英文单词是什么？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）输入时间步 $T_x =$ <input type="text" id="in-ex5-tx" placeholder="整数"></label>
+          <label class="ex-field">（2）CTC 折叠单词 $=$ <input type="text" id="in-ex5-word" placeholder="小写英文"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §3.11 全书收官综合挑战、速查表与结语
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §3.11（p.680–681）· 全书 16 章圆满收官</p>
+        <h2>终章综合挑战 &amp; 深度学习：赋予你的现代超能力</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">终极实算 06 / 06 · Attention / BLEU / 唤醒词全景辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          作为全书最后一道随堂检验题，请选出关于 Attention、BLEU 与触发词检测<strong>全部正确</strong>的一项：
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 普通 Encoder-Decoder 越是长句（>40 词）BLEU 得分越高，而 Attention 模型只适合 5 个词以内的短句</button>
+          <button type="button" class="ex-choice" data-val="1">B. BLEU 得分最适合用于评估语音识别准确率，因为语音转写总是存在无数种截然不同的正确字面写法</button>
+          <button type="button" class="ex-choice" data-val="2">C. Attention 通过每步动态计算 $\sum_{t'}\alpha^{\langle t,t'\rangle} a^{\langle t'\rangle}$ 消除长句记忆瓶颈；BLEU 通过截断精确度与简短惩罚 BP 评估机器翻译与图像描述；触发词检测在唤醒词结束后连续标多个 <code>1</code> 以缓解样本不平衡</button>
+          <button type="button" class="ex-choice" data-val="3">D. 在 CTC 语音解码中，空白符 <code>_</code> 与普通单词间隔空格 <code>␣</code> 是完全同一个符号</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证终极答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第五门课第 3 周核心架构与算法速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>技术模块</th><th>核心公式 / 规则</th><th>关键价值</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Beam Search + 长度归一化</strong></td><td>$\arg\max_y \frac{1}{T_y^\alpha}\sum_{t=1}^{T_y}\log P(y^{\langle t\rangle}|x, y^{\langle <t\rangle})$（$\alpha\approx 0.7$）</td><td>兼顾搜索质量与速度，避开贪心局部陷阱与短句偏袒</td></tr>
+            <tr><td><strong>集束误差分析</strong></td><td>比对 $P(y^*|x)$ vs $P(\hat{y}|x)$ → 定责 B 或 R</td><td>决定该增大束宽 $B$ 还是改进 RNN 模型</td></tr>
+            <tr><td><strong>BLEU 指标</strong></td><td>$\text{BP}\cdot\exp\bigl(\frac{1}{4}\sum_{n=1}^4 \log p_n\bigr)$</td><td>多优解文本生成（翻译/看图说话）的单一实数评测标尺</td></tr>
+            <tr><td><strong>Attention 模型</strong></td><td>$c^{\langle t\rangle}=\sum_{t'}\alpha^{\langle t,t'\rangle}a^{\langle t'\rangle},\; \alpha=\text{softmax}(e)$</td><td>攻克长句定长瓶颈，奠基现代 Transformer 革命</td></tr>
+            <tr><td><strong>CTC &amp; 唤醒词</strong></td><td>去连重→删空白 <code>_</code>；触发词后连续标 <code>11111</code></td><td>端到端对齐变长声谱图，免手工音位、缓解样本不平衡</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">§3.11 结语与致谢：深度学习是一种超能力（Andrew Ng）</div>
+        <p>
+          从第一门课的逻辑回归与单步反向传播，到第二门课的正则化、Adam 与 BatchNorm，第三门课的误差分析与工程策略，第四门课的 ResNet、YOLO、人脸识别与风格迁移，再到第五门课的 LSTM、词嵌入与注意力机制——你已经走完了整套深度学习专项课程的全部 16 周核心知识。正如吴恩达老师在终章所言：<strong>深度学习赋予了计算机视觉、艺术创作、跨语种翻译、医疗影像诊断与自动驾驶的能力——它就是掌握在你手中的现代超能力。愿你用它创造出真正有意义、让世界更美好的工作！</strong>
+        </p>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第五门课 · 第三周《序列模型和注意力机制》完 · 全书 5 门课 16 周交互实验课本圆满收官！</strong>依据《Deeplearning 深度学习笔记 v5.72》第 639–681 页（§3.1–§3.11）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c5w2/">← 上一章：C5W2 自然语言处理与词嵌入</a>
+          <a class="btn green" href="../">★ 返回全书 5 门课 16 章总目录 →</a>
+          <a href="../ch01/">↺ 回到第 1 章重温初心</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

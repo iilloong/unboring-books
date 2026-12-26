@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 第 3 周：目标检测 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第四门课第 3 周完整交互式教材：目标定位 8 维向量与分段损失、64 关键点检测、滑动窗口卷积化（OverFeat）、YOLO 相对网格编码、可拖拽交并比 IoU、非极大值抑制 NMS 步进器、Anchor Boxes 与 R-CNN 家族。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c4w2/">← 上一章：C4W2 深度卷积网络实例</a>
+      <a class="back-link" href="../c4w4/" style="color:var(--blue);">下一章：C4W4 人脸识别与风格迁移 →</a>
+      <div>
+        <p class="sb-title">目标检测</p>
+        <p class="sb-sub">Course 4 · Week 3 · §3.1–§3.10</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>目标定位与关键点检测（§3.1–3.2）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>滑动窗口全卷积实现（§3.3–3.4）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>YOLO 网格与 Anchor Boxes（§3.5/3.8–3.9）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>交并比 IoU 定位精度（§3.6）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>非极大值抑制 NMS 与 R-CNN（§3.7/3.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合实算与速查表</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 04 · WEEK 03 · 对应原书 p.462–504（10 节全涵盖）</div>
+      <h1>目标检测</h1>
+      <p class="en-title">Object Detection — Localization, Landmarks, Convolutional Sliding Windows, YOLO, IoU, NMS &amp; Anchor Boxes</p>
+      <p class="lead">
+        对于自动驾驶汽车，光知道画面里“有车”远远不够——它必须瞬间回答<strong>画面里同时有几辆车、几个行人、各自精确框在哪里</strong>。本章从单目标定位的 8 维标签向量出发，经由全连接转卷积的 <strong>OverFeat 共享计算</strong>，最终把 <strong>YOLO 网格编码 + 交并比 IoU + 非极大值抑制 NMS + Anchor Boxes</strong> 拼装成实时目标检测神器，并横向对比 <strong>R-CNN → Fast R-CNN → Faster R-CNN</strong> 两阶段路线。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§3.1–§3.10</b> 全部 10 节</span>
+        <span class="hero-stat"><b>5</b> 个可拖拽交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>拖拽 IoU &amp; 逐轮 NMS</b> 沙盒</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §3.1–§3.2 目标定位与关键点检测
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §3.1–§3.2（p.462–470）</p>
+        <h2>目标定位（Localization）与特征点检测（Landmark Detection）</h2>
+      </div>
+
+      <p>
+        计算机视觉的检测谱系循序渐进：<strong>图像分类</strong>只判断类别；<strong>分类定位（Classification with Localization）</strong>假设图中最多只有一个主要对象，要求同时输出类别与<strong>边界框（Bounding Box）</strong>；<strong>目标检测（Object Detection）</strong>则要在同一画面中同时找出任意多个不同类别的对象。
+      </p>
+
+      <h3>1.1 8 维定位目标向量 $y$ 与分段损失函数（§3.1）</h3>
+      <p>
+        约定图像左上角为 $(0, 0)$、右下角为 $(1, 1)$，用边界框中心坐标 $(b_x, b_y)$ 与相对高宽 $(b_h, b_w)$ 描述框体（例如汽车在下方正中：$b_x=0.5,\; b_y=0.7,\; b_h=0.3,\; b_w=0.4$）。对于「1-行人、2-汽车、3-摩托车、4-背景」自动驾驶任务，定义 8 维标签向量：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">分类定位 8 维目标向量与分段损失函数（§3.1）</span>
+        $$y = \begin{bmatrix} p_c & b_x & b_y & b_h & b_w & c_1 & c_2 & c_3 \end{bmatrix}^T$$
+        $$L(\hat{y}, y) = \begin{cases} (\hat{y}_1 - y_1)^2 + (\hat{y}_2 - y_2)^2 + \cdots + (\hat{y}_8 - y_8)^2, & \text{若 } y_1 = p_c = 1 \text{（有目标）} \\[4pt] (\hat{y}_1 - y_1)^2, & \text{若 } y_1 = p_c = 0 \text{（纯背景，后 7 项为 ? 不计损失）} \end{cases}$$
+        <p class="eq-note">工程实践细化：上式用平方误差统一示意；实际训练时，通常对 $p_c$ 用<strong>逻辑回归对数损失</strong>，对 $(b_x,b_y,b_h,b_w)$ 用<strong>平方误差</strong>，对 $(c_1,c_2,c_3)$ 用 <strong>Softmax 交叉熵损失</strong>。</p>
+      </div>
+
+      <h3>1.2 特征点检测：把任何坐标集合都变成神经网络输出（§3.2）</h3>
+      <p>
+        把同样的坐标回归思想推广开来，神经网络可以直接输出任意一组关键点的 $(x, y)$ 坐标：
+      </p>
+      <ul>
+        <li><strong>人脸表情与 AR 滤镜（如 Snapchat 戴皇冠）</strong>：输出 1 个人脸存在标志 + $64$ 个眼角/嘴角/下颌关键点 $(l_{1x}, l_{1y}), \dots, (l_{64x}, l_{64y})$，总输出单元 $= 1 + 64 \times 2 = \mathbf{129}$ 维；</li>
+        <li><strong>人体姿态估计（Pose Estimation）</strong>：定义胸口、左肩、左肘、腰部等 $32$ 个骨架关节点，直接输出 $64$ 个坐标值。</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">关键点标注的铁律：编号语义全局一致</div>
+        <p>
+          在整个训练集里，同一个编号必须永远对应同一个解剖学位置——例如点 1 必须始终是右眼外眼角、点 2 始终是右眼内眼角。只要标注语义一致，CNN 就能端到端回归出精确坐标。
+        </p>
+      </div>
+
+      <!-- LAB 1: 目标定位向量 & 关键点维度交互实验室 -->
+      <div class="lab" id="lab-loc">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">目标定位 8 维目标向量 &amp; 关键点输出实验室</h4>
+            <p class="lab-sub">切换目标类别（含纯背景 $p_c=0$ 触发「? 忽略项」机制）并拖动边界框参数，实时观察 8 维向量 $y$ 与分段损失函数的变化；还可切换到关键点模式查看人脸/姿态回归输出！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">模式：
+              <select id="d1-mode" class="btn" style="padding:4px 8px;">
+                <option value="box" selected>目标定位 (8 维向量 y)</option>
+                <option value="lm">人脸/人体关键点回归</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">类别：
+              <select id="d1-cls" class="btn" style="padding:4px 8px;">
+                <option value="car" selected>汽车 (c2=1)</option>
+                <option value="ped">行人 (c1=1)</option>
+                <option value="moto">摩托车 (c3=1)</option>
+                <option value="bg">纯背景 (p_c=0)</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>$b_x$</label><input type="range" id="d1-bx" min="0.15" max="0.85" step="0.05" value="0.50"></div>
+            <div class="ctrl-group"><label>$b_y$</label><input type="range" id="d1-by" min="0.20" max="0.85" step="0.05" value="0.70"></div>
+            <div class="ctrl-group"><label>$b_w$</label><input type="range" id="d1-bw" min="0.15" max="0.70" step="0.05" value="0.40"></div>
+            <div class="ctrl-group"><label>$b_h$</label><input type="range" id="d1-bh" min="0.15" max="0.60" step="0.05" value="0.30"></div>
+            <div class="ctrl-group"><label>关键点数 $K$: <strong id="d1-k-v">64</strong></label><input type="range" id="d1-k" min="4" max="68" step="4" value="64"></div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-loc" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="d1-cap">左上角为 (0,0)、右下角为 (1,1)。切换为「纯背景」时注意观察右侧向量后 7 项全部变为不参与反向传播的 ?（Don't Care）。</div>
+          </div>
+          <div class="readout-row" id="d1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 关键点维度与背景分段损失</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          （1）构建一个人脸关键点检测网络，要求输出「是否有人脸（0/1）」以及 $64$ 个人脸关键点的 $(x, y)$ 坐标，输出层一共需要多少个单元？（2）在 8 维分类定位任务中，输入一张纯背景图片（$y_1 = p_c = 0$），网络预测 $\hat{y} = [0.2,\; 0.5,\; 0.6,\; 0.3,\; 0.4,\; 0.1,\; 0.8,\; 0.1]^T$，按原书平方误差分段损失定义，该样本的总损失 $L(\hat{y}, y)$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）人脸输出单元数 $=$ <input type="text" id="in-ex1-lm" placeholder="整数"></label>
+          <label class="ex-field">（2）纯背景样本损失 $=$ <input type="text" id="in-ex1-loss" placeholder="小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §3.3–§3.4 滑动窗口与全卷积化共享计算（OverFeat）
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §3.3–§3.4（p.471–479）</p>
+        <h2>滑动窗口与全卷积共享计算（OverFeat 思想）</h2>
+      </div>
+
+      <p>
+        最朴素的目标检测思路是<strong>滑动窗口（Sliding Windows）</strong>：先用紧密裁剪好的汽车正/负样本训练一个图像分类器，测试时用小、中、大多种尺寸的窗口以固定步幅滑遍整张测试图，把每个截出来的子图单独喂进 CNN 判断有没有车。但这样存在致命瓶颈：<strong>步幅小则裁剪出成千上万个子图、算力爆炸；步幅大则框不准目标</strong>！
+      </p>
+
+      <h3>2.1 破局关键：把全连接层（FC）彻底转化为等价卷积层（§3.4）</h3>
+      <p>
+        OverFeat（Sermanet 等，2013）发现了一个极其优雅的数学等价关系：假设基础分类网络输入 $14\times 14\times 3 \xrightarrow{16\times 5\times 5} 10\times 10\times 16 \xrightarrow{\text{Pool } 2\times 2} 5\times 5\times 16$，后面接着 <code>FC(400) → FC(400) → Softmax(4)</code>：
+      </p>
+      <ul>
+        <li>把第一个 <code>FC(400)</code> 替换成 <strong>400 个 $5\times 5\times 16$ 卷积核</strong>，对 $5\times 5\times 16$ 做 Valid 卷积输出 $1\times 1\times 400$——数学计算与全连接<strong>完全一模一样</strong>；</li>
+        <li>把第二个 <code>FC(400)</code> 替换成 <strong>400 个 $1\times 1\times 400$ 卷积核</strong>，输出 $1\times 1\times 400$；</li>
+        <li>把最后的 <code>Softmax(4)</code> 替换成 <strong>4 个 $1\times 1\times 400$ 卷积核</strong>，输出 $1\times 1\times 4$。</li>
+      </ul>
+
+      <h3>2.2 一次前向传播，同时算出全部滑动窗口！</h3>
+      <p>
+        一旦全网变成纯卷积结构，奇迹发生了：直接把更大的 $16\times 16\times 3$ 测试图整张输入同一套权重，各层张量自动变为 $16\times 16\times 3 \to 12\times 12\times 16 \to 6\times 6\times 16 \to 2\times 2\times 400 \to 2\times 2\times 400 \to \mathbf{2\times 2\times 4}$！输出 $2\times 2$ 的四个角，恰好分别对应原图左上、右上、左下、右下 4 个步幅为 2（由 $2\times 2$ 池化决定）的 $14\times 14$ 滑窗预测——<strong>4 次重复计算合并成 1 次共享前向传播！</strong>输入 $28\times 28\times 3$ 更是一步输出 $8\times 8\times 4$（共享算出 64 个窗口）。
+      </p>
+
+      <!-- LAB 2: 全卷积化滑动窗口共享计算实验室 -->
+      <div class="lab" id="lab-convslide">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">OverFeat 全卷积滑动窗口共享计算交互图解</h4>
+            <p class="lab-sub">切换输入测试图尺寸（$14\times 14$ / $16\times 16$ / $28\times 28$），<strong>点击右侧输出网格的任意一格</strong>，立即在左侧输入图上高亮其精确对应的 $14\times 14$ 滑窗区域，并对比单次共享计算省下的前向次数！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">输入测试图尺寸：
+              <select id="d2-size" class="btn" style="padding:5px 8px;">
+                <option value="14">14×14×3 → 输出 1×1×4（基础单窗）</option>
+                <option value="16" selected>16×16×3 → 输出 2×2×4（共享 4 窗）</option>
+                <option value="28">28×28×3 → 输出 8×8×4（共享 64 窗！）</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-convslide" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="d2-cap">点击右侧输出网格任意位置，查看它与左侧 14×14 感受野（步长=2）的一一对应关系；所有重叠像素的卷积特征全网只算一遍！</div>
+          </div>
+          <div class="readout-row" id="d2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · OverFeat 全连接转卷积与输出网格</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在原书 §3.4 的 OverFeat 网络中（输入 $14\times 14\times 3 \xrightarrow{5\times 5} 10\times 10\times 16 \xrightarrow{\text{Pool } 2\times 2, s=2} 5\times 5\times 16 \to \text{FC}(400) \to \text{FC}(400) \to \text{Softmax}(4)$）：（1）要把紧跟在 $5\times 5\times 16$ 后的第一个 <code>FC(400)</code> 转成等价卷积层，需使用 400 个边长为多少的 $f\times f\times 16$ 滤波器？（2）改完之后直接送入一张 $28\times 28\times 3$ 大图，一次前向输出 $g\times g\times 4$，其中边长 $g$ 等于多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）等价卷积核边长 $f =$ <input type="text" id="in-ex2-f" placeholder="整数"></label>
+          <label class="ex-field">（2）$28\times 28$ 输出网格边长 $g =$ <input type="text" id="in-ex2-g" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §3.5, §3.8, §3.9 YOLO 网格编码与 Anchor Boxes
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §3.5, §3.8–§3.9（p.480–486, 493–500）</p>
+        <h2>YOLO 算法与 Anchor Boxes：一次前向精准框出所有目标</h2>
+      </div>
+
+      <p>
+        全卷积滑动窗口虽解决了速度问题，却仍有一个硬伤：<strong>边界框只能是固定方形且落在离散网格上，套不准真实的长方形汽车</strong>。<strong>YOLO（You Only Look Once，Redmon 等 2015）</strong>把「全卷积共享计算」与「显式回归边界框」融为一体，实现了既快又准的实时目标检测！
+      </p>
+
+      <h3>3.1 YOLO 网格划分、中点归属与格内相对坐标（§3.5）</h3>
+      <p>
+        在输入图上覆盖 $S \times S$ 网格（教学用 $3\times 3$，实战常用精细的 $19\times 19$），每个格子负责预测一个 8 维定位向量 $y = [p_c, b_x, b_y, b_h, b_w, c_1, c_2, c_3]^T$，从而整张图的目标张量维度为 $S \times S \times 8$：
+      </p>
+      <ul>
+        <li><strong>中点归属原则</strong>：无论目标横跨多少格子，<strong>只把该目标分配给包含其几何中点 $(b_x, b_y)$ 的唯一格子</strong>，其余格子即使包含该目标的边角，也记 $p_c = 0$。</li>
+        <li><strong>格内相对坐标约定</strong>：把归属格子的左上角定义为 $(0,0)$、右下角定义为 $(1,1)$。因此中点坐标严格满足 <strong>$b_x, b_y \in [0, 1]$</strong>；而框体尺寸 $b_h, b_w$ 是相对于<strong>单个格子</strong>高宽的倍数，当物体比单个格子更宽/更高时，<strong>$b_h, b_w$ 完全可以大于 $1$</strong>！</li>
+      </ul>
+
+      <h3>3.2 Anchor Boxes：一格装下多个重合中点目标（§3.8–§3.9）</h3>
+      <p>
+        如果一个行人恰好站在一辆汽车正前方，两者的几何中点落进了<strong>同一个网格单元</strong>，单个 8 维向量就只能二选一。<strong>Anchor Boxes（锚框）</strong>通过预先定义 $A$ 种典型长宽比模板（例如高瘦型 Anchor 1 专攻行人、扁宽型 Anchor 2 专攻汽车；实践常用 $5\sim 10$ 种或用 <strong>$k$-means 聚类</strong>自动选出），把单格输出向量重复拼接 $A$ 份：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">引入 $A$ 个 Anchor Boxes 后的 YOLO 输出张量与分配规则（§3.8–§3.9）</span>
+        $$\text{分配对} = \bigl(\text{目标中点所在的网格单元},\;\; \text{与真实框 IoU 最高的 Anchor Box}\bigr)$$
+        $$\text{输出张量维度} = S \times S \times A \times (5 + C) \quad\text{或展开为}\quad S \times S \times \bigl(A(5 + C)\bigr)$$
+        <p class="eq-note">例：3 类目标（$5+3=8$）配 2 个 Anchor、$3\times 3$ 网格 → $3\times 3\times 16$；配 5 个 Anchor、$19\times 19$ 网格 → $19\times 19\times 40$。Anchor Box 还天然带来了「专才分工」，让不同通道专精高瘦目标与扁宽目标。</p>
+      </div>
+
+      <!-- LAB 3: 交互式 YOLO 3×3 网格与 Anchor Box 编码沙盒 -->
+      <div class="lab" id="lab-yolo">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">YOLO 3×3 网格与 Anchor Box 目标张量编码沙盒（可拖拽目标！）</h4>
+            <p class="lab-sub">在左侧 $3\times 3$ 路面上<strong>直接拖动「行人」和「汽车」</strong>，试着把两者的中点拖进<strong>同一个格子</strong>，亲眼观察 16 维标签向量如何按形状 IoU 自动把行人装入 Anchor 1、把汽车装入 Anchor 2！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn primary" id="d3-overlap">一键演示：行人+汽车同落中下格！</button>
+            <button class="btn" id="d3-sep">一键演示：分居左右两格</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-yolo" width="760" height="325"></canvas>
+            <div class="canvas-cap" id="d3-cap">拖动左图的蓝色行人或红色汽车，右侧实时解码当前高亮格子的 16 维 Anchor 标签向量（注意 b_x, b_y 恒在 [0,1]，而汽车宽度 b_w 可大于 1！）。</div>
+          </div>
+          <div class="readout-row" id="d3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · YOLO + Anchor Boxes 输出张量深度</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          自动驾驶检测器需识别 $C = 3$ 类前景目标（行人、汽车、摩托车），单个 Anchor 编码需 $5 + 3 = 8$ 维：（1）在 $3\times 3$ 网格上配置 $2$ 个 Anchor Boxes，输出张量展开为 $3\times 3\times D_1$，通道深度 $D_1$ 是多少？（2）在实战常用的 $19\times 19$ 网格上配置 $5$ 个 Anchor Boxes，输出张量展开为 $19\times 19\times D_2$，通道深度 $D_2$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）2 Anchor 深度 $D_1 =$ <input type="text" id="in-ex3-d1" placeholder="整数"></label>
+          <label class="ex-field">（2）5 Anchor 深度 $D_2 =$ <input type="text" id="in-ex3-d2" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §3.6 交并比（IoU）
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §3.6（p.487–488）</p>
+        <h2>交并比（IoU）：度量两个边界框的重叠精度</h2>
+      </div>
+
+      <p>
+        模型输出的预测边界框很少与人工标注的真实框像素级重合。如何客观评判一个预测框究竟算不算“定位准确”？答案是<strong>交并比（Intersection over Union, IoU）</strong>——计算两框交集面积与并集面积之比：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">交并比（IoU）精确定义与判定阈值（§3.6）</span>
+        $$\text{IoU}(A, B) = \frac{\text{Area}(A \cap B)}{\text{Area}(A \cup B)} = \frac{\text{Area}(A \cap B)}{\text{Area}(A) + \text{Area}(B) - \text{Area}(A \cap B)} \in [0, 1]$$
+        <p class="eq-note">行业通用惯例：$\text{IoU} \ge 0.5$ 判为检测正确；追求更高精度时可提高到 $0.6$ 或 $0.7$，极少低于 $0.5$。IoU 不仅用于评估定位质量，还是下一节 <strong>NMS 非极大值抑制</strong>与 <strong>Anchor Box 匹配</strong>的核心算子！</p>
+      </div>
+
+      <!-- LAB 4: 可拖拽交并比 IoU 实验室 -->
+      <div class="lab" id="lab-iou">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">可拖拽交并比（IoU）几何重叠实验室</h4>
+            <p class="lab-sub">直接用鼠标在画布上<strong>拖动紫色预测框 $B$</strong>（或调节平移/缩放滑块），实时观察橙色交集 $A \cap B$、绿色并集 $A \cup B$ 与 $\text{IoU}$ 判定结果！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>水平偏移 $\Delta x$: <strong id="d4-dx-v">+40</strong></label><input type="range" id="d4-dx" min="-180" max="180" step="4" value="40"></div>
+            <div class="ctrl-group"><label>垂直偏移 $\Delta y$: <strong id="d4-dy-v">+20</strong></label><input type="range" id="d4-dy" min="-120" max="120" step="4" value="20"></div>
+            <div class="ctrl-group"><label>预测框缩放: <strong id="d4-sc-v">1.00×</strong></label><input type="range" id="d4-sc" min="0.5" max="1.5" step="0.05" value="1.00"></div>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">阈值：
+              <select id="d4-thr" class="btn" style="padding:4px 8px;">
+                <option value="0.5" selected>IoU ≥ 0.50 (标准)</option>
+                <option value="0.6">IoU ≥ 0.60 (严格)</option>
+                <option value="0.7">IoU ≥ 0.70 (严苛)</option>
+              </select>
+            </label>
+            <button class="btn" id="d4-reset">重置居中</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-iou" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="d4-cap">直接按住并拖拽画布中的紫色预测框 B，亲手感受“偏了三分之一为何 IoU 还没掉破 0.5”的几何直觉！</div>
+          </div>
+          <div class="readout-row" id="d4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 交并比（IoU）精确手算</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知真实边界框 $A$ 左上角 $(0, 0)$、右下角 $(4, 4)$（面积 $16$）；算法预测框 $B$ 左上角 $(1, 0)$、右下角 $(5, 4)$（面积同样为 $16$）。请依次算出交集面积、并集面积以及最终的 $\text{IoU}$ 精确小数：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">交集面积 $A \cap B =$ <input type="text" id="in-ex4-inter" placeholder="整数"></label>
+          <label class="ex-field">并集面积 $A \cup B =$ <input type="text" id="in-ex4-union" placeholder="整数"></label>
+          <label class="ex-field">$\text{IoU} =$ <input type="text" id="in-ex4-iou" placeholder="小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §3.7 & §3.10 非极大值抑制（NMS）与候选区域家族
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §3.7 &amp; §3.10（p.489–492, 501–504）</p>
+        <h2>非极大值抑制（NMS）与两阶段候选区域（R-CNN 家族）</h2>
+      </div>
+
+      <p>
+        在 $19\times 19 = 361$ 个网格上同时预测时，虽然一辆车理论上只有一个中点，但相邻的 3～4 个格子往往都会高置信度地“举手报告”自己发现了这辆车，导致同一辆车被画上好几个重重叠叠的框。<strong>非极大值抑制（Non-Max Suppression, NMS）</strong>确保每个真实目标<strong>只被最终输出一次</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">非极大值抑制（NMS）标准三步算法（§3.7）</span>
+        <ol style="margin:6px 0 0;padding-left:22px;line-height:1.85;font-size:15px;">
+          <li><strong>低置信度过滤</strong>：直接丢弃所有概率 $p_c \le 0.6$（设定阈值）的候选边界框；</li>
+          <li><strong>贪心选最大</strong>：在剩余未处理框中，选出 $p_c$ <strong>最高</strong>的框 $M$，锁定为正式输出预测；</li>
+          <li><strong>高重叠抑制</strong>：计算剩余框与 $M$ 的交并比，丢弃所有 $\text{IoU}(\text{box}, M) \ge 0.5$ 的冗余重叠框；重复步骤 2–3 直至处理完毕。</li>
+        </ol>
+        <p class="eq-note"><strong>多类别铁律</strong>：如果同时检测行人、汽车、摩托车 3 类目标，必须<strong>对每个类别各自独立执行一次 NMS</strong>（共 3 次），防止车框误杀站在车前的行人框！</p>
+      </div>
+
+      <!-- LAB 5: NMS 逐轮淘汰交互步进器 -->
+      <div class="lab" id="lab-nms">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">非极大值抑制（NMS）逐轮淘汰交互步进器</h4>
+            <p class="lab-sub">还原原书 §3.7 双车场景（含 $0.90 / 0.80 / 0.70 / 0.65 / 0.60$ 与低分噪声 $0.35$）：点击「单步执行 NMS」观察每一轮锁定最高分框与抑制高 IoU 重叠框的完整动画，或拖动置信度/IoU 阈值检验边界效应！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>$p_c$ 阈值: <strong id="d5-pthr-v">0.60</strong></label><input type="range" id="d5-pthr" min="0.20" max="0.85" step="0.05" value="0.60"></div>
+            <div class="ctrl-group"><label>IoU 抑制阈值: <strong id="d5-ithr-v">0.50</strong></label><input type="range" id="d5-ithr" min="0.20" max="0.85" step="0.05" value="0.50"></div>
+            <button class="btn primary" id="d5-step">单步执行 NMS →</button>
+            <button class="btn" id="d5-run">一键跑完</button>
+            <button class="btn" id="d5-reset">重置初始 6 框</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-nms" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="d5-cap">绿色粗框 = 已锁定最终输出；红色虚线变暗 = 被阈值过滤或被高 IoU 抑制；蓝色实框 = 待处理候选框。</div>
+          </div>
+          <div class="readout-row" id="d5-metrics"></div>
+        </div>
+      </div>
+
+      <h3>5.1 两阶段路线：候选区域 R-CNN → Fast R-CNN → Faster R-CNN（§3.10 选修）</h3>
+      <p>
+        与 YOLO「全图只看一次」的单阶段思路并行的，是极具影响力的<strong>两阶段候选区域（Region Proposals）</strong>家族：先提议可能含物体的候选区（避开大片纯背景），再分类与精修边框：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>算法里程碑</th><th>核心提议与分类机制</th><th>速度与演进瓶颈</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>R-CNN</strong>（2014）</td><td>用传统图像分割提取 ~2000 个色块候选区，<strong>逐一送入 CNN</strong> 分类并回归精确边框 $(b_x,b_y,b_h,b_w)$</td><td>极慢（单图需跑 2000 次 CNN）</td></tr>
+            <tr><td><strong>Fast R-CNN</strong>（2015）</td><td>保留传统分割提候选区，但借鉴全卷积滑动窗口共享特征计算完成分类</td><td>分类大幅提速，但<strong>传统分割聚类提候选仍慢</strong></td></tr>
+            <tr><td><strong>Faster R-CNN</strong>（2015）</td><td>用 <strong>CNN 区域提议网络（RPN）</strong>彻底替代传统分割提取候选区</td><td>大幅快于 Fast R-CNN，但两阶段通常仍慢于单阶段 <strong>YOLO</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 非极大值抑制（NMS）规则辨析</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在同时检测「行人、汽车、摩托车」3 个类别的 YOLO 推理后处理中，关于非极大值抑制（NMS）的正确执行方式是？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 忽略类别差异把所有框混在一起跑一次 NMS，这样能把重合的行人框和汽车框也合并掉</button>
+          <button type="button" class="ex-choice" data-val="1">B. 每次选出置信度 $p_c$ 最低的框保留，丢弃与其 IoU 较低的框</button>
+          <button type="button" class="ex-choice" data-val="2">C. 先过滤掉低置信度框，再对行人、汽车、摩托车三个类别<strong>各自独立执行一次 NMS</strong>：每轮保留最高分框并抑制与其高 IoU 重叠的同类框</button>
+          <button type="button" class="ex-choice" data-val="3">D. 只要启用了 Anchor Boxes，同一辆车就不会再被相邻格子重复检测到，因此不再需要 NMS</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 全章综合贯通</p>
+        <h2>全章综合挑战 &amp; 目标检测全景速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · YOLO 坐标体系与检测范式全景辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          综合评估以下关于 YOLO 与 R-CNN 系列的论断，选出<strong>完全无误</strong>的一项：
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. YOLO 网格编码中，$b_x, b_y, b_h, b_w$ 四个数全部被严格限制在 $[0, 1]$ 之间，绝不可能超过 $1$</button>
+          <button type="button" class="ex-choice" data-val="1">B. YOLO 按「中点所在网格 + 与真实框 IoU 最高的 Anchor Box」分配目标，$b_x, b_y \in [0,1]$ 而 $b_h, b_w$ 可大于 $1$，单次前向即可完成全图检测，通常快于两阶段的 Faster R-CNN</button>
+          <button type="button" class="ex-choice" data-val="2">C. 如果一辆车横跨了 $3\times 3$ 网格里的 4 个格子，那么在构造 YOLO 训练集时这 4 个格子的标签都应设 $p_c = 1$</button>
+          <button type="button" class="ex-choice" data-val="3">D. Fast R-CNN 已经完全用神经网络替代了传统图像分割来生成候选区域</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第四门课第 3 周核心概念与公式速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>组件 / 概念</th><th>数学定义或张量结构</th><th>核心使命</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>目标定位向量</td><td>$[p_c, b_x, b_y, b_h, b_w, c_1, \dots, c_C]^T$</td><td>$p_c=0$ 时屏蔽后 $4+C$ 项误差；同时输出分类与框回归</td></tr>
+            <tr><td>全卷积滑动窗口</td><td><code>FC(N)</code> $\equiv$ $N$ 个 <code>f×f</code> 或 <code>1×1</code> 卷积核</td><td>整图一次前向并行共享算出全部滑窗预测</td></tr>
+            <tr><td>YOLO + Anchor</td><td>$S \times S \times A \times (5 + C)$，$b_x,b_y\in[0,1],\; b_h,b_w > 0$</td><td>按（中点网格, 最大 IoU Anchor）单阶段实时精准检测多目标</td></tr>
+            <tr><td>交并比 IoU</td><td>$\text{Area}(A\cap B) / \text{Area}(A\cup B)$（常取 $\ge 0.5$）</td><td>评价定位准确度，并驱动 Anchor 匹配与 NMS 去重</td></tr>
+            <tr><td>非极大值抑制 NMS</td><td>滤低分 → 循环选最大 $p_c$ 抑高 IoU（<strong>按类独立执行</strong>）</td><td>消除相邻多格重复框，确保每个目标只输出唯一最佳框</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第四门课 · 第三周《目标检测》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 462–504 页（§3.1–§3.10）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c4w2/">← 上一章：C4W2 深度卷积网络实例探究</a>
+          <a class="btn primary" href="../c4w4/">进入下一章：C4W4《人脸识别与神经风格转换》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

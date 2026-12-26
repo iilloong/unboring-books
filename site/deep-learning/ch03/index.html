@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 周：浅层神经网络 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第一门课第 3 周完整交互式教材：隐藏层表示与双层前向、多样本向量化、四大激活函数及导数、非线性必要性证明（XOR 实时训练）、6 步反向传播与随机初始化对称性破缺实验。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../ch02/">← 上一章：第 2 周 编程基础</a>
+      <a class="back-link" href="../ch04/" style="color:var(--blue);">下一章：第 4 周 深层神经网络 →</a>
+      <div>
+        <p class="sb-title">浅层神经网络</p>
+        <p class="sb-sub">Course 1 · Week 3 · §3.1–§3.11</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>双层网络与符号约定（§3.1–3.3）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>多样本矩阵向量化（§3.4–3.5）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>四大激活函数与导数（§3.6/3.8）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>非线性的必要性证明（§3.7）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>浅层网络 6 步反向传播（§3.9–3.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>随机初始化与对称性破缺（§3.11）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>全章综合挑战与公式速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 01 · WEEK 03 · 对应原书 p.90–116（11 节全涵盖）</div>
+      <h1>浅层神经网络</h1>
+      <p class="en-title">Shallow Neural Networks — Hidden Layers, Non-Linearity, Backpropagation &amp; Symmetry Breaking</p>
+      <p class="lead">
+        逻辑回归只能画出一条直线决策边界；一旦我们在输入层和输出层之间插入一层<strong>隐藏层（Hidden Layer）</strong>，并配上<strong>非线性激活函数</strong>与<strong>随机初始化</strong>，网络就具备了弯曲折叠特征空间的能力。本章把单隐层“两层神经网络”的符号、矩阵视角、四大激活函数、6 条反向传播核心方程和对称性破缺机制一次讲透——你可以直接在浏览器里跑真实的 <strong>XOR 非线性训练</strong> 与 <strong>全零初始化锁死对照实验</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§3.1–§3.11</b> 全部 11 节</span>
+        <span class="hero-stat"><b>6</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>真实浏览器训练器</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §3.1–§3.3 双层神经网络表示与单样本前向计算
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §3.1–§3.3（p.90–98）</p>
+        <h2>从逻辑回归到双层神经网络：拓扑结构与符号体系</h2>
+      </div>
+
+      <p>
+        回顾第 2 周的逻辑回归：输入 $x$ 经过一次线性组合 $z = w^T x + b$ 与一次 Sigmoid 激活 $a = \sigma(z)$ 就直接输出 $\hat{y}$。把多个这样的计算单元<strong>纵向堆叠</strong>成一层，再将其输出送入下一层计算单元，就得到了最经典的<strong>单隐层神经网络</strong>。
+      </p>
+
+      <h3>1.1 为什么“输入层 + 隐藏层 + 输出层”叫「两层神经网络」？</h3>
+      <ul>
+        <li><strong>输入层（Input Layer）</strong>：记作第 0 层激活值 $a^{[0]} = x$，仅承载原始特征，<strong>惯例上不计入网络层数</strong>；</li>
+        <li><strong>隐藏层（Hidden Layer，第 1 层）</strong>：输出激活向量 $a^{[1]} \in \mathbb{R}^{n^{[1]}\times 1}$。之所以称为“隐藏”，是因为在监督学习的训练集 $(x, y)$ 中，你只能直接看到输入 $x$ 和标签 $y$，<strong>看不见中间节点应取的准确数值</strong>；</li>
+        <li><strong>输出层（Output Layer，第 2 层）</strong>：在二分类任务中由单个节点构成，输出 $\hat{y} = a^{[2]} \in \mathbb{R}^{1\times 1}$。</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">务必分清两种上标与下标（贯穿全书所有章节）</div>
+        <p>
+          <strong>方括号上标 $[l]$</strong> 表示<strong>第 $l$ 层</strong>；<strong>圆括号上标 $(i)$</strong> 表示<strong>第 $i$ 个训练样本</strong>；<strong>下标 $j$</strong> 表示该层中的<strong>第 $j$ 个神经元</strong>。因此 $a_2^{[1](3)}$ 的精确含义是：“第 3 个训练样本、在第 1 层（隐藏层）第 2 个神经元的激活输出”。
+        </p>
+      </div>
+
+      <h3>1.2 单样本前向传播：把 4 个隐藏神经元压成一次矩阵乘法（§3.3）</h3>
+      <p>
+        以原书标准拓扑 $n^{[0]} = 3$（输入特征）、$n^{[1]} = 4$（隐藏单元）、$n^{[2]} = 1$（输出单元）为例。隐藏层每个神经元 $k \in \{1,2,3,4\}$ 都有自己独立的参数 $(w_k^{[1]}, b_k^{[1]})$，分别计算 $z_k^{[1]} = w_k^{[1]T} x + b_k^{[1]}$ 和 $a_k^{[1]} = \sigma(z_k^{[1]})$。为了消除遍历神经元的 <code>for</code> 循环，我们把 4 个行向量 $w_1^{[1]T}, \dots, w_4^{[1]T}$ <strong>纵向堆叠</strong>成一个 $(4, 3)$ 矩阵 $W^{[1]}$，把偏置堆成 $(4, 1)$ 列向量 $b^{[1]}$：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">单样本双层神经网络 4 行前向方程（§3.3）</span>
+        $$\underbrace{z^{[1]}}_{(n^{[1]}, 1)} = \underbrace{W^{[1]}}_{(n^{[1]}, n^{[0]})} \underbrace{x}_{(n^{[0]}, 1)} + \underbrace{b^{[1]}}_{(n^{[1]}, 1)}, \qquad a^{[1]} = g^{[1]}\bigl(z^{[1]}\bigr)$$
+        $$\underbrace{z^{[2]}}_{(n^{[2]}, 1)} = \underbrace{W^{[2]}}_{(n^{[2]}, n^{[1]})} \underbrace{a^{[1]}}_{(n^{[1]}, 1)} + \underbrace{b^{[2]}}_{(n^{[2]}, 1)}, \qquad \hat{y} = a^{[2]} = g^{[2]}\bigl(z^{[2]}\bigr)$$
+        <p class="eq-note">当 $n^{[0]}=3,\; n^{[1]}=4,\; n^{[2]}=1$ 时，参数尺寸依次为：$W^{[1]}:(4,3),\; b^{[1]}:(4,1),\; W^{[2]}:(1,4),\; b^{[2]}:(1,1)$。记住通式：<strong>第 $l$ 层权重矩阵 $W^{[l]}$ 的形状永远是 $(n^{[l]},\, n^{[l-1]})$</strong>！</p>
+      </div>
+
+      <!-- LAB 1: 交互式双层神经网络拓扑与前向传播解剖器 -->
+      <div class="lab" id="lab-topo">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">交互式双层神经网络拓扑 &amp; 权重矩阵解剖器</h4>
+            <p class="lab-sub">调节输入特征数 $n^{[0]}$ 与隐藏单元数 $n^{[1]}$；<strong>悬停或点击图中任意隐藏层/输出层节点</strong>，即时高亮该神经元对应的权重行向量 $W^{[l]}_k$、输入连线与实时前向数值。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">输入特征 $n^{[0]}$：<input type="range" id="topo-n0" min="2" max="5" value="3"><output id="topo-n0-v">3</output></label>
+            <label class="ctrl">隐藏单元 $n^{[1]}$：<input type="range" id="topo-n1" min="2" max="6" value="4"><output id="topo-n1-v">4</output></label>
+            <button class="btn" id="topo-rand">随机刷新输入与权重</button>
+          </div>
+          <div class="canvas-frame">
+            <svg id="svg-topo" viewBox="0 0 780 310" aria-label="双层神经网络拓扑图"></svg>
+            <div class="canvas-cap" id="topo-cap">提示：将鼠标移至或点击中间隐藏层任意神经元，观察它如何对应权重矩阵 W^[1] 的某一行。</div>
+          </div>
+          <div class="readout-row" id="topo-metrics"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §3.4–§3.5 多样本矩阵向量化与二维索引直觉
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §3.4–§3.5（p.99–103）</p>
+        <h2>多样本向量化：垂直索引神经元，水平索引样本</h2>
+      </div>
+
+      <p>
+        如果有 $m$ 个训练样本，逐个运行单样本 4 行方程又会退回显式 <code>for i in range(m)</code> 循环。只需延续第 2 周的“按列堆叠”策略——将 $x^{(1)}, \dots, x^{(m)}$ 并排拼成大写矩阵 $X \equiv A^{[0]} \in \mathbb{R}^{n^{[0]}\times m}$，同理把各样本的中间列向量 $z^{[1](i)}$ 与 $a^{[1](i)}$ 横向并排拼成大写矩阵 $Z^{[1]}, A^{[1]}$——就能用<strong>完全相同的 4 行代码</strong>一步算完整个训练集：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">跨 $m$ 个样本的全向量化前向传播（§3.4–3.5）</span>
+        $$Z^{[1]} = W^{[1]} X + b^{[1]}, \qquad A^{[1]} = g^{[1]}\bigl(Z^{[1]}\bigr)$$
+        $$Z^{[2]} = W^{[2]} A^{[1]} + b^{[2]}, \qquad A^{[2]} = g^{[2]}\bigl(Z^{[2]}\bigr)$$
+        <p class="eq-note">
+          <strong>正确性解释（§3.5）</strong>：矩阵乘法 $W^{[1]}[x^{(1)}, x^{(2)}, \dots, x^{(m)}] = [W^{[1]}x^{(1)}, W^{[1]}x^{(2)}, \dots, W^{[1]}x^{(m)}]$ 天然按列独立运算；加上列向量 $b^{[1]}\in\mathbb{R}^{n^{[1]}\times 1}$ 时，NumPy 广播机制会自动把 $b^{[1]}$ 复制加到每一列上。注意到第一组方程写成 $Z^{[1]} = W^{[1]}A^{[0]} + b^{[1]}$ 后，与第二组具有<strong>完全对称的递归结构</strong>——这也为第 4 周走向 $L$ 层深层网络埋下伏笔。
+        </p>
+      </div>
+
+      <!-- LAB 2: 多样本矩阵二维索引透视器 -->
+      <div class="lab" id="lab-multi">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">多样本激活矩阵 $A^{[1]}$ 二维坐标透视器</h4>
+            <p class="lab-sub">悬停或点击右侧 $A^{[1]}$ 矩阵的任意单元格 $(k, i)$，直观验证“<strong>垂直扫描 = 不同隐藏单元，水平扫描 = 不同训练样本</strong>”，并同步追踪左侧 $W^{[1]}$ 第 $k$ 行与 $X$ 第 $i$ 列的点积来源。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">隐藏单元 $n^{[1]}$：<input type="range" id="ms-n1" min="2" max="6" value="4"><output id="ms-n1-v">4</output></label>
+            <label class="ctrl">训练样本数 $m$：<input type="range" id="ms-m" min="3" max="8" value="6"><output id="ms-m-v">6</output></label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-multi" width="760" height="265"></canvas>
+            <div class="canvas-cap" id="ms-cap">悬停或点击右侧 A^[1] 任意格子查看具体映射关系。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 符号解读与矩阵形状</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          一个单隐层神经网络有 $n^{[0]} = 8$ 个输入特征、$n^{[1]} = 5$ 个隐藏单元、$n^{[2]} = 1$ 个输出单元，训练集样本数 $m = 100$。那么 $W^{[1]}$、$A^{[1]}$ 与 $W^{[2]}$ 的形状（shape）分别是？其中 $A^{[1]}$ 的第 3 行第 7 列元素对应什么？
+        </p>
+        <div class="ex-choices" id="ch-ex1">
+          <button type="button" class="ex-choice" data-val="0">A. <code>W[1]:(8,5)</code>, <code>A[1]:(100,5)</code>, <code>W[2]:(5,1)</code>；对应第 3 个样本的第 7 个隐藏单元</button>
+          <button type="button" class="ex-choice" data-val="1">B. <code>W[1]:(5,8)</code>, <code>A[1]:(5,100)</code>, <code>W[2]:(1,5)</code>；对应第 7 个样本在第 1 层第 3 个隐藏单元的激活值 $a_3^{[1](7)}$</button>
+          <button type="button" class="ex-choice" data-val="2">C. <code>W[1]:(5,8)</code>, <code>A[1]:(5,100)</code>, <code>W[2]:(5,1)</code>；对应第 3 个样本在第 1 层第 7 个隐藏单元的激活值</button>
+          <button type="button" class="ex-choice" data-val="3">D. <code>W[1]:(5,100)</code>, <code>A[1]:(8,100)</code>, <code>W[2]:(1,5)</code>；对应输出层的第 3 个预测值</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §3.6 & §3.8 四大激活函数及其导数
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §3.6 &amp; §3.8（p.104–106, p.109–110）</p>
+        <h2>四大激活函数对比与反向传播导数公式</h2>
+      </div>
+
+      <p>
+        网络的不同层可以使用<strong>不同的激活函数</strong>，分别记作 $g^{[1]}(\cdot)$ 与 $g^{[2]}(\cdot)$。实际上在隐藏层中，Sigmoid 几乎已经被全面淘汰——工程界主要围绕以下四种激活函数做权衡：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>激活函数</th><th>表达式 $a = g(z)$</th><th>导数 $g'(z)$</th><th>核心优缺点与使用法则</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sigmoid</strong></td>
+              <td>$\dfrac{1}{1 + e^{-z}}$</td>
+              <td>$a(1 - a)$<br><span style="font-size:12.5px;color:var(--soft);">($z=0$ 处为 $0.25$)</span></td>
+              <td>值域 $(0,1)$ 非零均值；$|z|$ 大时导数趋近 $0$（梯度消失）。<strong>除二分类输出层外，隐藏层基本不用。</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Tanh</strong><br><span style="font-size:12px;color:var(--soft);">双曲正切</span></td>
+              <td>$\dfrac{e^z - e^{-z}}{e^z + e^{-z}}$</td>
+              <td>$1 - a^2$<br><span style="font-size:12.5px;color:var(--soft);">($z=0$ 处为 $1.0$)</span></td>
+              <td>本质是平移伸缩后的 Sigmoid，值域 $(-1,1)$ <strong>零均值中心化</strong>，使下一层学习更轻松；隐藏层几乎处处优于 Sigmoid，但两端仍有饱和区。</td>
+            </tr>
+            <tr>
+              <td><strong>ReLU</strong><br><span style="font-size:12px;color:var(--soft);">修正线性单元</span></td>
+              <td>$\max(0, z)$</td>
+              <td>$\begin{cases} 0, & z < 0 \\ 1, & z > 0 \end{cases}$</td>
+              <td><strong>隐藏层默认首选！</strong>正半轴导数恒为 $1$（无饱和梯度消失）、计算仅需阈值截断极快；负半轴梯度为 $0$ 带来稀疏性。</td>
+            </tr>
+            <tr>
+              <td><strong>Leaky ReLU</strong></td>
+              <td>$\max(0.01z, z)$</td>
+              <td>$\begin{cases} 0.01, & z < 0 \\ 1, & z > 0 \end{cases}$</td>
+              <td>给负半轴留出微小斜率（如 $0.01$），避免神经元彻底“死亡”；理论常略优于 ReLU，但实践中 ReLU 已足够好用。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">细节说明：ReLU 在 $z = 0$ 处不可导怎么办？</div>
+        <p>
+          数学上 $\max(0, z)$ 在 $z=0$ 处存在折角、导数无定义；但在浮点计算中，$z$ 恰好精确等于 $0.0000000000\dots$ 的概率几乎为零，编程时在 $z=0$ 处任意约定导数为 $0$ 或 $1$（Leaky ReLU 约定为 $0.01$ 或 $1$）对训练效果完全没有影响。如果不确定该选 Tanh、ReLU 还是 Leaky ReLU，吴恩达的实用建议是：<strong>在验证集（Dev Set）上都跑一遍，以实际指标为准。</strong>
+        </p>
+      </div>
+
+      <!-- LAB 3: 四大激活函数 & 导数同屏对比显微镜 -->
+      <div class="lab" id="lab-act">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">四大激活函数 $g(z)$ 与导数 $g'(z)$ 同屏显微镜</h4>
+            <p class="lab-sub">拖动探针 $z \in [-6, 6]$，在左右两图中实时对比四个函数的输出值、零中心性、梯度饱和衰减与 Leaky ReLU 斜率。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">探针 $z$：<input type="range" id="act-z" min="-6" max="6" step="0.1" value="0.0"><output id="act-z-v">0.0</output></label>
+            <label class="ctrl">Leaky 斜率 $\epsilon$：<input type="range" id="act-eps" min="0.01" max="0.25" step="0.01" value="0.05"><output id="act-eps-v">0.05</output></label>
+            <button class="btn" data-az="0">z = 0 中心点</button>
+            <button class="btn amber" data-az="5.0">z = +5 正饱和区</button>
+            <button class="btn" style="color:var(--red);border-color:var(--red-bd);" data-az="-4.5">z = −4.5 负半区</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-act-val" width="380" height="275"></canvas>
+              <div class="canvas-cap">函数值 $g(z)$：蓝 Sigmoid · 绿 Tanh · 橙 ReLU · 紫虚线 Leaky ReLU</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-act-der" width="380" height="275"></canvas>
+              <div class="canvas-cap">导数值 $g'(z)$：观察 $|z|>4$ 时 Sigmoid/Tanh 梯度归零，而 ReLU 正半轴恒为 1</div>
+            </div>
+          </div>
+          <div class="readout-row" id="act-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 激活函数导数计算</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          ① 已知某隐藏神经元使用 Tanh 激活函数，当前输出 $a = \tanh(z) = 0.6$，则其导数 $g'(z) = 1 - a^2$ 等于多少？<br>
+          ② 若该神经元换用 Sigmoid 激活函数，且恰好落在 $z = 0$ 处，则导数 $\sigma'(0)$ 等于多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$\tanh'(z) =$ <input type="text" id="in-ex2-t" placeholder="如 0.64"></label>
+          <label class="ex-field">$\sigma'(0) =$ <input type="text" id="in-ex2-s" placeholder="如 0.25"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §3.7 为什么必须使用非线性激活函数？
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §3.7（p.107–108）</p>
+        <h2>为什么隐藏层必须使用非线性激活函数？</h2>
+      </div>
+
+      <p>
+        如果把隐藏层的激活函数删掉（或者换成<strong>线性 / 恒等激活函数</strong> $g^{[1]}(z) = z$），即使你把网络叠到 100 层，它的表达能力也不会比没有隐藏层的单层模型强一丝一毫。只需三行代数代入就能给出严格证明：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">线性隐藏层坍缩定理（§3.7 完整代数证明）</span>
+        $$\begin{aligned}
+        a^{[1]} &= z^{[1]} = W^{[1]} x + b^{[1]} \\
+        a^{[2]} &= z^{[2]} = W^{[2]} a^{[1]} + b^{[2]} = W^{[2]}\bigl(W^{[1]} x + b^{[1]}\bigr) + b^{[2]} \\
+                &= \underbrace{\bigl(W^{[2]} W^{[1]}\bigr)}_{W'} x + \underbrace{\bigl(W^{[2]} b^{[1]} + b^{[2]}\bigr)}_{b'} = W' x + b'
+        \end{aligned}$$
+        <p class="eq-note">
+          两个线性变换的复合<strong>仍然是线性变换</strong>！即便输出层保留 Sigmoid，整个网络也只是把特征做了次线性组合再进 Sigmoid——与第 2 周没有任何隐藏层的标准逻辑回归<strong>完全等价</strong>。
+        </p>
+      </div>
+
+      <div class="callout good">
+        <div class="callout-title">唯一适合使用线性激活函数的位置：回归任务的输出层</div>
+        <p>
+          只有当你做预测连续实数的<strong>回归问题</strong>（例如预测房价 $y \in \mathbb{R}$，而不是 $0/1$ 分类）时，才会在<strong>输出层</strong>采用线性激活 $g^{[2]}(z) = z$（如果目标恒非负如房价，输出层也可用 ReLU）。<strong>隐藏层几乎永远不应该用线性激活。</strong>
+        </p>
+      </div>
+
+      <!-- LAB 4: 实时可训练的 XOR / 同心圆非线性魔法沙盒 -->
+      <div class="lab" id="lab-nonlin">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">非线性魔法实验室：真刀真枪训练双层网络切分 XOR 与同心圆</h4>
+            <p class="lab-sub">这台隐藏层含 6 个神经元的真实双层网络运行在你的浏览器中。切换隐藏层激活函数为 <strong>Linear（无非线性）</strong>、<strong>Tanh</strong> 或 <strong>ReLU</strong>，点击“训练 300 步”，亲眼见证没有非线性时网络为什么彻底束手无策！</p>
+          </div>
+          <div class="lab-tabs" id="nl-data-tabs">
+            <button class="lab-tab active" data-ds="xor">数据集：XOR 异或四象限</button>
+            <button class="lab-tab" data-ds="ring">数据集：内外同心圆</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="lab-tabs" id="nl-act-tabs">
+              <button class="lab-tab active" data-act="linear">Linear（线性坍缩）</button>
+              <button class="lab-tab" data-act="tanh">Tanh（非线性）</button>
+              <button class="lab-tab" data-act="relu">ReLU（非线性）</button>
+            </div>
+            <button class="btn primary" id="nl-train">训练 300 步</button>
+            <button class="btn" id="nl-step">单步 +20 轮</button>
+            <button class="btn" id="nl-reset">重新随机初始化</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-nl-plane" width="380" height="290"></canvas>
+              <div class="canvas-cap">实时学出的决策边界（蓝 $P\!>\!0.5$，红 $P\!<\!0.5$）：Linear 永远只能画出一条直线！</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-nl-loss" width="380" height="290"></canvas>
+              <div class="canvas-cap">实时训练代价曲线 $J$：观察 Linear 死卡在 $\ln 2 \approx 0.693$，而非线性迅速收敛到近 0。</div>
+            </div>
+          </div>
+          <div class="readout-row" id="nl-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 线性坍缩与输出层选型</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          假设你构建了一个 5 层神经网络做“猫/非猫”二分类：前 4 个隐藏层都误用了线性激活 $g(z)=z$，仅第 5 层（输出层）用 Sigmoid。这个 5 层网络能学会 XOR 这种非线性边界吗？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. 能，因为深度达到 5 层且最后一层有 Sigmoid 非线性</button>
+          <button type="button" class="ex-choice" data-val="1">B. 不能，4 个线性隐藏层连续相乘会坍缩为一个等效线性变换 $W'x+b'$，整体表达能力等同于单层逻辑回归，只能画一条直线</button>
+          <button type="button" class="ex-choice" data-val="2">C. 只要把每层隐藏单元数增加到 1000 个，就能突破线性限制</button>
+          <button type="button" class="ex-choice" data-val="3">D. 不能，而且损失函数也会因此变成非凸函数</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §3.9–§3.10 浅层神经网络的梯度下降与 6 步反向传播
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §3.9–§3.10（p.111–114）</p>
+        <h2>浅层神经网络的 6 条反向传播核心方程</h2>
+      </div>
+
+      <p>
+        训练单隐层神经网络需要同时优化四组参数：$W^{[1]}, b^{[1]}, W^{[2]}, b^{[2]}$。在二分类输出层采用 Sigmoid + 交叉熵的前提下，结合第 2 周的链式法则与矩阵求导，跨 $m$ 个样本的完整反向传播可以浓缩为极其优雅的 <strong>6 条向量化方程</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">双层神经网络向量化反向传播 6 核心式（§3.9–3.10）</span>
+        $$\begin{aligned}
+        (1)\quad dZ^{[2]} &= A^{[2]} - Y && \text{shape: } (n^{[2]}, m) \\
+        (2)\quad dW^{[2]} &= \frac{1}{m} dZ^{[2]} A^{[1]T} && \text{shape: } (n^{[2]}, n^{[1]}) \\
+        (3)\quad db^{[2]} &= \frac{1}{m} \operatorname{np.sum}\bigl(dZ^{[2]},\; \text{axis}=1,\; \text{keepdims}=\text{True}\bigr) && \text{shape: } (n^{[2]}, 1) \\[6pt]
+        (4)\quad dZ^{[1]} &= \underbrace{W^{[2]T} dZ^{[2]}}_{(n^{[1]}, m)} \;*\; \underbrace{g^{[1]\prime}\bigl(Z^{[1]}\bigr)}_{(n^{[1]}, m)} && \text{shape: } (n^{[1]}, m) \\
+        (5)\quad dW^{[1]} &= \frac{1}{m} dZ^{[1]} X^{T} && \text{shape: } (n^{[1]}, n^{[0]}) \\
+        (6)\quad db^{[1]} &= \frac{1}{m} \operatorname{np.sum}\bigl(dZ^{[1]},\; \text{axis}=1,\; \text{keepdims}=\text{True}\bigr) && \text{shape: } (n^{[1]}, 1)
+        \end{aligned}$$
+      </div>
+
+      <h3>5.1 三个最容易写错的工程细节（§3.10 推导直觉）</h3>
+      <ul>
+        <li><strong>细节 ①：为什么方程 (4) 中间是 <code>*</code> 而不是矩阵乘法 <code>np.dot</code>？</strong><br>
+          $W^{[2]T} dZ^{[2]}$ 是真正的矩阵乘法 $(n^{[1]}, n^{[2]}) \cdot (n^{[2]}, m) \to (n^{[1]}, m)$，本质上就是链式法则里的 $dA^{[1]}$；紧接着乘以当前隐藏层激活函数的局部导数 $g^{[1]\prime}(Z^{[1]})$（同为 $(n^{[1]}, m)$），是<strong>逐元素相乘（Element-wise / Hadamard product，Python 中用 <code>*</code>）</strong>！</li>
+        <li><strong>细节 ②：为什么方程 (2) 和 (5) 的右侧都要转置（$A^{[1]T}$ 与 $X^T$）？</strong><br>
+          因为 $W^{[2]}$ 的形状是 $(n^{[2]}, n^{[1]})$（行向量风格），而 $dZ^{[2]}$ 为 $(n^{[2]}, m)$，只有右乘转置后的 $A^{[1]T}:(m, n^{[1]})$，才能消去样本维 $m$、精准得到与 $W^{[2]}$ 同形的 $(n^{[2]}, n^{[1]})$ 梯度矩阵（方程 (5) 中 $X^T \equiv A^{[0]T}$ 完全同理）。</li>
+        <li><strong>细节 ③：为什么 <code>np.sum</code> 必须带 <code>axis=1, keepdims=True</code>？</strong><br>
+          <code>axis=1</code> 表示沿水平方向把 $m$ 个样本求和归并；<code>keepdims=True</code> 保证输出保持二维列向量 <code>(n^[l], 1)</code>，彻底防止 NumPy 退化成第 2 周警惕过的 Rank-1 一维数组 <code>(n^[l],)</code>！</li>
+      </ul>
+
+      <!-- LAB 5: 6 步反向传播维度对齐与数值推演器 -->
+      <div class="lab" id="lab-bp">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">浅层网络 6 步反向传播：矩阵维度 &amp; 逐元素积步进推演器</h4>
+            <p class="lab-sub">自由调节 $(n^{[0]}, n^{[1]}, m)$，逐步点击 6 条反向传播方程，看清每一步矩阵乘法消去哪一维、哈达玛积 <code>*</code> 在哪一步发生，以及最终如何与参数形状严格对齐。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">$n^{[0]}$：<input type="range" id="bp-n0" min="2" max="6" value="3"><output id="bp-n0-v">3</output></label>
+            <label class="ctrl">$n^{[1]}$：<input type="range" id="bp-n1" min="2" max="7" value="4"><output id="bp-n1-v">4</output></label>
+            <label class="ctrl">$m$：<input type="range" id="bp-m" min="3" max="12" value="6"><output id="bp-m-v">6</output></label>
+          </div>
+          <div class="lab-controls">
+            <button class="btn active-btn" data-bp="0">① dZ[2]</button>
+            <button class="btn" data-bp="1">② dW[2]</button>
+            <button class="btn" data-bp="2">③ db[2]</button>
+            <button class="btn amber" data-bp="3">④ dZ[1] (重点!)</button>
+            <button class="btn" data-bp="4">⑤ dW[1]</button>
+            <button class="btn" data-bp="5">⑥ db[1]</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-bp" width="760" height="255"></canvas>
+            <div class="canvas-cap" id="bp-cap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 反向传播关键公式诊断</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某双层网络隐藏层使用 <strong>Tanh</strong> 激活（输出 $A^{[1]}$），输出层使用 Sigmoid。关于反向传播中 $dZ^{[1]}$ 的计算，下列哪一行 NumPy 代码既数学正确、又维度无误？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. <code>dZ1 = np.dot(W2, dZ2) * (1 - np.power(A1, 2))</code></button>
+          <button type="button" class="ex-choice" data-val="1">B. <code>dZ1 = np.dot(W2.T, dZ2) * (1 - np.power(A1, 2))</code></button>
+          <button type="button" class="ex-choice" data-val="2">C. <code>dZ1 = np.dot(np.dot(W2.T, dZ2), 1 - np.power(A1, 2))</code></button>
+          <button type="button" class="ex-choice" data-val="3">D. <code>dZ1 = np.dot(W2.T, dZ2) * (A1 * (1 - A1))</code></button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §3.11 随机初始化与对称性破缺
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §3.11（p.115–116）</p>
+        <h2>随机初始化：打破对称性与躲开饱和区</h2>
+      </div>
+
+      <p>
+        在第 2 周的逻辑回归里，把权重 $w$ 全部初始化为 $0$ 是完全可以正常训练的；但到了包含隐藏层的神经网络中，<strong>把权重矩阵 $W$ 全初始化为 $0$ 会直接摧毁整个隐藏层的存在意义</strong>。
+      </p>
+
+      <h3>6.1 为什么不能把 $W$ 初始化为全零？（Symmetry Breaking 问题）</h3>
+      <p>
+        假设有 $n^{[0]}=2$ 个输入与 $n^{[1]}=2$ 个隐藏单元，若令 $W^{[1]} = \begin{bmatrix}0 & 0\\ 0 & 0\end{bmatrix},\; b^{[1]} = \begin{bmatrix}0\\ 0\end{bmatrix},\; W^{[2]} = \begin{bmatrix}0 & 0\end{bmatrix}$：
+      </p>
+      <ol>
+        <li><strong>前向完全相同</strong>：无论输入什么 $x$，两个隐藏单元永远算出 $a_1^{[1]} = a_2^{[1]}$；</li>
+        <li><strong>反向完全相同</strong>：由于它们对输出的影响完全对称，反向传回的梯度也严格相等 $dz_1^{[1]} = dz_2^{[1]}$，导致梯度矩阵 $dW^{[1]}$ 的第一行与第二行一模一样；</li>
+        <li><strong>数学归纳法锁死</strong>：经过 $W^{[1]} := W^{[1]} - \alpha\, dW^{[1]}$ 更新后，第 1 行仍严格等于第 2 行！不管训练 10 轮还是 100 万轮，所有隐藏单元永远计算同一个函数——放 1000 个隐藏单元也只等效于 <strong>1 个神经元</strong>！</li>
+      </ol>
+
+      <h3>6.2 正确做法：小随机数初始化 $W$，偏置 $b$ 可置零</h3>
+<pre><code>W1 = np.random.<span class="fn">randn</span>(n_h, n_x) * <span class="nu">0.01</span>   <span class="cm"># 高斯小随机数打破对称性</span>
+b1 = np.<span class="fn">zeros</span>((n_h, <span class="nu">1</span>))                <span class="cm"># b 没有对称锁死问题，可初始化为 0</span>
+W2 = np.random.<span class="fn">randn</span>(n_y, n_h) * <span class="nu">0.01</span>
+b2 = np.<span class="fn">zeros</span>((n_y, <span class="nu">1</span>))</code></pre>
+
+      <div class="callout warn">
+        <div class="callout-title">为什么乘以 <code>0.01</code>，而不是 <code>10</code> 或 <code>100</code>？</div>
+        <p>
+          如果你使用 Sigmoid 或 Tanh 激活函数，过大的初始权重会令初始 $z^{[1]} = W^{[1]}x + b^{[1]}$ 的绝对值非常大，导致激活值从第 0 步起就一头扎进 Sigmoid/Tanh 两端极其平坦的<strong>饱和区</strong>，梯度几乎为 $0$，训练陷入龟速爬行。对浅层单隐层网络而言，乘以 <code>0.01</code> 能把初始 $z$ 控制在斜率最陡峭的 $0$ 附近，让网络一开局就迅速起跑（更深网络的初始化缩放因子将在第二门课进一步讨论）。
+        </p>
+      </div>
+
+      <!-- LAB 6: 三组初始化对照实时训练实验室 -->
+      <div class="lab" id="lab-init">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 6</span>
+            <h4 class="lab-title">对称性破缺对照实验室：<code>W=0</code> vs <code>0.01·randn</code> vs <code>8·randn</code></h4>
+            <p class="lab-sub">用完全相同的非线性数据同步训练 3 个隐藏层含 3 个神经元的网络，亲眼观察 <code>W=0</code> 下 3 行权重如何永远一模一样、<code>8·randn</code> 如何卡死在饱和区，以及 <code>0.01·randn</code> 如何迅速分化收敛！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn primary" id="init-run">三组同步训练 +120 步</button>
+            <button class="btn" id="init-step">单步同步 +1 步</button>
+            <button class="btn" id="init-reset">重置全部三组</button>
+            <span id="init-epoch" style="font:600 13px/1 var(--font-mono);color:var(--blue);margin-left:auto;">已同步迭代：0 步</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-init" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="init-cap">点击“三组同步训练 +40 步”观察三组权重矩阵 W^[1] 每一行的实时分化与 Loss 曲线对比。</div>
+          </div>
+          <div class="readout-row" id="init-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 初始化机制辨析</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于浅层神经网络（隐藏层用 Tanh，输出层用 Sigmoid）的参数初始化，下面哪项说法完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 必须把 $W$ 和 $b$ 都初始化为大随机数（如乘以 100），才能尽快打破对称性</button>
+          <button type="button" class="ex-choice" data-val="1">B. $W$ 和 $b$ 都可以初始化为全零，因为 Tanh 的非线性会自动打破对称性</button>
+          <button type="button" class="ex-choice" data-val="2">C. $W$ 应初始化为很小的随机数（如 <code>randn * 0.01</code>）以打破对称性并避开 Tanh/Sigmoid 饱和区；只要 $W$ 随机，偏置 $b$ 可以安全地初始化为 0</button>
+          <button type="button" class="ex-choice" data-val="3">D. 偏置 $b$ 必须随机初始化，权重 $W$ 可以初始化为全零</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: 综合实算挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · 全章综合贯通</p>
+        <h2>全章综合实算挑战 &amp; 浅层网络核心速查表</h2>
+      </div>
+
+      <!-- Exercise 6: Capstone Numerical Backprop Calculation -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 单样本隐藏层反向传播手推</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          设某单样本双层网络（隐藏层使用 <strong>ReLU</strong>，输出层使用 Sigmoid）前向刚算完：$z_1^{[1]} = 2.0 > 0$（对应 $a_1^{[1]} = 2.0$），$z_2^{[1]} = -1.5 < 0$（对应 $a_2^{[1]} = 0$）；输出层权重 $W^{[2]} = \begin{bmatrix} 0.5 & -1.0 \end{bmatrix}$，最终预测 $a^{[2]} = 0.7$，真实标签 $y = 1$。请算出反向传播关键值：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$dz^{[2]} = a^{[2]} - y =$ <input type="text" id="in-ex6-dz2" placeholder="如 -0.3"></label>
+          <label class="ex-field">$dz_1^{[1]} =$ <input type="text" id="in-ex6-dz11" placeholder="数值"></label>
+          <label class="ex-field">$dz_2^{[1]} =$ <input type="text" id="in-ex6-dz12" placeholder="数值"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证全套答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>单隐层神经网络 10 行向量化全流程速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>阶段</th><th>核心公式</th><th>NumPy 关键写法</th><th>矩阵形状</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>隐藏层线性</td><td>$Z^{[1]} = W^{[1]}X + b^{[1]}$</td><td><code>np.dot(W1, X) + b1</code></td><td><code>(n1, m)</code></td></tr>
+            <tr><td>隐藏层激活</td><td>$A^{[1]} = g^{[1]}(Z^{[1]})$</td><td><code>np.tanh(Z1)</code> / <code>np.maximum(0, Z1)</code></td><td><code>(n1, m)</code></td></tr>
+            <tr><td>输出层线性</td><td>$Z^{[2]} = W^{[2]}A^{[1]} + b^{[2]}$</td><td><code>np.dot(W2, A1) + b2</code></td><td><code>(n2, m)</code></td></tr>
+            <tr><td>输出层激活</td><td>$A^{[2]} = \sigma(Z^{[2]})$</td><td><code>1 / (1 + np.exp(-Z2))</code></td><td><code>(n2, m)</code></td></tr>
+            <tr><td>输出误差</td><td>$dZ^{[2]} = A^{[2]} - Y$</td><td><code>A2 - Y</code></td><td><code>(n2, m)</code></td></tr>
+            <tr><td>第 2 层梯度</td><td>$dW^{[2]} = \frac{1}{m}dZ^{[2]}A^{[1]T}$</td><td><code>(1/m) * np.dot(dZ2, A1.T)</code></td><td><code>(n2, n1)</code></td></tr>
+            <tr><td>第 2 层偏置</td><td>$db^{[2]} = \frac{1}{m}\sum dZ^{[2]}$</td><td><code>(1/m) * np.sum(dZ2, axis=1, keepdims=True)</code></td><td><code>(n2, 1)</code></td></tr>
+            <tr><td>隐藏层误差</td><td>$dZ^{[1]} = W^{[2]T}dZ^{[2]} * g^{[1]\prime}(Z^{[1]})$</td><td><code>np.dot(W2.T, dZ2) * g1_prime(Z1)</code></td><td><code>(n1, m)</code></td></tr>
+            <tr><td>第 1 层梯度</td><td>$dW^{[1]} = \frac{1}{m}dZ^{[1]}X^T$</td><td><code>(1/m) * np.dot(dZ1, X.T)</code></td><td><code>(n1, n0)</code></td></tr>
+            <tr><td>第 1 层偏置</td><td>$db^{[1]} = \frac{1}{m}\sum dZ^{[1]}$</td><td><code>(1/m) * np.sum(dZ1, axis=1, keepdims=True)</code></td><td><code>(n1, 1)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第一门课 · 第三周《浅层神经网络》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 90–116 页（§3.1–§3.11）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../ch02/">← 上一章：第 2 周 神经网络的编程基础</a>
+          <a class="btn primary" href="../ch04/">进入下一章：第 4 周《深层神经网络》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

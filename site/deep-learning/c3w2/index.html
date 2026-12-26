@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三门课·第 2 周：机器学习策略（2） · Deeplearning 交互实验课本</title>
+<meta name="description" content="第三门课第 2 周完整交互式教材（§2.1–§2.10）：误差分析与性能上限、清除错标数据、快速原型迭代、不同分布划分、Train-Dev 四段误差拆解、人工数据合成过拟合陷阱、迁移学习与多任务学习、端到端深度学习决策。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<style>
+/* Chapter-specific compact interactive controls matching textbook.css tokens */
+.verdict-box {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.verdict-box.good { background: var(--green-soft); border-color: var(--green-bd); color: #065f46; }
+.verdict-box.warn { background: var(--amber-soft); border-color: var(--amber-bd); color: #92400e; }
+.verdict-box.danger { background: var(--red-soft); border-color: var(--red-bd); color: #991b1b; }
+.verdict-box.info { background: var(--blue-soft); border-color: var(--blue-bd); color: #1e3a8a; }
+.verdict-box strong { color: inherit; }
+
+.err-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
+.err-tbl th, .err-tbl td { border: 1px solid var(--border); padding: 7px 9px; text-align: center; }
+.err-tbl th { background: var(--paper-alt); color: var(--ink); font-weight: 600; }
+.err-tbl td:first-child { text-align: left; font-weight: 600; color: var(--ink); }
+.err-tbl input[type="number"] {
+  width: 64px; text-align: center; padding: 4px 6px;
+  border: 1px solid var(--border-strong); border-radius: 5px;
+  font: 600 13.5px/1.2 var(--font-mono); color: var(--blue); background: var(--surface);
+}
+.err-tbl .mono { font-family: var(--font-mono); font-weight: 600; }
+.err-tbl tr.mis-row td { background: var(--amber-soft); }
+
+.chk-ctrl {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 13px/1.2 var(--font-sans); color: var(--ink-2); cursor: pointer;
+}
+.chk-ctrl input { accent-color: var(--blue); width: 15px; height: 15px; cursor: pointer; }
+
+.mt-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+.mt-table th, .mt-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+.mt-table th { background: var(--paper-alt); color: var(--ink); font-weight: 600; }
+.lbl-pill {
+  display: inline-block; min-width: 44px; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--border-strong); cursor: pointer;
+  font: 700 12.5px/1.2 var(--font-mono); transition: transform .1s, background .15s;
+}
+.lbl-pill:hover { transform: translateY(-1px); }
+.lbl-pill.v1 { background: var(--green-soft); border-color: var(--green-bd); color: var(--green); }
+.lbl-pill.v0 { background: var(--blue-soft); border-color: var(--blue-bd); color: var(--blue); }
+.lbl-pill.vq { background: var(--amber-soft); border-color: var(--amber-bd); color: var(--amber); border-style: dashed; }
+.pred-num { display: block; font: 500 11px/1.2 var(--font-mono); color: var(--soft); margin-top: 3px; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c3w1/">← 上一章：第三门课·第1周 机器学习策略（1）</a>
+      <a class="back-link" href="../c4w1/" style="color:var(--blue);">下一章：第四门课·第1周 卷积神经网络基础 →</a>
+      <div>
+        <p class="sb-title">机器学习策略（2）</p>
+        <p class="sb-sub">Course 3 · Week 2 · §2.1–§2.10</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>误差分析与清除错标（§2.1–2.2）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>快速原型与迭代法则（§2.3）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>异分布划分与 Train-Dev 拆解（§2.4–2.5）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>数据不匹配与合成陷阱（§2.6）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>迁移学习与多任务学习（§2.7–2.8）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>端到端学习与架构决策（§2.9–2.10）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>全章战略速查表与收官</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 03 · WEEK 02 · 对应原书 PDF p.311–358（10 节全涵盖）</div>
+      <h1>机器学习策略（2）</h1>
+      <p class="en-title">ML Strategy (2) — Error Analysis, Mismatched Distributions, Transfer/Multi-Task &amp; End-to-End Learning</p>
+      <p class="lead">
+        当你的团队面对 50 个看似都能提分的改进想法、开发集里混杂着人工错标、手头的大数据又与真实产品分布不一致时，决定项目成败的往往不是换一个更花哨的激活函数，而是<strong>战略级的诊断与取舍</strong>。本章把<strong>误差分析天花板</strong>、<strong>Train-Dev 四段误差拆解</strong>、<strong>人工合成数据过拟合陷阱</strong>、<strong>迁移学习 vs 多任务学习</strong>以及<strong>端到端学习边界</strong>浓缩为 5 个可动手实验台与 6 道自动判题练习，帮你像资深 ML 负责人一样分配最宝贵的工程时间。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§2.1–§2.10</b> 全部 10 节</span>
+        <span class="hero-stat"><b>5</b> 个高互动决策实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">严格对齐 <b>原书经典数值案例</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §2.1–§2.2 误差分析与清除标注错误的数据
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §2.1–§2.2（PDF p.311–319）</p>
+        <h2>进行误差分析与清除错误标注数据</h2>
+      </div>
+
+      <p>
+        如果你的学习算法尚未达到人类水平，想知道下一步最该攻克什么方向，最高效的做法并不是闭门空想，而是<strong>人工检查算法犯过的错误</strong>——这个过程称为<strong>误差分析（Error Analysis）</strong>。
+      </p>
+
+      <h3>1.1 性能上限（Ceiling on Performance）：5 分钟避免数月弯路（§2.1）</h3>
+      <p>
+        假设你正在调试猫分类器，目前在开发集上达到 $90\%$ 准确率（即 $10\%$ 错误率）。有队友看了一眼出错样本，发现有几只狗被误判成了猫，于是提议投入几个月专门收集狗图或设计针对狗的特征。值不值得干？
+      </p>
+      <p>
+        只需随机抽取约 <strong>$100$ 个被算法误分类的开发集样本</strong>（同时包含假阳性 False Positives 与假阴性 False Negatives），花 5–10 分钟逐张统计里面到底有多少张是狗：
+      </p>
+      <ul>
+        <li><strong>情形 A（仅 $5\%$ 是狗）</strong>：就算你花数月把狗的问题解决得天衣无缝，总错误率最多只能从 $10\%$ 降到 $10\% \times (1 - 0.05) = 9.5\%$（绝对仅降 $0.5\%$，相对降 $5\%$）。这个“最好能降到多少”的界限就是<strong>性能上限（Ceiling）</strong>，显然不值得重兵投入；</li>
+        <li><strong>情形 B（高达 $50\%$ 是狗）</strong>：彻底解决狗的问题可把错误率从 $10\%$ 直接腰斩至 $5\%$，立刻成为高优先级主线！</li>
+      </ul>
+
+      <div class="eq-box">
+        <span class="eq-label">误差分析性能上限公式（§2.1）</span>
+        $$\Delta E_{\max}(\text{类别 } c) = E_{\text{dev}} \times p_c, \qquad E_{\text{post-fix}} \ge E_{\text{dev}} \times (1 - p_c)$$
+        <p class="eq-note">其中 $E_{\text{dev}}$ 为当前总体开发集错误率，$p_c = \frac{n_c}{100}$ 为 $100$ 个出错样本中属于类别 $c$ 的占比。注意：单张出错图片可<strong>同时勾选多列</strong>（例如“下雨天动物园里的狮子”同时命中“大型猫科动物”与“模糊图像”），因此各列占比之和可以超过 $100\%$。</p>
+      </div>
+
+      <h3>1.2 并行评估多个想法的电子表格法</h3>
+      <p>
+        实操中，我们可以建一张电子表格：左侧逐行编号 $1 \sim 100$（每个出错的开发集样本），顶部列头放置所有候选改进方向与一列<strong>注释（Comments）</strong>。比如猫分类器的典型统计结果：狗占 $8\%$、大型猫科动物（狮子/豹/猎豹）占 $43\%$、模糊图像占 $61\%$。如果在人工浏览中途突然发现很多花哨的 <strong>Instagram / Snapchat 滤镜</strong>干扰了分类器，只需<strong>随时新增一列</strong>并回头补勾统计（例如 $12\%$）。虽然误差分析并不输出冰冷的硬公式，但它能一眼指明“大猫（$43\%$）”与“模糊图（$61\%$）”拥有远大于“狗（$8\%$）”的提分天花板，甚至便于把团队分成两组并行攻关。
+      </p>
+
+      <h3>1.3 清除标注错误的数据：训练集 vs 开发/测试集（§2.2）</h3>
+      <p>
+        监督学习样本由输入 $x$ 与人工标注标签 $y$ 构成。当你在数据里发现人类把标签 $y$ 标错了（比如把狗错标成猫 $y=1$），要不要花大力气去清洗？答案取决于错误出在哪里以及严重程度：
+      </p>
+      <ul>
+        <li><strong>训练集中的错标</strong>：深度学习算法对训练集里的<strong>随机错误（random errors）</strong>（如标注员偶尔走神按错键）相当健壮（robust）。只要训练集够大且错误近似随机，通常不必花大量时间去修；但要警惕<strong>系统性错误（systematic errors）</strong>——如果标注员一贯把所有“白色的狗”都标成猫，分类器就会把这条错误规律学进去，这时必须修正。</li>
+        <li><strong>开发集与测试集中的错标</strong>：只需在误差分析表里多加一列 <code>Incorrectly labeled</code>，并用<strong>三个核心数字</strong>权衡是否值得清洗：
+          <ol>
+            <li>总体开发集错误率 $E_{\text{dev}}$；</li>
+            <li>错标引起的绝对错误率 $E_{\text{mis}} = E_{\text{dev}} \times p_{\text{mis}}$；</li>
+            <li>其他原因引起的错误率 $E_{\text{other}} = E_{\text{dev}} - E_{\text{mis}}$。</li>
+          </ol>
+        </li>
+      </ul>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>对比阶段</th><th>总体 Dev 错误率</th><th>错标导致的错误率</th><th>其他原因错误率</th><th>错标占总错误比</th><th>工程决策</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>项目初期</strong></td>
+              <td>$10\%$</td>
+              <td>$0.6\%$</td>
+              <td>$9.4\%$</td>
+              <td>$6\%$</td>
+              <td>错标占比极小，先全力攻克 $9.4\%$ 的真实算法缺陷，<strong>不必急着修标签</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>优化后期</strong></td>
+              <td>$2\%$</td>
+              <td>$0.6\%$</td>
+              <td>$1.4\%$</td>
+              <td><strong>$30\%$</strong></td>
+              <td>比较分类器 A ($2.1\%$) 与 B ($1.9\%$) 时，$0.6\%$ 噪声已严重破坏开发集选型能力，<strong>非常值得清洗</strong>！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">一旦决定清洗开发集标签，必须牢记的三条黄金原则（§2.2）</div>
+        <ol style="margin-bottom:0;">
+          <li><strong>Dev 与 Test 同步采用完全相同的修正流程</strong>：确保开发集与测试集继续来自同一分布，避免靶心漂移；</li>
+          <li><strong>理论上应同时检查算法“判错”和“判对”的样本</strong>：只修正算法判错的样本会给当前模型带来不公平的偏置优势（有些样本可能本来靠运气蒙对，修标签后反而变错）。虽然在 $98\%$ 准确率时检查那 $98\%$ 判对样本代价极大而实践中常省略，但你必须清楚这项偏差的存在；</li>
+          <li><strong>可以只清洗 Dev/Test，而不必清洗庞大得多的训练集</strong>：训练集与开发集由此产生的轻微分布差异，深度学习算法对其相当健壮。</li>
+        </ol>
+      </div>
+
+      <!-- LAB 1: 误差分析天井计算器 & 错标数据权衡台 -->
+      <div class="lab" id="lab-err">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">误差分析天井计算器 &amp; 错标数据权衡台（§2.1–2.2）</h4>
+            <p class="lab-sub">直接编辑 100 个误分类开发集样本中各类错误的出现张数，拖动总体 Dev 错误率滑块（或点击“初期 10%”与“后期 2%”预设），实时测算每类改进的<strong>理论性能上限</strong>并裁决是否值得人工清理错标！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn active-btn" data-ep="cat10">原书案例：初期 Dev=10%（错标6%）</button>
+            <button class="btn amber" data-ep="cat2">后期升级：Dev=2%（错标飙升30%！）</button>
+            <button class="btn" data-ep="dog50">单方向对比：狗占 50%</button>
+            <button class="btn" data-ep="dog5">单方向对比：狗仅 5%</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">总体 Dev 错误率 $E_{\text{dev}}$：<input type="range" id="err-dev" min="0.5" max="25" step="0.5" value="10"><output id="err-dev-v">10.0%</output></label>
+            <label class="chk-ctrl"><input type="checkbox" id="err-lock-abs"> 锁定错标绝对误差（模拟模型变强后错标占比自动放大）</label>
+          </div>
+
+          <div class="tbl-wrap" style="margin:0 0 12px;">
+            <table class="err-tbl">
+              <thead>
+                <tr>
+                  <th>错误类别（100 个误分类样本，可多选重叠）</th>
+                  <th>典型样本注释</th>
+                  <th>命中张数 / 100</th>
+                  <th>性能上限 $\Delta E_{\max}$</th>
+                  <th>彻底解决后最低 Dev 误差</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>① 狗误判为猫 (Dogs)</td>
+                  <td style="color:var(--soft);font-size:12.5px;">#1 比特犬，乍看像猫</td>
+                  <td><input type="number" id="err-c-dog" min="0" max="100" value="8"></td>
+                  <td class="mono" id="ceil-dog">0.80%</td>
+                  <td class="mono" id="post-dog">9.20%</td>
+                </tr>
+                <tr>
+                  <td>② 大型猫科动物 (Great Cats)</td>
+                  <td style="color:var(--soft);font-size:12.5px;">#3 狮子/豹/猎豹</td>
+                  <td><input type="number" id="err-c-great" min="0" max="100" value="43"></td>
+                  <td class="mono" id="ceil-great">4.30%</td>
+                  <td class="mono" id="post-great">5.70%</td>
+                </tr>
+                <tr>
+                  <td>③ 模糊图像 (Blurry)</td>
+                  <td style="color:var(--soft);font-size:12.5px;">#2 运动模糊 / #3 雨天动物园</td>
+                  <td><input type="number" id="err-c-blur" min="0" max="100" value="61"></td>
+                  <td class="mono" id="ceil-blur">6.10%</td>
+                  <td class="mono" id="post-blur">3.90%</td>
+                </tr>
+                <tr>
+                  <td>④ Instagram / Snapchat 滤镜</td>
+                  <td style="color:var(--soft);font-size:12.5px;">中途新增列：花哨多色滤镜</td>
+                  <td><input type="number" id="err-c-ig" min="0" max="100" value="12"></td>
+                  <td class="mono" id="ceil-ig">1.20%</td>
+                  <td class="mono" id="post-ig">8.80%</td>
+                </tr>
+                <tr class="mis-row">
+                  <td>⑤ 人工标注错误 (Incorrectly Labeled)</td>
+                  <td style="color:var(--amber);font-size:12.5px;">#98 漏标背景猫 / 把画标成真猫</td>
+                  <td><input type="number" id="err-c-mis" min="0" max="100" value="6"></td>
+                  <td class="mono" id="ceil-mis">0.60%</td>
+                  <td class="mono" id="post-mis">9.40%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="cv-err" width="760" height="275"></canvas>
+            <div class="canvas-cap" id="err-cap">左图按性能上限自动排序揭示最高价值攻关方向；右图直观呈现“错标噪声”与“真实误差”的占比权衡。</div>
+          </div>
+          <div class="verdict-box" id="err-verdict"></div>
+          <div class="readout-row" id="err-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 性能上限与错标占比计算</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某猫分类器开发集总体错误率为 $10\%$。人工检查 $100$ 个误分类开发集样本后，统计发现 $43$ 张属于大型猫科动物、$8$ 张是狗、$6$ 张属于人类错标。<br>
+          ① 即使你彻底完美解决“大型猫科动物”这一类别，开发集总体错误率<strong>理论最低</strong>只能降到多少（填百分数数值，如 <code>5.7</code>）？<br>
+          ② 经过数月优化，总体开发集错误率成功降至 $2\%$，而人类错标引起的绝对错误率仍保持不变（$0.6\%$）。此时在出错样本中，因人工错标导致的比例飙升至多少（填百分数数值，如 <code>30</code>）？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">① 解决大猫后最低总错误率 = <input type="text" id="in-ex1-ceil" placeholder="如 5.7"> %</label>
+          <label class="ex-field">② 后期错标占比 = <input type="text" id="in-ex1-mis" placeholder="如 30"> %</label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §2.3 快速搭建你的第一个系统，并进行迭代
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §2.3（PDF p.320–322）</p>
+        <h2>快速搭建你的第一个系统，然后用数据驱动迭代</h2>
+      </div>
+
+      <p>
+        开启一个全新的机器学习应用时，几乎总会有 50 个听起来都很有道理的优化方向。以<strong>语音识别系统</strong>为例，你可以考虑：
+      </p>
+      <ul>
+        <li>对抗嘈杂背景（咖啡馆人声喧哗、高速公路汽车噪音等）；</li>
+        <li>增强对各种地方口音的鲁棒性；</li>
+        <li>解决说话人远离麦克风的<strong>远场语音识别（Far-field speech recognition）</strong>；</li>
+        <li>专门适配儿童语音（特殊发音方式与选词习惯）；</li>
+        <li>处理口吃及“哦”“啊”等无意义语气词，提升转写文本可读性。</li>
+      </ul>
+
+      <p>
+        面对如此多的分叉口，吴恩达的实战铁律是：<strong>不要在动工前空想完美架构，而是尽快造出一个“快速而粗糙的实现（Quick and Dirty Implementation）”，然后迅速进入数据驱动的迭代闭环</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">新项目冷启动四步闭环（§2.3）</span>
+        $$\text{① 速定 Dev/Test 与单一评估指标} \;\longrightarrow\; \text{② 搭建粗糙基线原型} \;\longrightarrow\; \text{③ 偏差/方差 + 误差分析} \;\longrightarrow\; \text{④ 锁定最高回报方向迭代}$$
+        <p class="eq-note">如果基线跑完误差分析后发现绝大多数失误来自说话人离麦克风太远，你就有充分证据把资源重压在远场语音识别上，而不是盲目去收集儿童语音。</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">何时可以适当放宽“先粗糙再迭代”？</div>
+        <p>
+          有两种例外：① 你已在该应用领域深耕多年，对核心瓶颈胸有成竹；② 该领域已有海量<strong>针对几乎相同问题的成熟学术文献</strong>（例如人脸识别），可以直接站在现有复杂架构之上起步。但对绝大多数新应用团队而言，统计上更常见的错误是<strong>一开始想得太复杂（over-thinking）</strong>，而不是做得太简单。切记区分两个不同目标：你是在“打造可用的应用系统”，还是在“发明全新机器学习算法”。
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §2.4–§2.5 不同分布数据划分与 Train-Dev 四段误差拆解
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §2.4–§2.5（PDF p.323–334）</p>
+        <h2>异分布训练与测试 &amp; Train-Dev 集合误差拆解</h2>
+      </div>
+
+      <h3>3.1 当海量训练数据与真实产品分布不一致时如何划分？（§2.4）</h3>
+      <p>
+        深度学习对数据量胃口极大，工程团队常常把一切能收集到的外部数据都塞进训练集，即使它们与产品上线后真正要面对的分布并不相同。以<strong>手机猫图识别 App</strong> 为例：你从网页爬取了 $200{,}000$ 张高清专业猫图，但从手机用户端只收集到 $10{,}000$ 张业余、取景欠佳甚至模糊的照片——而<strong>手机上传图才是你真正关心的分布</strong>。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>划分策略</th><th>训练集 (Train)</th><th>开发集 (Dev)</th><th>测试集 (Test)</th><th>评判结论</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--red);">方案一：混匀后随机切分（切忌！）</strong></td>
+              <td>$205{,}000$（混合）</td>
+              <td>$2{,}500$（期望含 <strong>$2{,}381$ 网页图</strong>，仅 <strong>$119$ 手机图</strong>）</td>
+              <td>$2{,}500$（同左）</td>
+              <td>虽然三集同分布，但 Dev 集有 $95.2\%$ 都是你并不关心的网页图，等于让全队<strong>瞄准错误的靶子</strong>！</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--green);">方案二：Dev/Test 全用目标分布（推荐）</strong></td>
+              <td>$200{,}000$ 网页图 + $5{,}000$ 手机图（共 $205{,}000$）</td>
+              <td>$2{,}500$（<strong>100% 手机图</strong>）</td>
+              <td>$2{,}500$（<strong>100% 手机图</strong>）</td>
+              <td>靶心 100% 对准真实用户，同时在训练时充分借力 $20$ 万网页图，长期表现显著更优。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        同理，在开发<strong>语音激活汽车后视镜</strong>（导航街道地址、找加油站）时，若你手头有 $500{,}000$ 条通用语音库（采购数据、智能音箱、语音键盘）与 $20{,}000$ 条真实车内后视镜录音，应将 Dev 与 Test 全部设在车内后视镜数据上（例如 <code>500k Train / 10k Dev / 10k Test</code>，或把一半车内录音并入训练集构成 <code>510k Train / 5k Dev / 5k Test</code>）。
+      </p>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 异分布数据集切分原则</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          你正在开发一款针对手机用户拍摄照片的猫分类器。手头有 $200{,}000$ 张网页爬虫高清猫图，以及 $10{,}000$ 张真实手机 App 上传图片。关于数据集划分，以下哪项做法最合理？
+        </p>
+        <div class="ex-choices" id="ch-ex2">
+          <button type="button" class="ex-choice" data-val="0">A. 把全部 $210{,}000$ 张图片混合打乱，再按 205k / 2.5k / 2.5k 随机划分，保证三集同分布最重要</button>
+          <button type="button" class="ex-choice" data-val="1">B. 彻底扔掉 $200{,}000$ 张网页图，仅用 $10{,}000$ 张手机图切分训练、开发与测试集</button>
+          <button type="button" class="ex-choice" data-val="2">C. 开发集（2,500）与测试集（2,500）<strong>全部</strong>来自手机 App 分布，训练集由 $200{,}000$ 张网页图加剩余 $5{,}000$ 张手机图构成</button>
+          <button type="button" class="ex-choice" data-val="3">D. 把 $200{,}000$ 张网页图放到开发集和测试集中，把 $10{,}000$ 张手机图放到训练集中</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+
+      <h3>3.2 引入训练-开发集（Training-Dev Set）：解耦方差与数据不匹配（§2.5）</h3>
+      <p>
+        采用方案二后，你会立刻遭遇一个新的诊断难题：假设人类错误率 $\approx 0\%$，你的模型训练误差为 $1\%$，开发集误差为 $10\%$。以前三集同分布时，我们会直接断定这是 $9\%$ 的高方差（过拟合）；但在异分布设定下，从训练集走到开发集<strong>同时改变了两件事</strong>——① 模型没见过这些样本（方差因素）；② 样本来自更模糊的新分布（数据不匹配因素）。两者纠缠在一起，无法区分！
+      </p>
+      <p>
+        破局的方法极其优雅：从训练集中随机划出一小部分作为<strong>训练-开发集（Training-dev set）</strong>——它与训练集<strong>来自完全相同的分布</strong>，但<strong>绝不参与反向传播训练</strong>。于是我们只需沿着“人类 → 训练集 → 训练-开发集 → 开发集 → 测试集”测量五个误差，就能将总误差无缝拆解为四个互斥分量：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">异分布场景四段误差拆解方程（§2.5）</span>
+        $$\begin{aligned}
+        \text{① 可避免偏差（Avoidable Bias）} &= E_{\text{train}} - E_{\text{human}} \\
+        \text{② 方差（Variance）} &= E_{\text{train-dev}} - E_{\text{train}} \\
+        \text{③ 数据不匹配（Data Mismatch）} &= E_{\text{dev}} - E_{\text{train-dev}} \\
+        \text{④ 开发集过拟合（Dev Overfit）} &= E_{\text{test}} - E_{\text{dev}}
+        \end{aligned}$$
+        <p class="eq-note">
+          <strong>一般化的 $2 \times 3$ 诊断表格（应对“开发集比训练集更容易”的反常情况）</strong>：有时会出现 $E_{\text{human}}=4\%, E_{\text{train}}=7\%, E_{\text{train-dev}}=10\%$，但 $E_{\text{dev}}=6\%$（误差不升反降！）。这说明开发/测试集分布本身比混杂的训练集更容易识别。此时可将水平轴设为两种分布（通用数据 vs 目标后视镜数据）、垂直轴设为三类评估（人类水平、模型已训练过、模型未训练过），补齐目标分布上的人类误差与已训练误差，即可洞察全貌。
+        </p>
+      </div>
+
+      <!-- LAB 2: Train-Dev 集合四段误差瀑布拆解器 -->
+      <div class="lab" id="lab-wf">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">Train-Dev 集合四段误差瀑布拆解器（§2.4–2.6）</h4>
+            <p class="lab-sub">点击吴恩达原书 6 组经典案例预设，或自由拖动 5 个误差滑块，实时生成<strong>四段瀑布拆解图（Avoidable Bias | Variance | Data Mismatch | Dev Overfit）</strong>与精准优先级处方！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn" data-wf="var">方差主导 (0/1/9/10)</button>
+            <button class="btn active-btn" data-wf="mismatch">数据不匹配主导 (0/1/1.5/10)</button>
+            <button class="btn" data-wf="bias">可避免偏差主导 (0/10/11/12)</button>
+            <button class="btn" data-wf="dual">偏差+不匹配双高 (0/10/11/20)</button>
+            <button class="btn amber" data-wf="devover">开发集过拟合 (0/1/1.5/2/8)</button>
+            <button class="btn green" data-wf="invert">反常倒挂 (4/7/10/6/6)</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">Human：<input type="range" id="wf-hum" min="0" max="15" step="0.5" value="0"><output id="wf-hum-v">0.0%</output></label>
+            <label class="ctrl">Train：<input type="range" id="wf-tr" min="0" max="25" step="0.5" value="1"><output id="wf-tr-v">1.0%</output></label>
+            <label class="ctrl">Train-Dev：<input type="range" id="wf-td" min="0" max="25" step="0.5" value="1.5"><output id="wf-td-v">1.5%</output></label>
+            <label class="ctrl">Dev：<input type="range" id="wf-dev" min="0" max="25" step="0.5" value="10"><output id="wf-dev-v">10.0%</output></label>
+            <label class="ctrl">Test：<input type="range" id="wf-test" min="0" max="25" step="0.5" value="10.5"><output id="wf-test-v">10.5%</output></label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-wf" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="wf-cap">阶梯高度直指最大瓶颈段；注意当 Dev 低于 Train-Dev 时瀑布出现绿色向下落差（目标分布更易识别）。</div>
+          </div>
+          <div class="verdict-box" id="wf-plan"></div>
+          <div class="readout-row" id="wf-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · Train-Dev 四段误差诊断</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某车载语音系统训练集混合了大量通用语音，开发集与测试集为真实车内录音。测得五项误差如下：人类水平 $1.0\%$、训练误差 $2.0\%$、训练-开发（Train-Dev）误差 $2.5\%$、开发集误差 $11.5\%$、测试集误差 $12.0\%$。请计算三项核心诊断分量（填百分数数值）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">可避免偏差 = <input type="text" id="in-ex3-bias" placeholder="如 1.0"> %</label>
+          <label class="ex-field">方差 = <input type="text" id="in-ex3-var" placeholder="如 0.5"> %</label>
+          <label class="ex-field">数据不匹配 = <input type="text" id="in-ex3-mis" placeholder="如 9.0"> %</label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §2.6 处理数据不匹配问题与人工数据合成过拟合陷阱
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §2.6（PDF p.335–338）</p>
+        <h2>处理数据不匹配：人工洞察与合成数据的过拟合陷阱</h2>
+      </div>
+
+      <p>
+        当 LAB 2 的诊断指出<strong>数据分布不匹配（Data Mismatch）</strong>是头号瓶颈时，坦白说，目前并没有像正则化之于方差那样一套机械化的万能公式。但工程上仍有一套行之有效的实战组合拳：
+      </p>
+      <ol>
+        <li><strong>人工误差分析找差异</strong>：亲自检查<strong>开发集</strong>（注意：为避免对测试集过拟合，绝不要靠人工翻看测试集做分析），弄清楚开发集与训练集究竟差在哪里。例如在语音后视镜项目中，亲自听开发集音频可能立刻发现两大差异——① 车内背景噪声很大；② 用户报街道门牌号时数字经常识别错；</li>
+        <li><strong>让训练数据更接近开发集，或定向增采</strong>：比如针对门牌号专门采集人们念数字的语音加入训练集，或针对车内噪音使用<strong>人工数据合成（Artificial Data Synthesis）</strong>。</li>
+      </ol>
+
+      <h3>4.1 人工数据合成的威力与隐蔽的“小子集过拟合陷阱”</h3>
+      <p>
+        录制 $10{,}000$ 小时真实行车语音成本极高，但你可以将安静环境下录制的清晰语音（如包含英文字母 A–Z 的经典测试句 <em>"The quick brown fox jumps over the lazy dog"</em>）与一段车内行驶背景噪音（乃至模拟车厢内壁反射的混响效果）直接叠加，快速合成近似车内录音。在自动驾驶视觉领域，也有许多团队尝试用逼真的 3D 渲染或视频游戏截图合成海量车辆检测数据。
+      </p>
+
+      <div class="callout danger">
+        <div class="callout-title">致命陷阱：人耳/人眼觉得“很逼真”，但模型早已严重过拟合！</div>
+        <p>
+          设想你有 $10{,}000$ 小时清晰语音，却只录了 <strong>$1$ 小时</strong>车内噪音，然后把这 $1$ 小时噪音反复回放 $10{,}000$ 次叠加到语音上。对人耳而言，这 $1$ 小时噪音听起来与其他任意 $1$ 小时车噪毫无二致；但在高维声学空间里，你仅仅覆盖了所有真实车噪可能性的一个极小角落，神经网络极易<strong>死记硬背并对这 $1$ 小时噪音彻底过拟合</strong>！<br>
+          视频游戏合成车辆也是同理：哪怕画面以假乱真，如果游戏素材库里其实只有 <strong>$20$ 辆独立 3D 车型</strong>，无论截取多少万张图，神经网络都会对这 $20$ 辆车过拟合，一到真实马路上遇到成千上万种车型便原形毕露。
+        </p>
+      </div>
+
+      <!-- LAB 3: 人工数据合成过拟合陷阱模拟器 -->
+      <div class="lab" id="lab-synth">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">人工数据合成过拟合陷阱模拟器（§2.6）</h4>
+            <p class="lab-sub">在“语音 + 车内噪音合成”与“游戏 3D 车辆渲染”两个原书案例间切换，拖动背景素材多样性滑块，亲眼看清<strong>为何 10,000h 语音仅配 1h 噪音会困在声学空间一角</strong>、人耳毫无察觉而真实 Dev 误差居高不下！</p>
+          </div>
+          <div class="lab-tabs" id="syn-tabs">
+            <button class="lab-tab active" data-dom="speech">语音 + 车内噪音</button>
+            <button class="lab-tab" data-dom="car3d">游戏 3D 车辆渲染</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn active-btn" data-sp="trap1h">陷阱预设：1h 噪音循环 10,000 次</button>
+            <button class="btn amber" data-sp="mid100h">折中采样：100h 噪音 / 200 车型</button>
+            <button class="btn green" data-sp="div10kh">理想多样：10,000h 不重复噪音</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl" id="syn-div-lbl">独立噪音时长：<input type="range" id="syn-div" min="0" max="6" step="1" value="0"><output id="syn-div-v">1 小时</output></label>
+            <label class="chk-ctrl"><input type="checkbox" id="syn-reverb"> 叠加声学混响 / 多光照域随机化</label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-synth" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="syn-cap">左图：合成样本（红/蓝点）在全部真实分布空间（浅绿点）中的覆盖区域；右图：人类感知逼真度 vs 合成集与真实车内 Dev 误差的巨大裂口。</div>
+          </div>
+          <div class="readout-row" id="syn-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 人工合成数据陷阱与错标清洗联动</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某车载语音团队将 $10{,}000$ 小时安静语音与同一段 $1$ 小时车内背景噪音循环叠加，合成了 $10{,}000$ 小时训练数据；团队成员随机试听觉得非常逼真，但上线前在真实车内 Dev 集上错误率仍很高。与此同时，团队还准备动手修正 Dev 集中的错标。下列哪项判断完全正确？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. 只要人耳听起来逼真，神经网络就一定能泛化到各种真实车噪；问题只可能是模型太小</button>
+          <button type="button" class="ex-choice" data-val="1">B. 神经网络很可能对这 $1$ 小时重复噪音的子空间严重过拟合（应收集多样化的不重复车噪）；且若要修正 Dev 集错标，必须用相同流程同步修正 Test 集</button>
+          <button type="button" class="ex-choice" data-val="2">C. 应直接把真实 Test 集拿来逐条试听做误差分析，并且只修正 Dev 集标签、保持 Test 集原封不动</button>
+          <button type="button" class="ex-choice" data-val="3">D. 人工合成数据在语音识别领域从未成功过，必须彻底放弃合成数据</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §2.7–§2.8 迁移学习与多任务学习
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §2.7–§2.8（PDF p.339–348）</p>
+        <h2>跨越任务边界：迁移学习与多任务学习</h2>
+      </div>
+
+      <h3>5.1 迁移学习（Transfer Learning）：串行的知识传承（§2.7）</h3>
+      <p>
+        深度学习最强大的能力之一，是把在<strong>数据丰富的源任务 $A$</strong> 中学到的低层次通用表征，迁移到<strong>数据稀缺的目标任务 $B$</strong> 中。典型做法如下：
+      </p>
+      <ol>
+        <li><strong>预训练（Pre-training）</strong>：先在源任务 $A$ 上训练完整神经网络。例如在 $100$ 万张自然图像（猫、狗、鸟等）上训练图像识别网络，使其浅层学到边缘、曲线、局部几何形状等底层视觉能力；或在 $10{,}000$ 小时通用语音上训练语音识别模型，学到人类发声结构；</li>
+        <li><strong>替换输出头</strong>：删掉原网络最后一层及对应权重，换成适配目标任务 $B$（如放射科 X 光片诊断，或 “Alexa / OK Google / Hey Siri / 你好百度” 唤醒词检测）的新输出层（有时也会多加几层），并对新层参数 $W^{[L]}, b^{[L]}$ 进行随机初始化；</li>
+        <li><strong>按目标数据量决定冻结或微调</strong>：若目标集 $B$ 很小（如仅 $100$ 张 X 光片或 $1$ 小时唤醒词），<strong>冻结前面各层</strong>、只重训最后 $1 \sim 2$ 层；若目标集较大，则放开全部参数进行<strong>微调（Fine-tuning）</strong>。</li>
+      </ol>
+
+      <div class="callout good">
+        <div class="callout-title">迁移学习（$A \to B$）有意义的三大条件（§2.7）</div>
+        <ol style="margin-bottom:0;">
+          <li><strong>相同输入类型 $x$</strong>：任务 $A$ 与 $B$ 的输入模态一致（同为图像，或同为音频）；</li>
+          <li><strong>源数据远多于目标数据（$|D_A| \gg |D_B|$）</strong>：因为你的最终目标是提升任务 $B$，目标任务每个样本的价值远高于源任务样本。如果反过来用 $100$ 张猫狗图去迁移给 $1{,}000$ 张 X 光片（或 $10$ 小时通用语音迁移给 $50$ 小时唤醒词），虽然通常无害，但几乎不会有实质增益；</li>
+          <li><strong>低层特征可复用</strong>：任务 $A$ 学到的低层次特征（线条、轮廓、声学基元）能帮助任务 $B$ 更快、更好地学习。</li>
+        </ol>
+      </div>
+
+      <h3>5.2 多任务学习（Multi-Task Learning）：并行的特征共享（§2.8）</h3>
+      <p>
+        与迁移学习的“先 $A$ 后 $B$ 串行迁移”不同，<strong>多任务学习</strong>是让<strong>单个神经网络同时学习多个任务</strong>，让各任务在训练中彼此助力。以自动驾驶视觉感知为例：给定一张街景图片 $x^{(i)}$，网络需要同时回答 $4$ 个问题——图中是否有行人、车辆、停车标志、交通灯？此时标签不再是单个标量，而是 $4 \times 1$ 向量 $y^{(i)}$（全训练集标签矩阵 $Y \in \mathbb{R}^{4 \times m}$）。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">多任务多标签损失与部分标注（?）掩码求和公式（§2.8）</span>
+        $$J = \frac{1}{m}\sum_{i=1}^{m}\sum_{j \in \Omega^{(i)}} \mathcal{L}\bigl(\hat{y}_j^{(i)},\, y_j^{(i)}\bigr), \qquad \mathcal{L}(\hat{y}_j, y_j) = -y_j\log\hat{y}_j - (1 - y_j)\log(1 - \hat{y}_j)$$
+        <p class="eq-note">
+          <strong>与 Softmax 的关键区别</strong>：Softmax 强制每张图只归属单一互斥类别；而多任务学习中一张图可<strong>同时有多个标签为 $1$</strong>（例如既有车又有停车标志，$y^{(i)} = [0, 1, 1, 0]^T$），因此使用 $4$ 个独立 Logistic 损失求和。<br>
+          <strong>优雅处理缺失标签 <code>?</code></strong>：若标注员只标了某些物体而把其余留空为 <code>?</code>，上式中的求和集合 $\Omega^{(i)} = \{j \mid y_j^{(i)} \in \{0, 1\}\}$ 只对已标注项累加、直接跳过 <code>?</code>，无需丢弃珍贵的半标注图片！
+        </p>
+      </div>
+
+      <p>
+        <strong>多任务学习适用的三大条件</strong>：① 这组任务可共享低层次特征；②（非绝对经验准则）各任务数据量大体相近，从而对任意单个任务而言，其余所有任务汇总起来的数据量远大于该单任务本身（例如 $100$ 个目标检测任务各 $1{,}000$ 样本，其余 $99$ 个任务共提供 $99{,}000$ 样本助力）；③ <strong>能够训练一个足够大的神经网络</strong>——研究员 <strong>Rich Caruana</strong> 曾指出，多任务学习唯一可能比“给每个任务单独训练一个网络”表现更差的情形，就是<strong>共享网络不够大</strong>。实践中，迁移学习的使用频率远高于多任务学习，计算机视觉中的多类别物体检测则是多任务学习大放异彩的最显著领域。
+      </p>
+
+      <!-- LAB 4: 迁移学习 vs 多任务学习交互图解 -->
+      <div class="lab" id="lab-tlmt">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">迁移学习（Pretrain→Fine-tune）vs 多任务学习（含 <code>?</code> 掩码损失）交互图解（§2.7–2.8）</h4>
+            <p class="lab-sub">在两种范式间切换：体验迁移学习中冻结/微调层随目标数据量的变化，或直接在多任务模式中<strong>点击每个任务的标签徽章在 <code>1 / 0 / ?</code> 间循环切换</strong>，实时观察掩码损失公式如何跳过 <code>?</code>！</p>
+          </div>
+          <div class="lab-tabs" id="tlmt-tabs">
+            <button class="lab-tab active" data-mode="tl">迁移学习 (Transfer)</button>
+            <button class="lab-tab" data-mode="mt">多任务学习 (Multi-Task)</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Transfer Learning Controls -->
+          <div id="tl-panel">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-tl-sc="xray">图像识别 (100万) → 放射科 X 光</button>
+              <button class="btn" data-tl-sc="wake">语音识别 (10,000h) → 唤醒词检测</button>
+              <button class="btn amber" data-tl-sc="reverse">反例：100张猫狗 → 1,000张X光</button>
+            </div>
+            <div class="lab-controls">
+              <label class="ctrl">目标任务 B 数据量：<input type="range" id="tl-size" min="0" max="4" step="1" value="0"><output id="tl-size-v">100 样本</output></label>
+              <div class="lab-tabs" id="tl-strat">
+                <button class="lab-tab active" data-st="head">仅训练最后 1 层 (冻结主干)</button>
+                <button class="lab-tab" data-st="last2">训练最后 2 层</button>
+                <button class="lab-tab" data-st="full">全网微调 (Fine-tuning)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Task Controls -->
+          <div id="mt-panel" style="display:none;">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-mt-sc="mixed">原书示例：含 ? 部分标注</button>
+              <button class="btn" data-mt-sc="full">全量完整标注</button>
+              <button class="btn amber" data-mt-sc="sparse">极稀疏标注（每图仅标 1 项）</button>
+              <label class="ctrl" style="margin-left:auto;">网络容量：<input type="range" id="mt-cap" min="1" max="3" step="1" value="3"><output id="mt-cap-v">大型共享网络</output></label>
+            </div>
+            <div class="tbl-wrap" style="margin:0 0 12px;">
+              <div id="mt-grid"></div>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <svg id="svg-tlmt" viewBox="0 0 780 295" aria-label="迁移学习与多任务学习架构图"></svg>
+            <div class="canvas-cap" id="tlmt-cap">蓝色带锁层表示冻结预训练权重，橙/绿色层表示随机重置并参与梯度更新的新层。</div>
+          </div>
+          <div class="verdict-box" id="tlmt-note"></div>
+          <div class="readout-row" id="tlmt-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 迁移学习适用性与多任务学习机制</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于迁移学习（Transfer Learning）与多任务学习（Multi-Task Learning），以下哪一项表述完全符合原书原则？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 用 100 张猫狗图片预训练后迁移给拥有 1,000 张图片的 X 光放射诊断任务，通常会带来巨大的准确率飞跃</button>
+          <button type="button" class="ex-choice" data-val="1">B. 自动驾驶同时检测行人、车辆、停车标志和交通灯时，输出层必须使用 Softmax，且只要出现未标注的 <code>?</code> 标签就必须整张丢弃</button>
+          <button type="button" class="ex-choice" data-val="2">C. 迁移学习最适合“输入同模态、源数据量远大于目标数据量、底层特征可共享”的场景；多任务学习对含 <code>?</code> 的部分标注样本只需在求和中跳过 <code>?</code> 项，且只要网络足够大，性能通常优于各自独立训练</button>
+          <button type="button" class="ex-choice" data-val="3">D. 业界实际应用中，多任务学习的使用频率远远高于迁移学习</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §2.9–§2.10 端到端深度学习及其适用决策
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §2.9–§2.10（PDF p.349–358）</p>
+        <h2>端到端深度学习：何时一步到位，何时拆解流水线？</h2>
+      </div>
+
+      <p>
+        <strong>端到端深度学习（End-to-End Deep Learning）</strong>的核心思想，是用<strong>单个大型神经网络</strong>直接学习从原始输入 $x$ 到最终输出 $y$ 的映射，跳过传统多阶段流水线（Pipeline）中的人工特征提取与中间步骤。尽管听起来极具吸引力，但它绝非放之四海而皆准的灵丹妙药。
+      </p>
+
+      <h3>6.1 五大真实工业界案例对照（§2.9–2.10）</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>应用场景</th><th>多阶段流水线（Pipeline）</th><th>纯端到端（End-to-End）</th><th>实战胜出方案与原因</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>语音识别</strong></td>
+              <td>音频 → MFCC 特征 → 音位（如 Cat = Cu-/Ah-/Tu-）→ 词 → 文本</td>
+              <td>音频 $x$ → 单个网络 → 文本 $y$</td>
+              <td>$3{,}000\text{h}$ 数据时传统流水线很强；达 $10{,}000\text{h}\sim 100{,}000\text{h}$ 时<strong>端到端爆发胜出</strong>（中等数据可折中做到音频→音位）。</td>
+            </tr>
+            <tr>
+              <td><strong>人脸识别门禁</strong><br><span style="font-size:12px;color:var(--soft);">百度林元庆案例</span></td>
+              <td>① 检测并居中裁剪人脸 → ② 裁剪脸与 $10{,}000$ 员工库两两比对</td>
+              <td>门禁远近广角全图 → 直接输出员工 ID</td>
+              <td><strong>两步法大胜</strong>：① 每步问题更简单；② 人脸框检测与数亿张裁剪人脸比对各有海量数据，而门禁全图-身份对稀缺。</td>
+            </tr>
+            <tr>
+              <td><strong>机器翻译</strong></td>
+              <td>英文文本 → 词法/句法分析 → 规则转换 → 法文</td>
+              <td>英文句子 $x$ → 单个网络 → 法文翻译 $y$</td>
+              <td><strong>端到端胜出</strong>：全球拥有极大规模的双语平行语料 $(x, y)$ 对。</td>
+            </tr>
+            <tr>
+              <td><strong>手部 X 光儿童骨龄</strong><br><span style="font-size:12px;color:var(--soft);">儿科发育评估</span></td>
+              <td>① X 光分割每块手骨测长度 → ② 查儿童骨长-年龄统计表</td>
+              <td>手部 X 光原图 → 直接回归年龄</td>
+              <td><strong>两步法胜出</strong>：骨骼分割所需数据量少得多，查表无需大数据；直接端到端映射复杂度高且缺足够 $(x,y)$ 对。</td>
+            </tr>
+            <tr>
+              <td><strong>自动驾驶</strong><br><span style="font-size:12px;color:var(--soft);">drive.ai 架构</span></td>
+              <td>① DL 感知车/行人位置 → ② 机器人学运动规划 → ③ 控制算法算转角与油门刹车</td>
+              <td>前视图像/雷达 → 直接输出方向盘转角</td>
+              <td><strong>多步混合架构胜出</strong>：将深度学习精准用在最擅长的感知环节，规划与控制借助成熟机器人学，远比当下纯端到端稳健。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>6.2 端到端深度学习的两大优势、两大劣势与终极判据（§2.10）</h3>
+      <ul>
+        <li><strong>优势 ① — 真正“让数据说话（Let the data speak）”</strong>：避免强行塞入人类可能并不完美的先验成见。例如语音学家发明的“音位（Phonemes）”其实是人类对语言的抽象近似，放手让大网络直接从海量音频学内部表征，往往比强迫用音位效果更好；</li>
+        <li><strong>优势 ② — 减少手工设计组件</strong>：大幅简化系统构建与维护流程；</li>
+        <li><strong>劣势 ① — 需要海量 $(x, y)$ 端到端数据</strong>：若只能收集到丰富的子任务数据而端到端数据稀缺，强行端到端必败；</li>
+        <li><strong>劣势 ② — 排除了可能极有用的手工组件与先验知识</strong>：请牢记学习算法共有<strong>两大知识来源</strong>——一是<strong>数据</strong>，二是<strong>手工设计的组件/特征</strong>。当数据极度充足时，后者不再重要；但当数据有限时，精心设计的多阶段组件能把人类深厚知识直接注入系统，威力巨大。</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">终极决策问题（§2.10 核心准则）</div>
+        <p>
+          <strong>“你是否拥有足够多的数据，能够直接学出从 $x$ 映射到 $y$ 所需复杂度（complexity needed）的函数？”</strong><br>
+          若答案是肯定的（如十万小时语音识别、机器翻译），果断拥抱端到端；若否，则应将问题巧妙拆分为各自拥有充足数据且复杂度更低的子模块，把深度学习用在最合适的那一环。
+        </p>
+      </div>
+
+      <!-- LAB 5: 端到端 End-to-End vs 多阶段 Pipeline 决策器 -->
+      <div class="lab" id="lab-e2e">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">端到端（End-to-End）vs 多阶段（Pipeline）架构决策器（§2.9–2.10）</h4>
+            <p class="lab-sub">切换五大工业场景并拖动端到端 $(x, y)$ 可用数据量滑块，实时对比两种架构蓝图与“数据量–性能交汇曲线”，找出每个场景真正的架构拐点！</p>
+          </div>
+          <div class="lab-tabs" id="e2e-tabs">
+            <button class="lab-tab active" data-sc="speech">语音识别</button>
+            <button class="lab-tab" data-sc="face">人脸门禁</button>
+            <button class="lab-tab" data-sc="xray">X光骨龄</button>
+            <button class="lab-tab" data-sc="drive">自动驾驶</button>
+            <button class="lab-tab" data-sc="mt">机器翻译</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">端到端 $(x, y)$ 数据规模：<input type="range" id="e2e-data" min="0" max="100" step="1" value="35"><output id="e2e-data-v" style="min-width:98px;">3,000 小时</output></label>
+            <button class="btn" id="e2e-today">一键恢复原书现实数据规模</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-e2e" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="e2e-cap">上方高亮当前数据规模下的胜出架构；下方曲线展示“手工知识先验”与“数据驱动天花板”随数据量增长的交叉超越点。</div>
+          </div>
+          <div class="verdict-box" id="e2e-verdict"></div>
+          <div class="readout-row" id="e2e-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 端到端深度学习场景决策</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在构建办公楼人脸识别门禁系统与儿童手部 X 光骨龄估计系统时，为什么实践上两步分解法（如先检测裁剪人脸再比对身份、先分割骨骼测长再查表）通常优于直接“原图 → 身份/骨龄”的纯端到端深度学习？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 因为神经网络在数学上永远无法处理图像回归或身份识别任务</button>
+          <button type="button" class="ex-choice" data-val="1">B. 因为分解后的每个子任务复杂度更低，且各子任务能获得远多于直接端到端 $(x,y)$ 对的训练数据；端到端在小数据时反而排除了宝贵的手工组件与先验知识</button>
+          <button type="button" class="ex-choice" data-val="2">C. 因为端到端深度学习一定会引入人类关于“音位”之类的成见</button>
+          <button type="button" class="ex-choice" data-val="3">D. 因为只要输入数据超过 1,000 张图片，纯端到端就已经必然全面战胜多阶段流水线</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: 全章战略速查表与结语
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · Course 3 全景战略收官</p>
+        <h2>机器学习策略（2）核心工具箱速查表</h2>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>战略情景</th><th>核心诊断方法 / 公式</th><th>首选工程行动</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>候选优化方向太多</strong>（§2.1, 2.3）</td>
+              <td>先搭粗糙原型，再抽查 100 个误分类 Dev 样本算性能上限 $\Delta E_{\max} = E_{\text{dev}}\cdot p_c$</td>
+              <td>优先重兵投入天花板最高的 1–2 个类别；随时在分析表中增补新发现类别。</td>
+            </tr>
+            <tr>
+              <td><strong>发现数据存在错标</strong>（§2.2）</td>
+              <td>训练集看随机 vs 系统性；Dev 集看错标占总误差比 $E_{\text{mis}}/E_{\text{dev}}$</td>
+              <td>训练集随机错标可忽略、系统错标必修；Dev 集错标占比大（如 $30\%$）时同步清洗 Dev + Test。</td>
+            </tr>
+            <tr>
+              <td><strong>训练与目标分布不同</strong>（§2.4–2.5）</td>
+              <td>Dev/Test 100% 放目标分布；新增 Train-Dev 集拆解 4 段误差</td>
+              <td>对症下药：偏差调模型、方差增数据/正则、不匹配看 Dev 补数据、Dev 过拟合扩大 Dev 集。</td>
+            </tr>
+            <tr>
+              <td><strong>数据不匹配与合成</strong>（§2.6）</td>
+              <td>人工对比 Dev 与 Train 差异；警惕小素材库循环合成陷阱</td>
+              <td>定向收集类似 Dev 的样本，或确保合成背景/车型素材库覆盖真实空间而非极小子集。</td>
+            </tr>
+            <tr>
+              <td><strong>跨任务借力</strong>（§2.7–2.8）</td>
+              <td>串行且 $|D_A|\gg |D_B|$ → 迁移学习；并行共享底层且数据相近 → 多任务学习</td>
+              <td>迁移小数据冻主干、大数据微调；多任务对 <code>?</code> 掩码跳过并确保网络容量足够大。</td>
+            </tr>
+            <tr>
+              <td><strong>端到端 vs 流水线</strong>（§2.9–2.10）</td>
+              <td>核心判据：现有 $(x, y)$ 数据是否足以直接学出所需复杂度的映射？</td>
+              <td>端到端数据极丰（语音 10万h、机器翻译）用端到端；子任务数据丰而端到端少（门禁、骨龄、自动驾驶）用分解架构。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第三门课 · 第二周《机器学习策略（2）》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》PDF 第 311–358 页（§2.1–§2.10）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c3w1/">← 上一章：第三门课·第1周 机器学习策略（1）</a>
+          <a class="btn primary" href="../c4w1/">下一章：第四门课·第1周 卷积神经网络基础 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

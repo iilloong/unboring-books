@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deeplearning 深度学习笔记 · 交互实验课本</title>
+<meta name="description" content="吴恩达深度学习专项课程（v5.72）静音交互式实验课本：完整数学公式推导 + 可亲手调参/单步推演的活实验沙盒 + 实算判题练习。">
+<link rel="stylesheet" href="lib/textbook.css">
+</head>
+<body>
+<div class="cover-wrap">
+  <header class="cover-hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+      <div class="hero-eyebrow" style="margin:0;">PAPERMORPH · 深度交互实验课本 · 全程静音</div>
+      <a class="btn" style="padding:5px 12px;font-size:13px;" href="../">← 返回书架</a>
+    </div>
+    <h1 style="font:700 clamp(30px,4.6vw,44px)/1.2 var(--font-serif);margin:0 0 8px;">Deeplearning 深度学习笔记</h1>
+    <p style="font:500 14.5px/1.4 var(--font-mono);color:var(--soft);margin:0 0 18px;">Interactive Explorable Edition · 基于吴恩达 deeplearning.ai 专项课程笔记 v5.72（799 页）</p>
+    <p style="font-size:17px;line-height:1.78;color:var(--ink-2);margin:0 0 22px;">
+      这不是提纲摘要，而是一本可以<strong>边读推导、边拖参数、边步进验算</strong>的交互式教科书。所有公式采用本地离线矢量 MathJax 排版，每节核心概念都配有一套可亲手操控的实时数学实验与自动判题练习。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      <a class="btn primary" style="padding:10px 18px;font-size:15px;" href="ch01/">从第 1 章开始阅读 →</a>
+      <a class="btn green" style="padding:10px 18px;font-size:15px;" href="c5w3/">压轴终章：Attention 注意力与 Beam Search →</a>
+      <span class="hero-stat">全书 5 门课 <b>16</b> 章已全部完结 · <b>83</b> 个活实验沙盒 · <b>95</b> 道实算习题</span>
+    </div>
+  </header>
+
+  <h2 style="font:700 22px/1.3 var(--font-serif);margin:0 0 18px;">全书 5 门课程路线图</h2>
+  <div class="course-grid">
+    <article class="course-card ready">
+      <div class="course-num">COURSE 01 · 神经网络和深度学习（p.13–136）</div>
+      <h3>Neural Networks and Deep Learning</h3>
+      <p>从二分类逻辑回归、交叉熵代价函数、梯度下降、计算图反向传播与向量化出发，搭建深层神经网络的完整数学底座。</p>
+      <div class="ch-links">
+        <a class="ch-item open" href="ch01/"><span>第 1 周 · 深度学习引言（§1.1–§1.6）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="ch02/"><span>第 2 周 · 神经网络的编程基础（§2.1–§2.18）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="ch03/"><span>第 3 周 · 浅层神经网络（§3.1–§3.11）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="ch04/"><span>第 4 周 · 深层神经网络（§4.1–§4.8）</span><span class="pill-ready">已开放</span></a>
+      </div>
+    </article>
+
+    <article class="course-card ready">
+      <div class="course-num">COURSE 02 · 改善深层神经网络（p.137–269）</div>
+      <h3>Hyperparameter Tuning, Regularization &amp; Optimization</h3>
+      <p>偏差/方差诊断、L2 与 Dropout 正则化、梯度消失/爆炸，以及 Mini-batch、Momentum、RMSprop、Adam 与 BatchNorm。</p>
+      <div class="ch-links">
+        <a class="ch-item open" href="c2w1/"><span>第 1 周 · 实践层面、正则化与梯度检验（§1.1–§1.14）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c2w2/"><span>第 2 周 · 优化算法 Momentum / RMSprop / Adam（§2.1–§2.10）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c2w3/"><span>第 3 周 · 超参数调试、BatchNorm 与 Softmax（§3.1–§3.11）</span><span class="pill-ready">已开放</span></a>
+      </div>
+    </article>
+
+    <article class="course-card ready">
+      <div class="course-num">COURSE 03 · 结构化机器学习项目（p.270–358）</div>
+      <h3>Structuring Machine Learning Projects</h3>
+      <p>单实数评估指标、贝叶斯最优误差、误差分析、数据分布不匹配诊断、迁移学习、多任务学习与端到端策略。</p>
+      <div class="ch-links">
+        <a class="ch-item open" href="c3w1/"><span>第 1 周 · 机器学习策略（1）：正交化与人类水平（§1.1–§1.12）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c3w2/"><span>第 2 周 · 机器学习策略（2）：误差分析与迁移学习（§2.1–§2.10）</span><span class="pill-ready">已开放</span></a>
+      </div>
+    </article>
+
+    <article class="course-card ready">
+      <div class="course-num">COURSE 04 · 卷积神经网络（p.359–546）</div>
+      <h3>Convolutional Neural Networks</h3>
+      <p>边缘检测、Padding/Stride、3D 卷积与池化、LeNet/AlexNet/VGG/ResNet/Inception、YOLO/IoU/NMS、Siamese/Triplet 人脸识别与 Gram 神经风格迁移。</p>
+      <div class="ch-links">
+        <a class="ch-item open" href="c4w1/"><span>第 1 周 · 卷积神经网络基础（§1.1–§1.11）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c4w2/"><span>第 2 周 · 深度卷积网络：实例探究（§2.1–§2.11）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c4w3/"><span>第 3 周 · 目标检测：YOLO / IoU / NMS / Anchor（§3.1–§3.10）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c4w4/"><span>第 4 周 · 人脸识别与神经风格转换（§4.1–§4.11）</span><span class="pill-ready">已开放</span></a>
+      </div>
+    </article>
+
+    <article class="course-card ready">
+      <div class="course-num">COURSE 05 · 序列模型（p.547–681）</div>
+      <h3>Sequence Models</h3>
+      <p>循环神经网络 RNN、BPTT、GRU/LSTM 门控记忆、双向与深层 RNN、Word2Vec/GloVe 词嵌入去偏见、Beam Search、BLEU 与 Attention 注意力机制。</p>
+      <div class="ch-links">
+        <a class="ch-item open" href="c5w1/"><span>第 1 周 · 循环序列模型：RNN / GRU / LSTM / BRNN（§1.1–§1.12）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c5w2/"><span>第 2 周 · 自然语言处理与词嵌入：Word2Vec / GloVe / 除偏（§2.1–§2.10）</span><span class="pill-ready">已开放</span></a>
+        <a class="ch-item open" href="c5w3/"><span>第 3 周 · 序列模型和注意力机制：Beam / BLEU / Attention / CTC（§3.1–§3.11）</span><span class="pill-ready">已开放</span></a>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <p>依据开源社区整理版《Deeplearning 深度学习笔记 v5.72》（吴恩达 deeplearning.ai 专项课程笔记）重新编写交互式推演与实验内容；仅供个人学习与互动推演使用。数学公式由本地离线 MathJax SVG（Apache 2.0）渲染。</p>
+  </footer>
+</div>
+</body>
+</html>

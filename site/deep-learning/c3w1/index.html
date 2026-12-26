@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第三门课·第 1 周：机器学习策略（1） · Deeplearning 交互实验课本</title>
+<meta name="description" content="第三门课第 1 周完整交互式教材：正交化四步假设链、单实数评估指标 F1、满意与优化指标、开发测试集同分布与规模划分、加权误差指标翻转、人类水平表现、贝叶斯最优与可避免偏差/方差诊断。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c2w3/">← 上一章：第二门课·第3周 超参数与BatchNorm</a>
+      <a class="back-link" href="../c3w2/" style="color:var(--blue);">下一章：第三门课·第2周 机器学习策略（2） →</a>
+      <div>
+        <p class="sb-title">机器学习策略（1）</p>
+        <p class="sb-sub">Course 3 · Week 1 · §1.1–§1.12</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>ML 策略与正交化（§1.1–1.2）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>单实数与满意/优化指标（§1.3–1.4）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>开发/测试集分布与规模（§1.5–1.6）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>何时修改指标与数据集（§1.7）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>人类水平与可避免偏差（§1.8–1.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>超越人类与性能提升总纲（§1.11–1.12）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>全章综合挑战与策略速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 03 · WEEK 01 · 对应原书 PDF p.270–310（12 节全涵盖）</div>
+      <h1>机器学习策略（1）</h1>
+      <p class="en-title">ML Strategy (1) — Orthogonalization, Single-Number &amp; Satisficing Metrics, Human-Level Performance &amp; Avoidable Bias</p>
+      <p class="lead">
+        当你把猫分类器调到 90% 准确率却仍不够好用时，摆在面前的优化点子多达十几种：收集更多数据？换 Adam？加网络层数？上 Dropout？如果盲目试错，团队极容易把半年时间砸在毫无收效的方向上。本章系统拆解深度学习项目的<strong>高层决策策略</strong>——从<strong>正交化四步调优链</strong>、<strong>单实数与满意/优化指标</strong>、<strong>同分布靶心法则</strong>，到用<strong>人类水平代理贝叶斯最优错误率</strong>来精准切分<strong>可避免偏差与方差</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§1.1–§1.12</b> 全部 12 节</span>
+        <span class="hero-stat"><b>5</b> 个高杠杆策略交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">涵盖 <b>医疗影像 / 猫图 / 唤醒词</b> 经典案例</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §1.1–§1.2 为什么需要 ML 策略 & 正交化
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §1.1–§1.2（PDF p.270–276）</p>
+        <h2>为什么需要 ML 策略与正交化（Orthogonalization）</h2>
+      </div>
+
+      <h3>1.1 为什么不能靠拍脑袋调优？（§1.1）</h3>
+      <p>
+        假设你正在开发一款猫图分类器，目前准确率停在 <strong>90%</strong>。你脑中瞬间冒出一长串看似合理的改进方案：收集更多训练数据、扩充不同姿势的猫图与多样化反例、让梯度下降多跑几轮、切换到 Adam 优化器、改用更大或更小的网络、尝试 Dropout 或 $L_2$ 正则化、修改网络架构与激活函数……
+      </p>
+      <p>
+        问题在于：<strong>如果你挑错了方向，很可能白白耗费 6 个月</strong>——吴恩达亲眼见过不少工程团队花半年辛辛苦苦采集海量新数据，结果上线评测几乎毫无增益。而且在深度学习时代，大模型与大数据赋予了算法前所未有的能力，许多上一代传统机器学习的经验已不再适用。因此，我们需要一套像“诊断听诊器”一样的 <strong>ML 策略</strong>，迅速锁定真正卡脖子的环节，果断放弃低效想法。
+      </p>
+
+      <h3>1.2 正交化直觉：老式电视机旋钮与汽车驾驶（§1.2）</h3>
+      <p>
+        高效的机器学习专家都有一个共同特点：<strong>思维高度清晰，明确知道调节哪一个旋钮只会影响哪一种性质</strong>——这在工程上称为<strong>正交化（Orthogonalization）</strong>（几何上“正交”意为互成 $90^\circ$、互不干扰）：
+      </p>
+      <ul>
+        <li><strong>老式电视机类比</strong>：设计师用精密电路保证每个旋钮只控制单一画面维度——一个调高度、一个调宽度、一个调梯形角度、一个调左右偏移、一个调旋转。如果某个旋钮同时控制 $0.1x\,\text{高度} + 0.3x\,\text{宽度} - 1.7x\,\text{梯形} + 0.8x\,\text{水平位置}$，你几乎不可能把画面调回正中央。</li>
+        <li><strong>汽车控制类比</strong>：方向盘专管转向角，油门和刹车专管车速。倘若有人造出一根耦合手柄，一轴控制 $0.3\times\text{转向角}-\text{车速}$、另一轴控制 $2\times\text{转向角}+0.9\times\text{车速}$，虽然数学上依然可解，但开起来会是一场灾难。</li>
+      </ul>
+
+      <h3>1.3 监督学习的四步假设链与正交调优旋钮</h3>
+      <p>
+        想让一个监督学习系统真正落地可用，它必须按顺序通过以下<strong>四道关卡</strong>，每一关都应配备尽量<strong>互不干扰的专用旋钮</strong>：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>关卡顺序</th><th>系统必须满足的条件</th><th>常见故障信号</th><th>对应的正交调优旋钮</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第 1 关</strong></td>
+              <td>在<strong>训练集</strong>上于代价函数表现良好</td>
+              <td>训练误差远高于可接受水平（欠拟合 / 高偏差）</td>
+              <td>训练<strong>更大的网络</strong>、换用更强优化算法（如 <strong>Adam</strong>）、训练更久或改进网络架构</td>
+            </tr>
+            <tr>
+              <td><strong>第 2 关</strong></td>
+              <td>在<strong>开发集（Dev）</strong>上表现良好</td>
+              <td>训练集很好，但开发集大幅退步（高方差 / 过拟合训练集）</td>
+              <td><strong>正则化</strong>（$L_2$、Dropout）、<strong>增大训练集</strong>或数据增强</td>
+            </tr>
+            <tr>
+              <td><strong>第 3 关</strong></td>
+              <td>在<strong>测试集（Test）</strong>上表现良好</td>
+              <td>开发集表现优异，但同分布测试集明显下滑（<strong>对开发集过拟合</strong>）</td>
+              <td>退回一步，使用<strong>更大规模的开发集</strong></td>
+            </tr>
+            <tr>
+              <td><strong>第 4 关</strong></td>
+              <td>在<strong>现实世界</strong>实际应用中令用户满意</td>
+              <td>测试集分数很漂亮，但真实用户依然吐槽体验差</td>
+              <td><strong>修改开发集（分布）</strong>，或者<strong>重新定义代价函数/评估指标</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">为什么吴恩达一般不推荐「提前停止（Early Stopping）」？</div>
+        <p>
+          <strong>Early Stopping 是一个典型的非正交旋钮</strong>：提早终止训练虽然常用来压低开发集方差（第 2 关），但它会<strong>同时削弱模型对训练集的拟合</strong>（破坏第 1 关），就像一个同时改变电视画面高度与宽度的耦合旋钮。它并非“禁用”，但当你拥有 $L_2$ 正则化、Dropout、增大数据等更正交的手段时，分开调控会让系统分析轻松得多。
+        </p>
+      </div>
+
+      <!-- LAB 1: 正交化四步调优控制台 -->
+      <div class="lab" id="lab-ortho">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">正交化（Orthogonalization）四步调优控制台</h4>
+            <p class="lab-sub">先选择一个典型故障场景，再尝试用 4 个<strong>正交旋钮</strong>逐关修复系统；随后拖动底部红色的 <strong>Early Stopping</strong> 非正交滑块，亲眼观察它如何“拆东墙补西墙”同时拉低训练集表现！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <span style="font:600 12.5px/1 var(--font-mono);color:var(--soft);">故障场景：</span>
+            <button class="btn active-btn" data-ortho-preset="underfit">① 训练集欠拟合</button>
+            <button class="btn" data-ortho-preset="highvar">② 开发集高方差</button>
+            <button class="btn" data-ortho-preset="devoverfit">③ 对 Dev 集过拟合</button>
+            <button class="btn" data-ortho-preset="realworld">④ 线上用户体验差</button>
+            <button class="btn" id="or-reset" style="margin-left:auto;">重置当前场景</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">旋钮① 网络容量/Adam：<input type="range" id="or-cap" min="0" max="100" value="25"><output id="or-cap-v">25</output></label>
+            <label class="ctrl">旋钮② 正则化/训练数据：<input type="range" id="or-reg" min="0" max="100" value="70"><output id="or-reg-v">70</output></label>
+            <label class="ctrl">旋钮③ Dev 集规模：<input type="range" id="or-devsz" min="0" max="100" value="80"><output id="or-devsz-v">80</output></label>
+            <label class="ctrl">旋钮④ 指标/分布对齐：<input type="range" id="or-metric" min="0" max="100" value="85"><output id="or-metric-v">85</output></label>
+          </div>
+          <div class="lab-controls" style="background:var(--red-soft);border-color:var(--red-bd);">
+            <label class="ctrl" style="color:var(--red);font-weight:600;">⚠ 非正交旋钮 Early Stopping 提前停止强度：<input type="range" id="or-es" min="0" max="100" value="0" style="accent-color:var(--red);"><output id="or-es-v" style="color:var(--red);">0</output></label>
+            <span style="font-size:12.5px;color:var(--red);">（拖大时可见：同时提升 Dev 泛化与破坏 Train 拟合的耦合连线！）</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-ortho" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="or-cap-txt"></div>
+          </div>
+          <div class="readout-row" id="or-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 正交化四关诊断</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          你的猫图分类器在训练集上准确率达 99%、在开发集上达 98%，但提交到与开发集<strong>完全同分布</strong>的测试集后，准确率却骤降至 89%。按照 §1.2 正交化四步调优原则，最对症的旋钮是？
+        </p>
+        <div class="ex-choices" id="ch-ex1">
+          <button type="button" class="ex-choice" data-val="0">A. 换用更大的神经网络并切换为 Adam 优化器，进一步提升训练集拟合度</button>
+          <button type="button" class="ex-choice" data-val="1">B. 启用 Early Stopping 提前停止，因为它在四关里都完全正交</button>
+          <button type="button" class="ex-choice" data-val="2">C. 扩充更大规模的开发集——开发集高而同分布测试集低，意味着多次调参已对当前小开发集过拟合</button>
+          <button type="button" class="ex-choice" data-val="3">D. 立刻更换新的评估指标，因为测试集准确率已经无法反映性能</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §1.3–§1.4 单实数评估指标 & 满意/优化指标
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §1.3–§1.4（PDF p.277–283）</p>
+        <h2>单实数评估指标（$F_1$）与满意/优化指标体系</h2>
+      </div>
+
+      <h3>2.1 单实数评估指标：用 $F_1$ 分数加速“想法→代码→实验”迭代（§1.3）</h3>
+      <p>
+        应用机器学习是一个高度经验化的循环：<strong>提出想法（Idea）→ 编写代码（Code）→ 跑实验（Experiment）→ 改进想法</strong>。为了在成百上千次实验里一眼挑出最佳模型，团队必须设立一个<strong>单实数评估指标（Single number evaluation metric）</strong>。
+      </p>
+      <p>
+        以猫分类器常用的两个指标为例：
+      </p>
+      <ul>
+        <li><strong>查准率（Precision，$P$）</strong>：在分类器标记为“猫”的所有图片中，真正是猫的比例（例如 $95\%$）；</li>
+        <li><strong>查全率（Recall，$R$）</strong>：在所有真实猫图中，被分类器成功找出来的比例（例如 $90\%$）。</li>
+      </ul>
+      <p>
+        如果分类器 A 的查全率更高（$P=95\%, R=90\%$），分类器 B 的查准率更高（$P=98\%, R=85\%$），面对十几个候选模型时仅凭两个数字根本无法迅速排序。标准做法是将 $P$ 和 $R$ 合并为它们的<strong>调和平均数（Harmonic Mean）</strong>——<strong>$F_1$ 分数</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">单实数分类综合指标：$F_1$ 分数（§1.3）</span>
+        $$F_1 = \frac{2}{\dfrac{1}{P} + \dfrac{1}{R}} = \frac{2 P R}{P + R}$$
+        <p class="eq-note">
+          为何采用<strong>调和平均</strong>而非算术平均 $\frac{P+R}{2}$？调和平均对“偏科短板”施加更严厉的惩罚——只有当 $P$ 和 $R$ 同时较高时 $F_1$ 才会高。对上例：分类器 A 的 $F_1 = \frac{2\times 0.95\times 0.90}{1.85} \approx 92.4\%$，高于分类器 B 的 $F_1 = \frac{2\times 0.98\times 0.85}{1.83} \approx 91.0\%$，立刻锁定胜者 A。
+        </p>
+      </div>
+
+      <p>
+        <strong>多区域指标汇总同理</strong>：若你的猫应用服务于美国、中国、印度和世界其他地区四大市场，虽然持续监控四个子地区的错误率很有帮助，但在挑选最佳模型时，计算四个地区的<strong>平均错误率</strong>作为单一数值，就能一眼判断算法 A、B、C 谁更优（如选出平均错误率最低的算法 C）。
+      </p>
+
+      <h3>2.2 满意指标与优化指标（Satisficing &amp; Optimizing Metrics，§1.4）</h3>
+      <p>
+        并非所有指标都能自然地揉进一个公式。假设除了准确度，你还关心单张图片的<strong>运行时间（Running Time）</strong>：分类器 A 耗时 80 ms、B 耗时 95 ms、C 耗时 1500 ms（1.5 秒）。若生硬构造线性组合 $\text{cost} = \text{accuracy} - 0.5\times\text{runningTime}$，权重 $0.5$ 会显得非常刻意。
+      </p>
+      <p>
+        更优雅的工程范式是将 $N$ 个关注指标拆成 <strong>1 个优化指标（Optimizing）+ $(N-1)$ 个满足指标（Satisficing）</strong>：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>应用场景</th><th>优化指标（Optimizing，越高/越低越好）</th><th>满足指标（Satisficing，达标即可）</th><th>决策结论</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>猫图分类器</strong></td>
+              <td><strong>最大化准确率</strong>（或 $F_1$ 分数）</td>
+              <td>单图推理运行时间 $\le 100\text{ ms}$（用户对 50 ms 与 100 ms 几乎无感）</td>
+              <td>淘汰 C（1500 ms 超标），在 A（90%, 80 ms）与 B（92%, 95 ms）中选出 <strong>B</strong></td>
+            </tr>
+            <tr>
+              <td><strong>语音唤醒词检测</strong><br><span style="font-size:12px;color:var(--soft);">Alexa / Okay Google / Hey Siri / 你好百度</span></td>
+              <td><strong>最大化唤醒准确率</strong>（有人说出唤醒词时成功唤醒的概率）</td>
+              <td>每 24 小时<strong>假阳性（False Positive）$\le 1$ 次</strong>（无人说话时随机误唤醒次数）</td>
+              <td>在所有满足“每天误唤醒 $\le 1$ 次”的模型中，全自动挑出唤醒准确率最高者</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LAB 2: F1 调和平均 & 满意/优化指标筛选器 -->
+      <div class="lab" id="lab-metrics">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">单实数 $F_1$ 分数对比器 &amp; 满意/优化指标筛选器</h4>
+            <p class="lab-sub">在两个标签页间切换：① 观察 $F_1$ 调和平均如何在偏科模型上拉开与算术平均的差距；② 拖动满足指标阈值红线，实时体验“可行域筛选 + 优化指标夺冠”的自动选型。</p>
+          </div>
+          <div class="lab-tabs" id="m2-tabs">
+            <button class="lab-tab active" data-mode="f1">① $F_1$ 调和平均 vs 算术平均</button>
+            <button class="lab-tab" data-mode="sat">② 满意/优化指标自动筛选</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Panel 1: F1 -->
+          <div id="m2-panel-f1">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-f1-preset="ng">原书示例 (A:95/90 vs B:98/85)</button>
+              <button class="btn amber" data-f1-preset="extreme">极端偏科 (99% vs 15%)</button>
+              <button class="btn" data-f1-preset="tie">算术平均打平的陷阱</button>
+            </div>
+            <div class="lab-controls">
+              <label class="ctrl" style="color:var(--blue);">分类器 A · $P_A$：<input type="range" id="f1-pa" min="10" max="99" value="95"><output id="f1-pa-v">95%</output></label>
+              <label class="ctrl" style="color:var(--blue);">$R_A$：<input type="range" id="f1-ra" min="10" max="99" value="90"><output id="f1-ra-v">90%</output></label>
+              <label class="ctrl" style="color:var(--amber);">分类器 B · $P_B$：<input type="range" id="f1-pb" min="10" max="99" value="98"><output id="f1-pb-v">98%</output></label>
+              <label class="ctrl" style="color:var(--amber);">$R_B$：<input type="range" id="f1-rb" min="10" max="99" value="85"><output id="f1-rb-v">85%</output></label>
+            </div>
+            <div class="lab-grid-2">
+              <div class="canvas-frame">
+                <canvas id="cv-f1-map" width="380" height="275"></canvas>
+                <div class="canvas-cap">$F_1(P,R)$ 等高线地图：越往右上角双高区域越优，偏科落入右下/左上低谷</div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="cv-f1-bar" width="380" height="275"></canvas>
+                <div class="canvas-cap">算术平均 $\frac{P+R}{2}$ vs 调和平均 $F_1$：观察偏科时两者差距被剧烈放大</div>
+              </div>
+            </div>
+            <div class="readout-row" id="f1-metrics"></div>
+          </div>
+
+          <!-- Panel 2: Satisficing & Optimizing -->
+          <div id="m2-panel-sat" style="display:none;">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-sat-sc="cat">场景① 猫图分类器（延迟 $\le T_{\max}$）</button>
+              <button class="btn" data-sat-sc="wake">场景② 语音唤醒词（误唤醒 $\le \text{FP}_{\max}$）</button>
+              <label class="ctrl" style="margin-left:auto;"><span id="sat-th-lbl">延迟上限 $T_{\max}$：</span><input type="range" id="sat-th" min="60" max="1600" step="10" value="100"><output id="sat-th-v">100 ms</output></label>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-sat" width="760" height="270"></canvas>
+              <div class="canvas-cap" id="sat-cap"></div>
+            </div>
+            <div class="readout-row" id="sat-metrics"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 2: Real F1 Calculation -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · $F_1$ 分数 vs 算术平均手推</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某分类器在开发集上的查准率 $P = 0.90$（$90\%$），查全率 $R = 0.60$（$60\%$）。请分别算出它的<strong>算术平均</strong>与<strong>$F_1$ 调和平均分数</strong>（填小数如 <code>0.72</code>，也可填百分数如 <code>72%</code>）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">算术平均 $\frac{P+R}{2} =$ <input type="text" id="in-ex2-am" placeholder="如 0.75"></label>
+          <label class="ex-field">$F_1 = \frac{2PR}{P+R} =$ <input type="text" id="in-ex2-f1" placeholder="如 0.72"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+
+      <!-- Exercise 3: Satisficing & Optimizing Selection -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 满意指标与优化指标选型</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          你正在研发智能音箱唤醒词检测模型，产品团队设定：<strong>优化指标</strong>为最大化唤醒准确率；<strong>满足指标</strong>为“每 24 小时假阳性 $\le 1$ 次”且“端侧推理延迟 $\le 100\text{ ms}$”。以下 4 个候选模型中应该选择哪一个？
+        </p>
+        <div class="ex-choices" id="ch-ex3">
+          <button type="button" class="ex-choice" data-val="0">A. 模型 1：唤醒准确率 97.5%，误唤醒 2.4 次/24h，延迟 65 ms</button>
+          <button type="button" class="ex-choice" data-val="1">B. 模型 2：唤醒准确率 95.8%，误唤醒 0.8 次/24h，延迟 92 ms</button>
+          <button type="button" class="ex-choice" data-val="2">C. 模型 3：唤醒准确率 94.2%，误唤醒 0.2 次/24h，延迟 40 ms</button>
+          <button type="button" class="ex-choice" data-val="3">D. 模型 4：唤醒准确率 98.1%，误唤醒 0.5 次/24h，延迟 180 ms</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §1.5–§1.6 开发/测试集同分布原则与规模划分
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §1.5–§1.6（PDF p.284–289）</p>
+        <h2>开发集与测试集：同分布靶心法则与大数据时代规模划分</h2>
+      </div>
+
+      <h3>3.1 黄金铁律：开发集与测试集必须来自同一分布（§1.5）</h3>
+      <p>
+        在标准工作流中，<strong>开发集（Dev set，亦称保留交叉验证集 hold-out cross validation set）</strong>用于快速比较思路并迭代选型，而<strong>测试集（Test set）</strong>只在收尾阶段提供无偏的性能终评。
+      </p>
+      <p>
+        设立开发集加上单实数评估指标，本质上就是<strong>为整个团队立下一块要瞄准的靶心</strong>。假设你的猫分类器覆盖 8 个大区（美国、英国、其他欧洲、南美洲、印度、中国、其他亚洲、澳大利亚）：
+      </p>
+      <ul>
+        <li><strong>致命反例</strong>：把前 4 个大区放进 Dev 集、后 4 个大区放进 Test 集。团队花好几个月拼命打磨 Dev 集指标，最终一上 Test 集却因地区数据差异惨败——这无异于<strong>让团队瞄准靶心射了几个月箭，临门一脚突然把靶子搬到了另一个房间</strong>！</li>
+        <li><strong>真实教训（银行贷款审批）</strong>：一个真实团队在<strong>中等收入邮编（zip code）</strong>的贷款申请 Dev 集上优化了 3 个月（输入 $x$ 为申请资料，预测 $y$ 是否有还贷能力），经理却突然决定在<strong>低收入邮编</strong>测试集上验收，系统彻底失效、白白浪费 3 个月工期。</li>
+        <li><strong>正确做法</strong>：将全部 8 个大区（或你未来真正关心的业务数据）<strong>彻底随机洗牌（shuffle）</strong>后再分配到 Dev 集与 Test 集，确保两者来自<strong>完全相同的分布</strong>，且反映你未来预期获得、真正重视的数据。</li>
+      </ul>
+
+      <h3>3.2 大数据时代的划分比例：告别 70/30 与 60/20/20（§1.6）</h3>
+      <p>
+        传统机器学习教科书常提“70% 训练 / 30% 测试”或“60% / 20% / 20%”，这在早期仅有几百到一万条数据时很合理；但到了拥有<strong>百万级样本</strong>的现代深度学习时代，这一经验法则已彻底过时：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>数据总规模 $m$</th><th>推荐 Train / Dev / Test 划分</th><th>Dev 与 Test 实际样本数</th><th>背后的设计逻辑</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>小数据集（$100 \sim 10{,}000$）</td>
+              <td><strong>60% / 20% / 20%</strong>（或 70/30）</td>
+              <td>$20 \sim 2{,}000$ 条</td>
+              <td>总样本稀缺，必须留足 20% 才能让评估指标具有统计意义</td>
+            </tr>
+            <tr>
+              <td>百万级（$1{,}000{,}000$）</td>
+              <td><strong>98% / 1% / 1%</strong></td>
+              <td>各 <strong>$10{,}000$ 条</strong></td>
+              <td>深度学习对训练数据胃口极大；$10{,}000$ 条 Dev 足以分辨模型优劣，$10{,}000$ 条 Test 足以给出高置信度终评</td>
+            </tr>
+            <tr>
+              <td>千万级以上（$\ge 10^7$）</td>
+              <td><strong>99.5% / 0.25% / 0.25%</strong></td>
+              <td>各 $25{,}000 \sim 100{,}000$ 条</td>
+              <td>测试集只需满足“<strong>足够大以高置信度评估投产系统整体性能</strong>”，完全不必浪费数百万样本</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">能否只设 Train + Dev、完全省略 Test 集？</div>
+        <p>
+          如果某项应用不需要对最终上线表现给出高置信度的无偏评估（或 Dev 集非常大、不易过拟合），仅划分 Train 与 Dev 也并非完全不可行——实践中不少人把 Train/Dev 误称为“Train/Test”并在那个集合上反复调参，其实它在功能上就是 Dev 集。不过吴恩达明确强调：<strong>一般情况下仍强烈建议保留独立测试集</strong>，以便拥有一份真正无偏的验收标尺。
+        </p>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · Dev/Test 分布与大数据划分</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          你的团队收集了来自全国 10 个省份的 <strong>200 万条</strong>手机用户实拍猫图准备上线新 App。下列哪一种 Train / Dev / Test 划分方案最符合 §1.5–1.6 的最佳实践？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. 严格沿用经典 60%/20%/20%：120 万 Train、40 万 Dev、40 万 Test，并且按省份隔离 Dev 与 Test</button>
+          <button type="button" class="ex-choice" data-val="1">B. 将 10 个省份的数据充分随机洗牌后，按 98%/1%/1% 划分为 196 万 Train、2 万 Dev、2 万 Test，确保 Dev 与 Test 同分布且贴合未来真实用户</button>
+          <button type="button" class="ex-choice" data-val="2">C. 用网上爬取的高清专业猫图做 Dev 集，用手机实拍猫图做 Test 集，以便检验泛化能力</button>
+          <button type="button" class="ex-choice" data-val="3">D. 把全部 198 万条都做 Train，仅保留 2 万条做 Test 集并在该 Test 集上反复调参 200 次以节省数据</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §1.7 何时修改开发/测试集和评估指标
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §1.7（PDF p.290–294）</p>
+        <h2>何时应该修改评估指标与开发/测试集？（§1.7）</h2>
+      </div>
+
+      <p>
+        虽然我们把 Dev 集 + 评估指标比作“靶心”，但如果在项目中途你发现<strong>当初靶心放歪了</strong>，绝不要死守旧指标——你必须果断移动靶心！原书给出了两种最典型的警报信号：
+      </p>
+
+      <h3>4.1 警报一：指标排出的“优胜者”违背真实业务偏好（猫图色情过滤案例）</h3>
+      <p>
+        假设猫分类器 A 的开发集错误率只有 <strong>3%</strong>，分类器 B 的错误率是 <strong>5%</strong>；但上线试用却惊恐地发现，分类器 A 经常把<strong>色情图像</strong>误判为猫推送给爱猫用户，而分类器 B 从不漏放任何色情图！显然对公司与用户而言 <strong>B 远优于 A</strong>，旧的均匀错误率公式 $\text{Error} = \frac{1}{m_{\text{dev}}}\sum_{i=1}^{m_{\text{dev}}}\mathbb{I}\{y_{\text{pred}}^{(i)} \neq y^{(i)}\}$ 对普通误判和色情误判一视同仁，已彻底失灵。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">引入惩罚权重的归一化加权评估指标（§1.7）</span>
+        $$\text{Error}_{\text{weighted}} = \frac{1}{\displaystyle\sum_{i=1}^{m_{\text{dev}}} w^{(i)}} \sum_{i=1}^{m_{\text{dev}}} w^{(i)} \,\mathbb{I}\!\left\{y_{\text{pred}}^{(i)} \neq y^{(i)}\right\}, \qquad w^{(i)} = \begin{cases} 1, & x^{(i)} \text{ 为非色情图} \\ 10 \text{（或 }100\text{）}, & x^{(i)} \text{ 为色情图} \end{cases}$$
+        <p class="eq-note">
+          <strong>细节与正交化视角</strong>：分母除以 $\sum w^{(i)}$ 确保新错误率仍归一化落在 $[0,1]$ 区间内（工程落地时需在 Dev 与 Test 集中补标色情图标签）。更深刻的是，这里再次体现了<strong>正交化思维</strong>——<strong>第一步：定义靶心</strong>（修正评估指标以正确排序模型）；<strong>第二步：瞄准射击</strong>（随后再独立考虑如何优化系统在该指标上的得分，例如同步把训练集代价函数改为 $J = \frac{1}{\sum w^{(i)}}\sum_{i=1}^m w^{(i)}\mathcal{L}(\hat{y}^{(i)}, y^{(i)})$）。
+        </p>
+      </div>
+
+      <h3>4.2 警报二：开发/测试集画质分布偏离真实用户</h3>
+      <p>
+        另一个高频陷阱是：你的 Dev/Test 集全部来自网上下载的<strong>高清、专业取景</strong>猫图（A 错误率 3%、B 错误率 5%），但部署到手机 App 后，真实用户上传的全是<strong>画面模糊、裁切业余、猫咪姿势古怪</strong>的照片，实测中 B 的表现反而更好。此时问题不在公式而在数据分布——必须立刻<strong>更新 Dev/Test 集</strong>，让它贴合手机用户真实上传的低质量图片。
+      </p>
+
+      <div class="callout good">
+        <div class="callout-title">§1.7 核心行动准则</div>
+        <p>
+          <strong>如果你在当前指标与 Dev/Test 集上表现优异，却无法转化为真实应用的良好体验，就必须立刻修改评估指标和/或 Dev/Test 集。</strong>同时记住一条加速秘诀：哪怕初期还拿不准最完美的指标，也要<strong>先迅速设立一个初版指标与 Dev 集驱动团队高速迭代</strong>，后续发现偏差再随时修正——切忌在没有指标和 Dev 集的情况下空跑太久。
+        </p>
+      </div>
+
+      <!-- LAB 3: 猫图应用加权误差指标翻转实验室 -->
+      <div class="lab" id="lab-weighted">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">猫图应用加权误差指标实验室：拖动惩罚权重见证胜负翻转</h4>
+            <p class="lab-sub">开发集共 $m_{\text{dev}}=1000$ 张图片。分类器 A 总错 30 张（3.0%，但混入若干违规/色情图），分类器 B 错 50 张常规图（5.0%，<strong>0 违规图</strong>）。拖动权重 $w_{\text{porn}} \in [1, 20]$，看新指标如何翻转排序！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn active-btn" data-wt-preset="1">未加权 $w=1$</button>
+            <button class="btn" data-wt-preset="3">温和惩罚 $w=3$</button>
+            <button class="btn amber" data-wt-preset="10">原书示例 $w=10$</button>
+            <button class="btn" data-wt-preset="20">严苛惩罚 $w=20$</button>
+            <button class="btn" id="wt-norm-btn" style="margin-left:auto;">分母：已归一化 $\sum w^{(i)}$</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl" style="color:var(--red);font-weight:600;">违规图惩罚权重 $w_{\text{porn}}$：<input type="range" id="wt-w" min="1" max="20" step="0.5" value="1"><output id="wt-w-v">1.0</output></label>
+            <label class="ctrl">A 漏放违规图数：<input type="range" id="wt-aporn" min="2" max="20" step="1" value="10"><output id="wt-aporn-v">10 张</output></label>
+            <label class="ctrl">B 常规错分率：<input type="range" id="wt-berr" min="3.5" max="8.0" step="0.5" value="5.0"><output id="wt-berr-v">5.0%</output></label>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-wt-curve" width="380" height="275"></canvas>
+              <div class="canvas-cap">加权错误率随 $w_{\text{porn}}$ 变化曲线：红线 A 陡升穿越绿线 B，虚线标出临界翻转点 $w^*$</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-wt-bar" width="380" height="275"></canvas>
+              <div class="canvas-cap">当前权重下的惩罚构成拆解：常规误判（浅色） vs 违规图重罚（深红）</div>
+            </div>
+          </div>
+          <div class="canvas-cap" id="wt-cap" style="border:1px solid var(--border);border-radius:8px;margin-top:10px;"></div>
+          <div class="readout-row" id="wt-metrics"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §1.8–§1.10 人类水平表现、贝叶斯最优与可避免偏差
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §1.8–§1.10（PDF p.295–305）</p>
+        <h2>人类水平表现、贝叶斯最优错误率与可避免偏差</h2>
+      </div>
+
+      <h3>5.1 贝叶斯最优错误率与人类水平基准（§1.8）</h3>
+      <p>
+        近年来深度学习团队愈发频繁地把算法与<strong>人类水平表现（Human-level performance）</strong>对比，核心原因有二：一是算法性能突飞猛进，正不断逼近甚至威胁人类水平；二是只要任务是人类擅长的（视觉、语音、阅读等自然感知数据），参照人类表现可以极大提升机器学习工作流的设计效率。
+      </p>
+      <p>
+        任何任务都存在一个理论上永不可逾越的性能天花板——<strong>贝叶斯最优错误率（Bayes optimal error）</strong>（有时简称 Bayesian error）。由于真实数据存在固有不可消除噪声（如极端嘈杂、完全听不清的语音片段，或极端模糊到人眼与机器都无法辨认的猫图），最优准确率往往并非 $100\%$，即贝叶斯最优错误率未必为 $0\%$。
+      </p>
+
+      <h3>5.2 为什么同一套“训练 8% / 开发 10%”会得出截然相反的诊断？（§1.9）</h3>
+      <p>
+        此前在第一、二门课分析偏差和方差时，我们隐含假设了“贝叶斯最优错误率约等于 $0\%$”，所以直接把训练错误率当作偏差大小。但请对比下面两个猫分类器场景——它们的训练误差均为 <strong>8%</strong>、开发误差均为 <strong>10%</strong>：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>指标项</th><th>场景 A：清晰猫图（人类水平 1%）</th><th>场景 B：极模糊低清猫图（人类水平 7.5%）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>人类水平错误率（贝叶斯代理）</strong></td><td><strong>1.0%</strong></td><td><strong>7.5%</strong></td></tr>
+            <tr><td><strong>训练集错误率</strong></td><td>8.0%</td><td>8.0%</td></tr>
+            <tr><td><strong>开发集错误率</strong></td><td>10.0%</td><td>10.0%</td></tr>
+            <tr><td><strong>可避免偏差（Avoidable Bias）</strong></td><td>$8.0\% - 1.0\% = \mathbf{7.0\%}$（主矛盾！）</td><td>$8.0\% - 7.5\% = \mathbf{0.5\%}$（已逼近极限）</td></tr>
+            <tr><td><strong>方差（Variance）</strong></td><td>$10.0\% - 8.0\% = \mathbf{2.0\%}$</td><td>$10.0\% - 8.0\% = \mathbf{2.0\%}$（主矛盾！）</td></tr>
+            <tr><td><strong>最高杠杆优化方向</strong></td><td><strong>减少偏差</strong>（更大网络、训练更久等）</td><td><strong>减少方差</strong>（正则化、收集更多训练数据）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="eq-box">
+        <span class="eq-label">可避免偏差与方差的严格分解（§1.9–1.10）</span>
+        $$\text{Avoidable Bias（可避免偏差）} = \text{Training Error} - \text{Bayes Error Proxy（人类水平错误率）}$$
+        $$\text{Variance（方差）} = \text{Dev Error} - \text{Training Error}$$
+        <p class="eq-note">
+          “可避免”三个字点出了精髓：如果贝叶斯最优错误率本身就是 $7.5\%$，那这 $7.5\%$ 是任何函数都无法消除的<strong>不可避免偏差</strong>；你只应该追赶剩下的 $0.5\%$，而绝不应强求训练错误率低于 $7.5\%$（那只能通过过拟合实现）。
+        </p>
+      </div>
+
+      <h3>5.3 深度辨析：哪一档人类表现才算“人类水平”？（§1.10 医学影像案例）</h3>
+      <p>
+        论文中常随意提及“人类水平”，但工程上必须先明确<strong>你的目的</strong>。以放射科医学图像分类诊断为例，四个层级的人类表现依次是：<strong>未经训练的普通人 3%</strong>、<strong>普通医生 1%</strong>、<strong>经验丰富的医生 0.7%</strong>、<strong>一队经验丰富的医生充分讨论辩论后达成的共识 0.5%</strong>。
+      </p>
+      <ul>
+        <li><strong>目的① 替代/估计贝叶斯最优错误率</strong>：因为专家团队已证明 <strong>0.5%</strong> 可以做到，根据定义贝叶斯最优错误率必然 $\le 0.5\%$，因此做偏差/方差诊断时<strong>必须采用 0.5%</strong> 作为人类水平代理；</li>
+        <li><strong>目的② 发表论文或论证产品具备部署价值</strong>：如果系统能稳定超越单个普通放射科医生（<strong>1%</strong>），在很多临床辅助场景中就已具备重大实用与部署价值。</li>
+      </ul>
+      <p>
+        <strong>何时精确估计贝叶斯代理最要命？</strong>对比以下三组数据：
+      </p>
+      <ol>
+        <li><strong>训练 5% / 开发 6%</strong>：无论选 1%、0.7% 还是 0.5%，可避免偏差都在 $4\% \sim 4.5\%$，远大于方差 $1\%$ $\implies$ 毫无疑问主攻<strong>减偏差</strong>；</li>
+        <li><strong>训练 1% / 开发 5%</strong>：无论选哪一档，可避免偏差仅 $0\% \sim 0.5\%$，远小于方差 $4\%$ $\implies$ 毫无疑问主攻<strong>减方差</strong>；</li>
+        <li><strong>训练 0.7% / 开发 0.8%（逼近人类水平！）</strong>：若用专家团 <strong>0.5%</strong>，可避免偏差 $0.2\%$ 是方差 $0.1\%$ 的<strong>两倍</strong>（应重点继续优化训练集拟合）；但若误用了单个资深医生 <strong>0.7%</strong>，你会误以为可避免偏差是 $0\%$ 而完全漏掉偏差问题！这正解释了<strong>模型越优秀、越逼近人类水平，下一步决策为何越艰难</strong>。</li>
+      </ol>
+
+      <!-- LAB 4: 人类水平 vs 贝叶斯最优 & 可避免偏差/方差诊断仪 -->
+      <div class="lab" id="lab-biasvar">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">人类水平代理 &amp; 可避免偏差 / 方差堆叠诊断仪</h4>
+            <p class="lab-sub">一键载入吴恩达课程中的医学影像与猫图经典案例，或自由拖动三个错误率滑块，实时可视化 <code>不可避免底噪 | 可避免偏差 | 方差</code> 三段堆叠条，并给出最高杠杆的下一步行动处方。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <span style="font:600 12px/1 var(--font-mono);color:var(--soft);">医疗人类代理档位：</span>
+            <button class="btn" data-h-proxy="3.0">普通人 3.0%</button>
+            <button class="btn" data-h-proxy="1.0">普通医生 1.0%</button>
+            <button class="btn" data-h-proxy="0.7">资深医生 0.7%</button>
+            <button class="btn green" data-h-proxy="0.5">专家团队 0.5%（贝叶斯代理）</button>
+          </div>
+          <div class="lab-controls">
+            <span style="font:600 12px/1 var(--font-mono);color:var(--soft);">原书经典场景：</span>
+            <button class="btn active-btn" data-bv-sc="cat_clear">清晰猫图 (1/8/10)</button>
+            <button class="btn" data-bv-sc="cat_blur">模糊猫图 (7.5/8/10)</button>
+            <button class="btn" data-bv-sc="med_bias">医疗高偏 (0.5/5/6)</button>
+            <button class="btn" data-bv-sc="med_var">医疗高方 (0.5/1/5)</button>
+            <button class="btn amber" data-bv-sc="med_near">逼近人类 (0.5/0.7/0.8)</button>
+            <button class="btn" style="color:var(--red);border-color:var(--red-bd);" data-bv-sc="surpass">超越人类盲区 (0.5/0.3/0.4)</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">人类代理 $e_{\text{human}}$：<input type="range" id="bv-h" min="0" max="10" step="0.1" value="1.0"><output id="bv-h-v">1.0%</output></label>
+            <label class="ctrl">训练误差 $e_{\text{train}}$：<input type="range" id="bv-tr" min="0" max="15" step="0.1" value="8.0"><output id="bv-tr-v">8.0%</output></label>
+            <label class="ctrl">开发误差 $e_{\text{dev}}$：<input type="range" id="bv-dev" min="0" max="18" step="0.1" value="10.0"><output id="bv-dev-v">10.0%</output></label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-bv" width="760" height="265"></canvas>
+            <div class="canvas-cap" id="bv-cap"></div>
+          </div>
+          <div class="callout info" id="bv-advice" style="margin:14px 0 0;"></div>
+          <div class="readout-row" id="bv-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5: Numeric Avoidable Bias vs Variance -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 医疗影像可避免偏差与方差实算</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在放射科读图项目中，普通人错误率 <strong>3%</strong>、普通医生 <strong>1%</strong>、资深医生 <strong>0.7%</strong>、资深医生团队共识错误率 <strong>0.5%</strong>。你的深度网络当前<strong>训练错误率为 1.8%</strong>，<strong>开发集错误率为 2.2%</strong>。为了决定优先减少偏差还是方差，请计算以下三项指标（直接填百分数数字，如 <code>0.5</code>）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">贝叶斯代理值（%）：<input type="text" id="in-ex5-h" placeholder="如 0.5"></label>
+          <label class="ex-field">可避免偏差（%）：<input type="text" id="in-ex5-ab" placeholder="数值"></label>
+          <label class="ex-field">方差（%）：<input type="text" id="in-ex5-var" placeholder="数值"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §1.11–§1.12 超越人类水平与模型性能提升总纲
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §1.11–§1.12（PDF p.306–310）</p>
+        <h2>超越人类水平后的困境与模型性能提升总纲</h2>
+      </div>
+
+      <h3>6.1 超越人类水平后，为什么研发斜率骤然放缓？（§1.8 &amp; §1.11）</h3>
+      <p>
+        仍以专家团队错误率 <strong>0.5%</strong>（单专家 1%）为例：如果模型做到训练 0.6%、开发 0.8%，我们依然能算出可避免偏差至少 $0.1\%$、方差 $0.2\%$，从而判断减少方差空间更大。
+      </p>
+      <p>
+        但一旦你的算法进步到<strong>训练 0.3%、开发 0.4%</strong>（全面低于 0.5%！），麻烦就来了：
+      </p>
+      <ul>
+        <li><strong>贝叶斯最优底线未知</strong>：你根本不知道当前 0.3% 意味着“相对 0.5% 过拟合了 0.2%”，还是“真正的贝叶斯错误率其实是 0.1%、0.2% 甚至 0.3%”——<strong>偏差/方差分析工具失去了锚点</strong>；</li>
+        <li><strong>三大人工助推器同时失效</strong>：在超越人类之前，你可以：① 请人类标注更多数据、② 通过<strong>人工错误分析</strong>弄明白“为什么人做对了而机器做错了”、③ 依托人类代理精确拆分偏差与方差。一旦超越最顶尖人类团队，这三项工具都很难继续提供清晰指引（并非不能继续进步，只是难度大增）。</li>
+      </ul>
+
+      <h3>6.2 哪些领域机器学习已大幅超越人类？（§1.11）</h3>
+      <p>
+        吴恩达列举了四个机器学习<strong>早已遥遥领先人类</strong>的典型领域：
+      </p>
+      <ol>
+        <li><strong>在线广告（Online Advertising）</strong>：预测某位用户点击某条广告的概率；</li>
+        <li><strong>商品与内容推荐（Product Recommendations）</strong>：推荐电影、书籍或商品，往往比你最亲近的朋友更懂你；</li>
+        <li><strong>物流时间预测（Logistics）</strong>：精准预测驾车或快递车从 A 地开到 B 地所需时间；</li>
+        <li><strong>贷款审批与违约预测（Loan Approvals）</strong>：根据历史借贷数据库预测申请人的还款能力。</li>
+      </ol>
+      <p>
+        注意它们的两大共性：第一，全都是<strong>结构化数据（Structured Data）</strong>而非视觉/语音/语言等<strong>自然感知任务（Natural Perception）</strong>——人类本就极擅长自然感知，却不擅长从千万行表格数据库里找统计规律；第二，团队坐拥<strong>远超任何人类一生所能见识的海量数据</strong>。当然，借助深度学习，目前在语音识别、部分图像识别，以及心电图（ECG）判读、皮肤癌诊断与特定放射科读图等自然感知单项任务上，计算机也已经开始达到甚至超越人类水平。
+      </p>
+
+      <!-- LAB 5: 人类水平前后进步速度曲线 & 超越人类后的困境 -->
+      <div class="lab" id="lab-progress">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">进步斜率曲线 &amp; 超越人类水平后的困境（结构化数据 vs 自然感知）</h4>
+            <p class="lab-sub">点击不同行业案例对比“人类基线”与“贝叶斯理论上限”的相对位置；拖动<strong>研发时间进度条</strong>或点击动画演示，观察跨越人类水平红线后增速为何骤缓、三大人工提效工具如何逐步失效！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <span style="font:600 12px/1 var(--font-mono);color:var(--soft);">自然感知任务：</span>
+            <button class="btn active-btn" data-dom="vision">猫图/自然视觉</button>
+            <button class="btn" data-dom="speech">嘈杂语音识别</button>
+            <button class="btn" data-dom="medical">医疗影像/ECG</button>
+            <span style="font:600 12px/1 var(--font-mono);color:var(--soft);margin-left:6px;">结构化大数据：</span>
+            <button class="btn" data-dom="ads">在线广告 CTR</button>
+            <button class="btn" data-dom="recsys">影视/商品推荐</button>
+            <button class="btn" data-dom="logistics">物流送达时长</button>
+            <button class="btn" data-dom="loan">贷款还款预测</button>
+          </div>
+          <div class="lab-controls">
+            <label class="ctrl">研发推进时间 $t$：<input type="range" id="pg-t" min="0" max="100" step="1" value="32" style="width:180px;"><output id="pg-t-v">第 32% 阶段</output></label>
+            <button class="btn primary" id="pg-play">▶ 演示跨越人类水平全过程</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-prog" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="pg-cap"></div>
+          </div>
+          <div class="readout-row" id="pg-metrics"></div>
+        </div>
+      </div>
+
+      <h3>6.3 改善模型表现的完整操作总纲（§1.12）</h3>
+      <p>
+        把本周全部概念串联起来，要让一个监督学习系统具备高实用价值，核心就建立在<strong>两大基本假设</strong>上：<strong>① 在训练集上拟合足够好（低可避免偏差）</strong>；<strong>② 在训练集上的表现能够稳定泛化到开发/测试集（低方差）</strong>。沿着正交化思路，两套独立工具箱如下：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>诊断瓶颈</th><th>度量方式</th><th>正交化优先工具箱（§1.12 完整清单）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>可避免偏差过大</strong><br><span style="font-size:12px;color:var(--soft);">Avoidable Bias</span></td>
+              <td>$\text{Train Error} - \text{Bayes Proxy}$ 偏大</td>
+              <td>
+                ① <strong>训练规模更大的模型</strong>（更多层 / 更多隐藏单元）；<br>
+                ② <strong>训练更久</strong>或换用<strong>更好的优化算法</strong>（Momentum、RMSprop、<strong>Adam</strong>）；<br>
+                ③ 搜索更好的<strong>神经网络架构与超参数</strong>（更换激活函数、尝试 CNN / RNN 等）
+              </td>
+            </tr>
+            <tr>
+              <td><strong>方差过大</strong><br><span style="font-size:12px;color:var(--soft);">Variance</span></td>
+              <td>$\text{Dev Error} - \text{Train Error}$ 偏大</td>
+              <td>
+                ① <strong>收集更多训练数据</strong>；<br>
+                ② <strong>正则化</strong>（$L_2$ 权重衰减、<strong>Dropout</strong>、<strong>数据增强 Data Augmentation</strong>）；<br>
+                ③ 搜索更契合问题的<strong>神经网络架构与超参数</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: 全章综合挑战 & 策略速查表
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · 全章综合贯通</p>
+        <h2>全章综合实算挑战 &amp; ML 策略（1）核心速查表</h2>
+      </div>
+
+      <!-- Exercise 6: Capstone Weighted Metric Flip Calculation -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 猫图加权评估指标翻转手推（§1.7）</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          某猫图应用开发集共有 $m_{\text{dev}} = 1000$ 张图片，其中 <strong>990 张普通非色情图</strong>（$w=1$）、<strong>10 张色情图</strong>（加权惩罚 $w_{\text{porn}}=10$）。<br>
+          · <strong>分类器 A</strong>：错判 20 张普通图 + <strong>全部 10 张色情图</strong>（原未加权错误率 $3.0\%$）；<br>
+          · <strong>分类器 B</strong>：错判 50 张普通图 + <strong>0 张色情图</strong>（原未加权错误率 $5.0\%$）。<br>
+          请按归一化公式 $\text{Error} = \dfrac{1}{\sum w^{(i)}}\sum w^{(i)}\mathbb{I}(\hat{y}^{(i)}\neq y^{(i)})$ 计算（错误率填百分数数值，保留 1–2 位小数，如 <code>11.0</code>）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">总权重 $\sum w^{(i)} =$ <input type="text" id="in-ex6-sumw" placeholder="如 1090"></label>
+          <label class="ex-field">分类器 A 新错误率（%）：<input type="text" id="in-ex6-erra" placeholder="如 11.0"></label>
+          <label class="ex-field">分类器 B 新错误率（%）：<input type="text" id="in-ex6-errb" placeholder="如 4.6"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证全套答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>机器学习策略（1）核心决策速查表（§1.1–§1.12）</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>策略主题</th><th>核心公式 / 判据</th><th>最易踩的工程误区</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>正交化四关</strong>（§1.2）</td>
+              <td>Train $\to$ Dev $\to$ Test $\to$ Real World，逐关匹配独立旋钮</td>
+              <td>滥用非正交的 Early Stopping，或在 Dev 过拟合时盲目改网络而非扩充 Dev 集</td>
+            </tr>
+            <tr>
+              <td><strong>单实数指标</strong>（§1.3）</td>
+              <td>$F_1 = \dfrac{2PR}{P+R}$；多区域取平均错误率</td>
+              <td>死盯 Precision 与 Recall 两个数来回纠结，拖慢实验迭代周期</td>
+            </tr>
+            <tr>
+              <td><strong>满意 / 优化</strong>（§1.4）</td>
+              <td>1 个 Optimizing + $(N-1)$ 个 Satisficing 阈值</td>
+              <td>把准确率和毫秒延迟生硬线性加权，调出毫无物理意义的超参系数</td>
+            </tr>
+            <tr>
+              <td><strong>Dev/Test 原则</strong>（§1.5–1.6）</td>
+              <td>Dev 与 Test 同分布且反映未来数据；百万样本用 98/1/1</td>
+              <td>按地区/人群切分 Dev 与 Test（移动靶心）；在百万数据上死守 60/20/20</td>
+            </tr>
+            <tr>
+              <td><strong>修改指标/靶心</strong>（§1.7）</td>
+              <td>加权错误率 $\frac{1}{\sum w^{(i)}}\sum w^{(i)}\mathbb{I}(\hat{y}^{(i)}\neq y^{(i)})$</td>
+              <td>线上体验已经违背指标排序却舍不得修改指标或替换高清网图 Dev 集</td>
+            </tr>
+            <tr>
+              <td><strong>偏差/方差拆解</strong>（§1.8–1.12）</td>
+              <td>可避免偏差 $= e_{\text{train}} - e_{\text{human}}$；方差 $= e_{\text{dev}} - e_{\text{train}}$</td>
+              <td>拿单个普通人代替专家团队估计贝叶斯错误率，或在超越人类后盲目迷信人工直觉</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第三门课 · 第一周《机器学习策略（1）》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》PDF 第 270–310 页（§1.1–§1.12）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c2w3/">← 上一章：第二门课·第3周 超参数与BatchNorm</a>
+          <a class="btn primary" href="../c3w2/">进入下一章：第三门课·第2周 机器学习策略（2） →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

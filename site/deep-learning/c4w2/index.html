@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 第 2 周：深度卷积网络实例探究 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第四门课第 2 周完整交互式教材：LeNet-5/AlexNet/VGG-16 经典架构、ResNet 残差跳跃连接与恒等映射机理、1×1 卷积瓶颈层 FLOPs 压缩、Inception/GoogLeNet 多尺度拼装、迁移学习与数据增强实战。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c4w1/">← 上一章：C4W1 卷积神经网络基础</a>
+      <a class="back-link" href="../c4w3/" style="color:var(--blue);">下一章：C4W3 目标检测 →</a>
+      <div>
+        <p class="sb-title">深度卷积网络：实例探究</p>
+        <p class="sb-sub">Course 4 · Week 2 · §2.1–§2.11</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>经典网络：LeNet/AlexNet/VGG（§2.1–2.2）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>ResNet 与恒等映射奇迹（§2.3–2.4）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>1×1 卷积与 Inception 瓶颈（§2.5–2.7）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>开源实现与迁移学习（§2.8–2.9）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>数据增强与视觉实战现状（§2.10–2.11）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合实算与架构速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 04 · WEEK 02 · 对应原书 p.413–461（11 节全涵盖）</div>
+      <h1>深度卷积网络：实例探究</h1>
+      <p class="en-title">Deep Convolutional Models: Case Studies — LeNet, AlexNet, VGG, ResNets, 1×1 Bottlenecks, Inception &amp; Transfer Learning</p>
+      <p class="lead">
+        掌握了单个卷积层与池化层之后，计算机视觉过去十年的突破全部浓缩在一个问题里：<strong>如何把基础积木搭成既深、又准、又算得动的超级架构？</strong>本章沿着深度学习史诗主线，深度解剖 <strong>LeNet-5 → AlexNet → VGG-16 → ResNet（152 层残差高速公路） → GoogLeNet（1×1 瓶颈层把计算量直降 10 倍）</strong> 五大里程碑，再落到工程界最实用的<strong>开源复用、迁移学习冻结策略、数据增强与竞赛/生产取舍</strong>。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§2.1–§2.11</b> 全部 11 节</span>
+        <span class="hero-stat"><b>5</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">复现 <b>1.2 亿 → 1244 万</b> 算力压缩</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §2.1–§2.2 经典网络（LeNet-5, AlexNet, VGG-16）
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §2.1–§2.2（p.413–421）</p>
+        <h2>三大奠基经典网络：LeNet-5、AlexNet 与 VGG-16</h2>
+      </div>
+
+      <p>
+        学习架构设计的最佳捷径，就像学编程先读顶级源码一样，是<strong>研读在 ImageNet 等残酷基准上经受过考验的经典论文架构</strong>。令人惊喜的是，在一个视觉任务（如猫狗分类）上卓有成效的骨干网络，几乎总能直接迁移到自动驾驶、医疗影像等完全不同的领域。
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>经典架构（年份）</th><th>输入尺寸</th><th>核心积木与超参数风格</th><th>参数规模</th><th>历史贡献与关键细节</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LeNet-5</strong><br>（1998，Yann LeCun）</td>
+              <td>$32\times 32\times 1$<br>（灰度手写数字）</td>
+              <td>$5\times 5$ Valid 卷积 + $2\times 2$ <strong>平均池化</strong> → FC(120) → FC(84) → 10 类</td>
+              <td>约 <strong>6 万</strong></td>
+              <td>奠定 <code>CONV → POOL → FC</code> 与「高宽渐缩、通道渐增」范式；当年采用 Sigmoid/Tanh，未用 Padding。</td>
+            </tr>
+            <tr>
+              <td><strong>AlexNet</strong><br>（2012，Krizhevsky 等）</td>
+              <td>$227\times 227\times 3$<br>（原论文笔误写 224）</td>
+              <td>大核起步（$11\times 11, s=4$）→ $5\times 5$ Same → 3 层 $3\times 3$ Same + MaxPool → FC(4096)×2 → Softmax(1000)</td>
+              <td>约 <strong>6000 万</strong></td>
+              <td>全面改用 <strong>ReLU</strong>，彻底点燃计算机视觉深度学习革命；当年因显存受限做双 GPU 拆分，且使用了后被证明无效的 <strong>LRN（局部响应归一化）</strong>层。</td>
+            </tr>
+            <tr>
+              <td><strong>VGG-16</strong><br>（2014，Simonyan 等）</td>
+              <td>$224\times 224\times 3$</td>
+              <td>极度规整：<strong>全部卷积统一 $3\times 3, s=1$ Same</strong>，<strong>全部池化统一 $2\times 2, s=2$ MaxPool</strong></td>
+              <td>约 <strong>1.38 亿</strong><br>（16 个含权层）</td>
+              <td>抛弃繁杂超参，发现优美几何规律：每经一次池化<strong>空间减半</strong>（$224\to 112\to 56\to 28\to 14\to 7$），同时每组卷积<strong>通道翻倍</strong>（$64\to 128\to 256\to 512$）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">论文阅读顺序建议（§2.2 原书贴士）</div>
+        <p>
+          若想亲手精读这三篇奠基论文，Andrew Ng 建议按<strong>从易到难</strong>的顺序：先读 <strong>AlexNet</strong>（结构直观、现代感强），再读 <strong>VGG</strong>（极简对称、赏心悦目，VGG-16 与更重的 VGG-19 性能几乎持平），最后若对历史细节感兴趣再精读 <strong>LeNet-5</strong> 原文第二段与泛读第三段。
+        </p>
+      </div>
+
+      <!-- LAB 1: 经典 CNN 架构演变对比仪 -->
+      <div class="lab" id="lab-classics">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">经典 CNN 架构演进对比仪：LeNet-5 → AlexNet → VGG-16</h4>
+            <p class="lab-sub">切换三大经典网络，直观观察空间分辨率缩减曲线、通道数翻倍阶梯以及从 6 万到 1.38 亿的 2300 倍参数量跃迁！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="lab-tabs" id="l1-tabs">
+              <button type="button" class="lab-tab" data-net="lenet">LeNet-5 (1998 · 60K)</button>
+              <button type="button" class="lab-tab" data-net="alexnet">AlexNet (2012 · 60M)</button>
+              <button type="button" class="lab-tab active" data-net="vgg16">VGG-16 (2014 · 138M)</button>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-classics" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="l1-cap">上方：逐阶段张量空间尺寸与通道数变化；右侧/底部：三代网络参数量（对数尺度）与核心设计范式对比。</div>
+          </div>
+          <div class="readout-row" id="l1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 经典 CNN 架构辨析</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于 LeNet-5、AlexNet 与 VGG-16 三大经典网络，以下哪一项陈述<strong>完全准确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex1">
+          <button type="button" class="ex-choice" data-val="0">A. AlexNet 中引入的局部响应归一化（LRN）是现代深网训练不可或缺的核心组件</button>
+          <button type="button" class="ex-choice" data-val="1">B. VGG-16 拥有 16 个含权重层（约 1.38 亿参数），所有卷积层统一使用 $3\times 3$（$s=1$ Same），池化层统一使用 $2\times 2$（$s=2$），每组池化后空间减半且卷积通道数规律翻倍</button>
+          <button type="button" class="ex-choice" data-val="2">C. LeNet-5 原始论文已全面使用 ReLU 激活函数与 Same Padding，参数量高达 6000 万</button>
+          <button type="button" class="ex-choice" data-val="3">D. VGG-19 的参数比 VGG-16 少得多，但精度大幅领先</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §2.3–§2.4 残差网络（ResNet）与恒等映射原理
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §2.3–§2.4（p.422–429）</p>
+        <h2>残差网络（ResNet）：用一条捷径打破百层深网退化魔咒</h2>
+      </div>
+
+      <p>
+        理论上，更深的网络表达能力更强，训练误差理应越来越低。但在实际训练超过 20–30 层的<strong>普通网络（Plain Network）</strong>时，人们惊愕地发现：<strong>深度越深，连训练集上的误差反而掉头飙升！</strong>这并非过拟合，而是深层反向传播遭遇了严重的梯度消失/爆炸与优化退化。
+      </p>
+
+      <h3>2.1 残差块（Residual Block）与跳跃连接（§2.3）</h3>
+      <p>
+        2015 年，何恺明、张翔宇、任少卿、孙剑提出 <strong>ResNet</strong>，用极简的一笔改写了深网极限：把第 $l$ 层激活值 $a^{[l]}$ 通过一条<strong>捷径 / 跳跃连接（Shortcut / Skip Connection）</strong>直接拷贝到两层之后，在<strong>第二层线性计算之后、ReLU 非线性激活之前</strong>直接相加：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">标准两层残差块前向方程（§2.3）</span>
+        $$z^{[l+1]} = W^{[l+1]} a^{[l]} + b^{[l+1]}, \qquad a^{[l+1]} = g\bigl(z^{[l+1]}\bigr)$$
+        $$z^{[l+2]} = W^{[l+2]} a^{[l+1]} + b^{[l+2]}, \qquad \mathbf{a^{[l+2]} = g\bigl(z^{[l+2]} + a^{[l]}\bigr)}$$
+        <p class="eq-note">当 $z^{[l+2]}$ 与 $a^{[l]}$ 维度不同（例如经过下采样通道从 $128$ 升至 $256$）时，在跳跃支路上乘以维度匹配矩阵 $W_s \in \mathbb{R}^{256\times 128}$（可学习 $1\times 1$ 卷积投影或固定补零）：$a^{[l+2]} = g\bigl(z^{[l+2]} + W_s a^{[l]}\bigr)$。</p>
+      </div>
+
+      <h3>2.2 为什么 ResNet 极其管用？——轻松学会「恒等函数」（§2.4）</h3>
+      <details class="proof" open>
+        <summary>核心数学推导：为什么给 ResNet 多加两层“至少不会变差”</summary>
+        <p>
+          假设你已有一个表现不错的深网，输出特征 $a^{[l]}$，现在往其末端或中间额外插入一个使用 <strong>ReLU</strong> 的残差块。展开输出：
+          $$a^{[l+2]} = g\bigl(W^{[l+2]} a^{[l+1]} + b^{[l+2]} + a^{[l]}\bigr)$$
+        </p>
+        <p>
+          在 L2 权重衰减或梯度更新下，只要这两层暂时帮不上忙，网络只需把权重与偏置推向 $W^{[l+2]} \to 0,\; b^{[l+2]} \to 0$。由于前一层经 ReLU 输出非负（$a^{[l]} \ge 0$），上式立刻退化为：
+          $$a^{[l+2]} = g\bigl(0 + a^{[l]}\bigr) = \text{ReLU}\bigl(a^{[l]}\bigr) = a^{[l]}$$
+        </p>
+        <p>
+          <strong>惊人结论</strong>：对于普通深网，要让一堆非线性层精准拟合出恒等函数 $H(a)=a$ 极其困难；而在残差块里，学习恒等映射只需要让 $W^{[l+2]}=0$ 即可轻松实现！因此，增加网络深度<strong>下限被稳稳托住</strong>（至少不劣于浅网），而只要新层学到一点额外残差特征 $F(a) = H(a) - a$，性能就会继续向上突破——从而一路训练到 152 层乃至上千层！
+        </p>
+      </details>
+
+      <p>
+        为了让 $z^{[l+2]} + a^{[l]}$ 能够直接逐元素相加，ResNet 内部大量采用 <strong>$3\times 3$ Same 卷积</strong>保持高宽与通道不变，仅在少数下采样阶段通过 $W_s$ 对齐维度。
+      </p>
+
+      <!-- LAB 2: Plain Net vs ResNet 恒等映射与梯度高速公路模拟器 -->
+      <div class="lab" id="lab-resnet">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">Plain Net vs ResNet 残差块与梯度高速公路模拟器</h4>
+            <p class="lab-sub">拖动主路径权重缩减因子 $w \to 0$ 或把深度拉到 $L=100$ 层，实时对比 Plain Net 信号/梯度如何彻底归零，而 ResNet 如何在捷径上毫发无损地保留恒等信号与反向梯度！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>网络深度 $L$: <strong id="l2-depth-v">40</strong> 层</label><input type="range" id="l2-depth" min="4" max="120" step="2" value="40"></div>
+            <div class="ctrl-group"><label>主路径权重 $w$: <strong id="l2-w-v">0.70</strong></label><input type="range" id="l2-w" min="0" max="1.2" step="0.05" value="0.70"></div>
+            <div class="ctrl-group"><label>输入激活 $a^{[l]}$: <strong id="l2-a-v">2.5</strong></label><input type="range" id="l2-a" min="0.5" max="5" step="0.5" value="2.5"></div>
+            <button class="btn primary" id="l2-zero">模拟权重衰减 w=0</button>
+            <button class="btn" id="l2-reset">重置默认</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-resnet" width="760" height="315"></canvas>
+            <div class="canvas-cap" id="l2-cap">左侧：单残差块前向信号对比（Plain vs ResNet）；右侧：深度 $L$ 与训练误差 / 反向梯度保留率对比曲线。</div>
+          </div>
+          <div class="readout-row" id="l2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 残差块恒等映射与维度投影矩阵</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          设某使用 ReLU 激活的残差块满足 $a^{[l+2]} = \text{ReLU}\bigl(W^{[l+2]}a^{[l+1]} + b^{[l+2]} + a^{[l]}\bigr)$：（1）若某通道输入激活 $a^{[l]} = 3.5$，当 L2 权重衰减使 $W^{[l+2]} = 0,\; b^{[l+2]} = 0$ 时，输出 $a^{[l+2]}$ 等于多少？（2）若在跨阶段跳跃连接处，$a^{[l]}$ 维度为 $128$ 而 $z^{[l+2]}$ 维度为 $256$，使用线性投影 $W_s a^{[l]}$ 对齐维度，矩阵 $W_s$ 的形状应为多少行 × 多少列？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）$a^{[l+2]} =$ <input type="text" id="in-ex2-a" placeholder="小数"></label>
+          <label class="ex-field">（2）$W_s$ 行数 $=$ <input type="text" id="in-ex2-r" placeholder="整数"></label>
+          <label class="ex-field">$W_s$ 列数 $=$ <input type="text" id="in-ex2-c" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §2.5–§2.7 1×1 卷积、瓶颈层与 Inception 网络
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §2.5–§2.7（p.430–442）</p>
+        <h2>1×1 卷积、瓶颈层与 GoogLeNet Inception 网络</h2>
+      </div>
+
+      <h3>3.1 1×1 卷积（Network in Network）绝不只是乘个常数！（§2.5）</h3>
+      <p>
+        对单通道 $6\times 6\times 1$ 图像做 $1\times 1$ 卷积确实只是数乘；但对<strong>多通道立方体</strong>（如 $6\times 6\times 32$）而言，每个 $1\times 1\times 32$ 滤波器会对同一像素位置贯穿全部 32 个通道的切片做加权求和并接 ReLU——等价于<strong>在所有 $6\times 6 = 36$ 个空间位置上共享一个小型全连接神经网络（Network in Network）</strong>！
+      </p>
+      <p>
+        如果说池化层专门负责压缩<strong>空间高宽 $(n_H, n_W)$</strong>，那么 <strong>$1\times 1$ 卷积</strong>就是专门用来灵活<strong>压缩、维持或扩张通道深度 $n_c$</strong>、同时注入跨通道非线性的手术刀！例如用 32 个 $1\times 1\times 192$ 核，就能瞬间把 $28\times 28\times 192$ 优雅压成 $28\times 28\times 32$。
+      </p>
+
+      <h3>3.2 Inception 动机与“省掉 90% 算力”的瓶颈层奇迹（§2.6）</h3>
+      <p>
+        设计卷积层时常常纠结：这层到底该用 $1\times 1$、$3\times 3$、$5\times 5$ 卷积，还是加池化层？<strong>Inception 模块（Szegedy 等，GoogLeNet）</strong>干脆说：<em>“小孩子才做选择，我全都要！”</em> 它让输入（例如 $28\times 28\times 192$）同时走 4 条并行支路（全部保持 $28\times 28$ 相同空间尺寸），再沿通道维拼接输出 $28\times 28\times 256$，让网络自己学出各尺度滤波器的权重组合。
+      </p>
+      <p>
+        但直接把 $28\times 28\times 192$ 送进 32 个 $5\times 5$ 卷积核会引发算力噩梦！只需在前面插入一层 16 通道的 $1\times 1$ <strong>瓶颈层（Bottleneck Layer）</strong>“先压扁、做大卷积、再展开”，乘法运算量直接暴降近 <strong>10 倍</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">原书 §2.6 经典算力压缩对比：$28\times 28\times 192 \to 28\times 28\times 32$（$5\times 5$ 支路）</span>
+        $$\text{① 直接 } 5\times 5 \text{ 卷积}：\;(28\times 28\times 32) \times (5\times 5\times 192) = 120{,}422{,}400 \approx \mathbf{1.20\text{ 亿次乘法}}$$
+        $$\text{② 经 } 16 \text{ 通道 } 1\times 1 \text{ 瓶颈}：\;\underbrace{(28\times 28\times 16)\times(1\times 1\times 192)}_{2{,}408{,}448 \;\approx\; 241\text{ 万}} \;+\; \underbrace{(28\times 28\times 32)\times(5\times 5\times 16)}_{10{,}035{,}200 \;\approx\; 1004\text{ 万}} = \mathbf{12{,}443{,}648 \approx 1244\text{ 万次}}$$
+        <p class="eq-note">只要瓶颈维度设计得当（如 $192\to 16$），表达精度几乎无损，算力却直接砍掉了 <strong>89.7%</strong>！（注：原书 p.436 讲稿口算汇总处写作约 1204 万，精确加法为 $241+1004 = 1244$ 万，同为约 1/10 量级。）</p>
+      </div>
+
+      <!-- LAB 3: 1×1 瓶颈层 FLOPs 压缩计算器 -->
+      <div class="lab" id="lab-bottleneck">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">1×1 瓶颈层 FLOPs 暴降实验室（实时对比直接大卷积 vs 瓶颈卷积）</h4>
+            <p class="lab-sub">调节输入通道 $C_{\text{in}}$、核尺寸 $f$、输出通道 $C_{\text{out}}$ 与瓶颈压缩通道 $C_b$，查看精确乘法次数、加速倍率以及瓶颈何时失效的临界点！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">高宽 $H$:
+              <select id="l3-h" class="btn" style="padding:4px 8px;">
+                <option value="10">10×10</option>
+                <option value="14">14×14</option>
+                <option value="28" selected>28×28 (原书)</option>
+                <option value="56">56×56</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>$C_{\text{in}}$: <strong id="l3-cin-v">192</strong></label><input type="range" id="l3-cin" min="32" max="512" step="16" value="192"></div>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">$f$:
+              <select id="l3-f" class="btn" style="padding:4px 8px;">
+                <option value="3">3×3</option>
+                <option value="5" selected>5×5 (原书)</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>$C_{\text{out}}$: <strong id="l3-cout-v">32</strong></label><input type="range" id="l3-cout" min="16" max="256" step="16" value="32"></div>
+            <div class="ctrl-group"><label>瓶颈 $C_b$: <strong id="l3-cb-v">16</strong></label><input type="range" id="l3-cb" min="4" max="128" step="4" value="16"></div>
+            <button class="btn primary" id="l3-ng">恢复原书 28×28×192 例</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-bottleneck" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="l3-cap">上方：直接 f×f 卷积算力条；下方：两阶段 1×1 瓶颈 + f×f 卷积算力拆分（蓝色=瓶颈投影，绿色=压缩后空间卷积）。</div>
+          </div>
+          <div class="readout-row" id="l3-metrics"></div>
+        </div>
+      </div>
+
+      <h3>3.3 完整 Inception 模块、池化后置 1×1 与 GoogLeNet 辅助分支（§2.7）</h3>
+      <p>
+        完整的 Inception 模块不仅在 $3\times 3$ 与 $5\times 5$ 分支<strong>之前</strong>安插 $1\times 1$ 瓶颈层，还在第 4 条 <strong>MaxPool 分支（$3\times 3,\; s=1$ Same 填充）之后</strong>补加一层 $1\times 1$ 卷积——否则池化层直接原封不动输出 192 个通道，会在通道拼接时喧宾夺主！
+      </p>
+      <p>
+        把多个 Inception 模块串联起来（中间穿插步长池化缩小空间尺寸），就是致敬 LeNet 的 <strong>GoogLeNet</strong>（Inception 之名源于电影《盗梦空间》与网络梗 <em>“We need to go deeper”</em>）。原论文还在网络中段引出了两条<strong>辅助分类分支（Side Branches）</strong>接 Softmax 输出，强迫中间隐藏层也能独立完成图像分类，从而发挥<strong>正则化、抑制过拟合与辅助梯度回传</strong>的作用。
+      </p>
+
+      <!-- LAB 4: Inception 模块四分支并行拼装器 -->
+      <div class="lab" id="lab-inception">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">Inception 模块四分支通道拼装与池化后置 1×1 实验</h4>
+            <p class="lab-sub">自由调节四条并行分支的输出通道数，点击「开关池化后置 1×1 压缩」亲眼看 MaxPool 支路如何瞬间霸占近一半通道！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="ctrl-group"><label>1×1 分支: <strong id="l4-b1-v">64</strong></label><input type="range" id="l4-b1" min="16" max="128" step="16" value="64"></div>
+            <div class="ctrl-group"><label>3×3 分支: <strong id="l4-b3-v">128</strong></label><input type="range" id="l4-b3" min="32" max="256" step="16" value="128"></div>
+            <div class="ctrl-group"><label>5×5 分支: <strong id="l4-b5-v">32</strong></label><input type="range" id="l4-b5" min="16" max="96" step="16" value="32"></div>
+            <div class="ctrl-group"><label>Pool→1×1: <strong id="l4-bp-v">32</strong></label><input type="range" id="l4-bp" min="16" max="96" step="16" value="32"></div>
+            <button class="btn primary" id="l4-pool1x1">关闭 Pool 后置 1×1 看看</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-inception" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="l4-cap">四条支路全部保持 28×28 相同空间尺寸，最终沿通道轴 Depth-Concat 拼接为统一输出立方体。</div>
+          </div>
+          <div class="readout-row" id="l4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 1×1 瓶颈层乘法次数手算</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          设输入张量尺寸为 $10 \times 10 \times 100$，目标是用 $5 \times 5$ Same 卷积输出 $10 \times 10 \times 20$。请计算以下乘法运算次数（单位：<strong>万次</strong>）：（1）直接做 $5\times 5$ 卷积需要多少万次乘法？（2）先经 $10$ 通道 $1\times 1$ 瓶颈层，第一阶段（$1\times 1$ 卷积）需要多少万次乘法？（3）第二阶段（压缩后做 $5\times 5$ 卷积）需要多少万次乘法？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）直接 $5\times 5$（万次）$=$ <input type="text" id="in-ex3-d" placeholder="整数"></label>
+          <label class="ex-field">（2）瓶颈 $1\times 1$（万次）$=$ <input type="text" id="in-ex3-b1" placeholder="整数"></label>
+          <label class="ex-field">（3）压缩后 $5\times 5$（万次）$=$ <input type="text" id="in-ex3-b2" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · Inception 通道拼接与 1×1 权重计算</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          对 $28 \times 28 \times 192$ 输入执行原书标准 Inception 模块，四条并行分支输出通道数依次为 $64$（$1\times 1$）、$128$（$3\times 3$）、$32$（$5\times 5$）和 $32$（MaxPool 后接 $1\times 1$）。请计算：（1）拼接后的模块总输出通道数；（2）MaxPool 支路末端用来将 $192$ 通道压至 $32$ 通道的 $1\times 1$ 卷积层，包含多少个<strong>权重参数</strong>（不含偏置）？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）输出总通道数 $=$ <input type="text" id="in-ex4-ch" placeholder="整数"></label>
+          <label class="ex-field">（2）池化后置 $1\times 1$ 权重数 $=$ <input type="text" id="in-ex4-p" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §2.8–§2.9 使用开源实现与迁移学习
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §2.8–§2.9（p.443–450）</p>
+        <h2>站在巨人肩上：开源实现与计算机视觉迁移学习</h2>
+      </div>
+
+      <p>
+        深层视觉模型里藏着大量决定成败的细腻超参（学习率衰减调度、权重衰减细节、初始化策略），甚至顶尖名校的 AI 博士生单看论文也很难完全复现同等指标。因此工业界与科研界最推荐的起步流是：<strong>先在 GitHub 寻找原作者或高赞开源实现（如 MIT 等宽松许可），<code>git clone</code> 下载代码与预训练权重，再通过迁移学习（Transfer Learning）适配自己的任务</strong>。
+      </p>
+
+      <h3>4.1 迁移学习三档黄金冻结策略（Tigger / Misty / Neither 宠物识别例，§2.9）</h3>
+      <p>
+        假设你要识别自家两只宠物猫 <em>Tigger</em>、<em>Misty</em> 或「都不是」（3 分类），而手里只有公开在 ImageNet（1000 类、上百万图、多 GPU 训练数周）上训好的预训练权重。第一步永远是<strong>拆掉原 1000 维 Softmax 层，换上你自己的 3 维 Softmax 层</strong>；接下来冻结多少层，完全取决于你自有标注数据集的规模：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>自有标注数据规模</th><th>冻结与训练策略</th><th>工程加速技巧</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>极小数据集</strong><br>（几十～几百张图）</td><td><strong>冻结前面所有层</strong>（<code>trainable=False</code> / <code>freeze=1</code>），只训练最后替换的新 Softmax 分类层。</td><td><strong>预计算特征落盘</strong>：前面冻结层等价于固定函数，只需把全部训练图过一遍算出倒数第二层特征向量存到硬盘，之后直接训极浅 Softmax，速度暴涨！</td></tr>
+            <tr><td><strong>中等数据集</strong><br>（数千～数万张图）</td><td><strong>冻结更少的前置浅层</strong>，解冻并微调（Fine-tune）后面的深层卷积与全连接层（也可把最后几层换新）。</td><td>低学习率微调，防止破坏预训练好的边缘/纹理底层表示。</td></tr>
+            <tr><td><strong>海量数据集</strong><br>（十万～百万级）</td><td><strong>不冻结任何层</strong>，直接把开源预训练权重当作<strong>优质初始化</strong>替代随机初始化，端到端梯度下降训练整个网络。</td><td>收敛速度与最终泛化通常仍显著优于从零随机初始化。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §2.10–§2.11 数据增强与计算机视觉现状
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §2.10–§2.11（p.451–461）</p>
+        <h2>数据增强、数据-手工工程谱系与竞赛技巧辨析</h2>
+      </div>
+
+      <p>
+        图像理解的函数极其复杂，即使数据集达到百万级，视觉任务仍常面临“数据不够”的痛点。因此<strong>数据增强（Data Augmentation）</strong>几乎是所有视觉训练流程的标配：
+      </p>
+      <ul>
+        <li><strong>水平镜像（Mirroring）</strong>：左右翻转后猫依然是猫（注意手写数字 6/9 或路标箭头等方向敏感任务慎用）；</li>
+        <li><strong>随机裁剪（Random Cropping）</strong>：从原图随机切出多个子区域，大幅扩充位置与尺度多样性；</li>
+        <li><strong>几何扭曲</strong>：旋转（Rotation）、剪切（Shearing）、局部弯曲等（实践因超参较复杂用得不如前两者多）；</li>
+        <li><strong>颜色偏移（Color Shifting）与 PCA 颜色增强</strong>：对 R/G/B 通道施加随机增减（如偏黄模拟暖光、偏蓝模拟冷光），让网络对光照色温具备鲁棒性；AlexNet 提出的 <strong>PCA 颜色增强</strong>会沿图像主色彩方向施加更大扰动，保持整体色调自然协调。</li>
+        <li><strong>并行流水线实现</strong>：面对海量硬盘数据，通常用<strong>多线程 CPU</strong> 持续从磁盘读图并实时施加随机镜像/裁剪/变色，凑成 Mini-batch 源源不断喂给 GPU/TPU 并行训练。</li>
+      </ul>
+
+      <!-- LAB 5: 数据增强 / 10-Crop 视觉变换 + 迁移学习决策沙盒 -->
+      <div class="lab" id="lab-aug">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">数据增强 / 10-Crop 可视化与迁移学习冻结策略决策器</h4>
+            <p class="lab-sub">左侧实时体验水平镜像、随机裁剪、RGB 颜色偏移与测试时 10-Crop 网格；右侧拖动自有标注数据量，观察 ImageNet 预训练骨干网络的冻结层边界动态演变！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn" id="l5-flip">水平镜像翻转</button>
+            <button class="btn" id="l5-crop">换一个随机裁剪框</button>
+            <button class="btn" id="l5-tencrop">显示 10-Crop 网格</button>
+            <div class="ctrl-group"><label>ΔR</label><input type="range" id="l5-dr" min="-60" max="60" step="5" value="0"></div>
+            <div class="ctrl-group"><label>ΔG</label><input type="range" id="l5-dg" min="-60" max="60" step="5" value="0"></div>
+            <div class="ctrl-group"><label>ΔB</label><input type="range" id="l5-db" min="-60" max="60" step="5" value="0"></div>
+            <div class="ctrl-group"><label>自有数据量: <strong id="l5-data-v">200 张</strong></label><input type="range" id="l5-data" min="1" max="100" step="1" value="15"></div>
+            <button class="btn" id="l5-reset">重置</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-aug" width="760" height="310"></canvas>
+            <div class="canvas-cap" id="l5-cap">左侧：原始图像经实时数据增强后的样本预览；右侧：根据自有数据集规模自动匹配的迁移学习冻结/微调分层图。</div>
+          </div>
+          <div class="readout-row" id="l5-metrics"></div>
+        </div>
+      </div>
+
+      <h3>5.1 计算机视觉现状：数据谱系与「竞赛刷榜 vs 生产部署」（§2.11）</h3>
+      <p>
+        所有机器学习系统的知识来自两个源头：<strong>标注数据</strong>与<strong>手工工程（特征/网络架构/领域技巧）</strong>。在「数据少 ←→ 数据多」谱系上：语音识别数据相对充沛，模型趋向简洁；图像分类数据居中；而<strong>目标检测</strong>因为标边界框极其昂贵，数据最少，因此往往最依赖精巧的手工架构设计与迁移学习。
+      </p>
+
+      <div class="callout warn">
+        <div class="callout-title">刷榜利器，生产慎用：集成（Ensembling）与测试时多裁剪（10-Crop）</div>
+        <p>
+          1. <strong>模型集成（Ensembling）</strong>：独立训练 $3\sim 15$ 个不同初始化的网络，在测试时<strong>对它们的预测输出 $\hat{y}$ 取平均</strong>（<strong>切记不能平均它们的权重！</strong>），往往能白捡 1%–2% 精度赢下比赛，但推理延迟与显存暴涨数倍。<br>
+          2. <strong>测试时多裁剪（Multi-crop / 10-Crop）</strong>：把一张测试图及其镜像版本各自切出<strong>中心 + 四个角落</strong>共 $5 \times 2 = 10$ 张图送入网络求平均预测；虽不额外占显存，但推理耗时直接变成 10 倍。Andrew Ng 强调：这两招极少用于面向真实用户的线上生产系统。
+        </p>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 迁移学习与竞赛技巧辨析</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在计算机视觉项目实战中，下列关于迁移学习与模型集成的做法哪一项<strong>完全正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. 模型集成时，应把 7 个独立训练网络的权重矩阵直接取平均融合成 1 个网络来加快速度</button>
+          <button type="button" class="ex-choice" data-val="1">B. 即使你的目标任务只有 100 张标注图片，也必须解冻 ImageNet 预训练网络的所有 152 层一起大幅更新</button>
+          <button type="button" class="ex-choice" data-val="2">C. 数据极少时，应冻结前面所有预训练层、替换最后 Softmax 层，并可预先把倒数第二层激活特征存到硬盘加速训练；而集成学习必须平均多个模型的输出预测 $\hat{y}$ 而非权重</button>
+          <button type="button" class="ex-choice" data-val="3">D. 10-Crop 会将模型显存占用扩大 10 倍，但不会增加任何推理运行时间</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合实算挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 全章综合贯通</p>
+        <h2>全章综合实算挑战 &amp; 深度 CNN 经典架构速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 深度架构关键数字三连检</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          检验全章三个标志性架构数字：（1）VGG-16 将 $224 \times 224 \times 3$ 输入连续经过 5 次 $2\times 2$（$s=2$）MaxPool 下采样（所有卷积均 Same 不改宽高），进入全连接层前的特征图空间边长是多少？（2）在 Inception 模块中，用 $1\times 1$ 卷积把 $28\times 28\times 192$ 压成 $28\times 28\times 16$ 的瓶颈层，需要配置多少个 $1\times 1\times 192$ 过滤器？（3）测试时使用标准 <strong>10-Crop</strong> 策略，单张测试照片一共会被前向推理多少次？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）VGG-16 末层边长 $=$ <input type="text" id="in-ex6-v" placeholder="整数"></label>
+          <label class="ex-field">（2）瓶颈核个数 $=$ <input type="text" id="in-ex6-b" placeholder="整数"></label>
+          <label class="ex-field">（3）10-Crop 推理次数 $=$ <input type="text" id="in-ex6-c" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证全套答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第四门课第 2 周核心架构与技巧速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>架构 / 技术</th><th>核心方程或机制</th><th>解决的痛点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>VGG-16</strong></td><td>全 $3\times 3$ Same 卷积 + $2\times 2$ MaxPool（$C$ 翻倍，$H/W$ 减半）</td><td>消除零碎超参，证明「更深+小核堆叠」的威力</td></tr>
+            <tr><td><strong>ResNet</strong></td><td>$a^{[l+2]} = g\bigl(z^{[l+2]} + a^{[l]}\bigr)$（变维加 $W_s$）</td><td>让恒等映射极易学习，攻克百层深网训练退化与梯度消失</td></tr>
+            <tr><td><strong>$1\times 1$ 卷积</strong></td><td>$f=1$ 跨通道全连接 + ReLU</td><td>灵活升降通道维 $n_c$ 并构建低算力瓶颈层</td></tr>
+            <tr><td><strong>Inception / GoogLeNet</strong></td><td>并行 $1\times 1 / 3\times 3 / 5\times 5 / \text{Pool}+1\times 1$ 拼接 + 辅助分支</td><td>自动多尺度特征融合；$1\times 1$ 瓶颈把算力压低约 10 倍</td></tr>
+            <tr><td><strong>迁移学习 + 数据增强</strong></td><td>按数据量梯度解冻骨干网络 + CPU 异步镜像/裁剪/变色</td><td>攻克计算机视觉标注数据稀缺与高训练成本</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第四门课 · 第二周《深度卷积网络：实例探究》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 413–461 页（§2.1–§2.11）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c4w1/">← 上一章：C4W1 卷积神经网络基础</a>
+          <a class="btn primary" href="../c4w3/">进入下一章：C4W3《目标检测》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

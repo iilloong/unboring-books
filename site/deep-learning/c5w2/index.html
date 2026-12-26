@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C5 第 2 周：自然语言处理与词嵌入 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第五门课第 2 周完整交互式教材：One-Hot 局限与 300 维词嵌入、词类比推理与余弦相似度、嵌入矩阵查表、Word2Vec Skip-Gram 与负采样加速、GloVe 全局词向量、情感分类词序陷阱与三步词嵌入除偏。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../c5w1/">← 上一章：C5W1 循环序列模型</a>
+      <a class="back-link" href="../c5w3/" style="color:var(--blue);">下一章：C5W3 序列模型与注意力 →</a>
+      <div>
+        <p class="sb-title">自然语言处理与词嵌入</p>
+        <p class="sb-sub">Course 5 · Week 2 · §2.1–§2.10</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>词汇表征、迁移与嵌入矩阵（§2.1–2.2/2.4）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>词类比推理与余弦相似度（§2.3）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>Word2Vec、负采样与 GloVe（§2.5–2.8）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>情感分类：平均陷阱 vs RNN（§2.9）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>消除词嵌入社会偏见（§2.10）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全章综合挑战与速查表</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 05 · WEEK 02 · 对应原书 p.595–638（10 节全涵盖）</div>
+      <h1>自然语言处理与词嵌入</h1>
+      <p class="en-title">Natural Language Processing &amp; Word Embeddings — Analogies, Word2Vec, Negative Sampling, GloVe, Sentiment &amp; Debiasing</p>
+      <p class="lead">
+        用 One-Hot 向量表示单词时，<code>apple</code> 和 <code>orange</code> 的内积与 <code>king</code> 和 <code>orange</code> 一模一样——<strong>全是 $0$</strong>，每个词沦为彼此孤立的孤岛。<strong>词嵌入（Word Embeddings）</strong>把所有单词映射进一个连续的 300 维语义空间，让语义相近的词自动聚拢，甚至涌现出 <strong>$\text{King} - \text{Man} + \text{Woman} \approx \text{Queen}$</strong> 的惊人代数几何结构！本章从迁移学习、Word2Vec 负采样与 GloVe 讲起，一直深挖到情感分类词序陷阱与消除 AI 性别偏见的三步几何算法。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§2.1–§2.10</b> 全部 10 节</span>
+        <span class="hero-stat"><b>5</b> 个可动手交互实验室</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">内置 <b>类比几何 &amp; 三步除偏</b> 沙盒</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §2.1–§2.2, §2.4 词汇表征、迁移学习与嵌入矩阵
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §2.1–§2.2 &amp; §2.4（p.595–603, 609–610）</p>
+        <h2>告别孤立 One-Hot：稠密词嵌入、迁移学习与嵌入矩阵 $E$</h2>
+      </div>
+
+      <p>
+        当语言模型见过无数遍 <code>"I want a glass of orange juice"</code> 后，遇到新句子 <code>"I want a glass of apple ___"</code> 却依然一脸茫然——根源在于任意两个不同 One-Hot 向量（如 $O_{5391}$ 表示 <code>man</code>、$O_{9853}$ 表示 <code>woman</code>）的<strong>内积恒等于 $0$</strong>，完全丢失了词与词之间的语义亲疏！
+      </p>
+      <p>
+        <strong>词嵌入（Word Embedding）</strong>为词表里的每个词学习一个 <strong>300 维稠密特征向量</strong>（直观想象涵盖性别 Gender、皇室 Royal、年龄 Age、食物 Food 等数百个语义维度）。通过 <strong>t-SNE</strong> 降维可视化，水果、动物、皇室、数字各自成团。这赋予了 NLP 惊人的<strong>迁移学习能力（§2.2）</strong>：
+      </p>
+      <ol>
+        <li>从互联网 <strong>1 亿～100 亿无标签文本</strong>中预训练（或直接下载开源的）词嵌入；</li>
+        <li>迁移到小规模标注任务（如命名实体识别）：就算标注集只见过 <code>"Sally Johnson is an orange farmer"</code>，从未见过生僻词 <code>durian</code>（榴莲）或 <code>cultivator</code>（培育家），模型也能凭借预训练词嵌入知道 <code>durian ≈ orange</code>、<code>cultivator ≈ farmer</code>，轻松认出 <code>"Robert Lin is a durian cultivator"</code> 中的人名！</li>
+        <li>若下游标注集很小，通常<strong>冻结词嵌入不微调</strong>；仅当下游标注集非常庞大时才选择微调。</li>
+      </ol>
+
+      <div class="eq-box">
+        <span class="eq-label">嵌入矩阵 $E$ 的数学记法 vs 工程查表（§2.4）</span>
+        $$\underbrace{E}_{(300,\, 10000)} \cdot \underbrace{O_j}_{(10000,\, 1)} = \underbrace{e_j}_{(300,\, 1)} \qquad \text{（工程实现：直接索引第 } j \text{ 列，绝不做稀疏矩阵乘法！）}$$
+        <p class="eq-note"><strong>与人脸编码对比（§2.2）</strong>：人脸 Siamese 网络 $f(x)$ 能对任意未见的新照片现算 128 维编码；而词嵌入面对的是固定词表（如 10,000 词），直接学一张固定查找表 $E$（Keras/PyTorch 的 <code>Embedding</code> 层）。</p>
+      </div>
+
+      <!-- LAB 1: One-Hot 零内积 vs 嵌入矩阵 E 查表对比实验室 -->
+      <div class="lab" id="lab-embed">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1</span>
+            <h4 class="lab-title">One-Hot 正交孤岛 vs 嵌入矩阵 $E \cdot O_j$ 语义特征查表仪</h4>
+            <p class="lab-sub">任选词表中的两个词，实时对比它们的 One-Hot 内积（永远为 $0$！）与从嵌入矩阵 $E$ 查表提取出的语义特征向量及余弦相似度！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">词 A：
+              <select id="w1-a" class="btn" style="padding:4px 8px;">
+                <option value="man">Man (#5391)</option>
+                <option value="woman">Woman (#9853)</option>
+                <option value="king">King (#4914)</option>
+                <option value="queen">Queen (#7157)</option>
+                <option value="apple" selected>Apple (#456)</option>
+                <option value="orange">Orange (#6257)</option>
+                <option value="durian">Durian (#2710)</option>
+              </select>
+            </label>
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">词 B：
+              <select id="w1-b" class="btn" style="padding:4px 8px;">
+                <option value="man">Man (#5391)</option>
+                <option value="woman">Woman (#9853)</option>
+                <option value="king">King (#4914)</option>
+                <option value="queen">Queen (#7157)</option>
+                <option value="apple">Apple (#456)</option>
+                <option value="orange" selected>Orange (#6257)</option>
+                <option value="durian">Durian (#2710)</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-embed" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="w1-cap">试着比较 (Apple, Orange)、(Apple, Durian) 与 (Apple, King)：One-Hot 完全一视同仁给出 0，而词嵌入精准刻画了语义亲疏！</div>
+          </div>
+          <div class="readout-row" id="w1-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 嵌入矩阵维度与 One-Hot 内积</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          假设词表大小为 $10{,}000$，我们希望为每个词学习 $300$ 维稠密词嵌入：（1）嵌入矩阵 $E$ 的行数与列数分别是多少？（2）在原始 One-Hot 表示下，单词 <code>apple</code> 与 <code>orange</code> 的向量内积 $O_{\text{apple}}^T O_{\text{orange}}$ 等于多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$E$ 行数 $=$ <input type="text" id="in-ex1-r" placeholder="整数"></label>
+          <label class="ex-field">$E$ 列数 $=$ <input type="text" id="in-ex1-c" placeholder="整数"></label>
+          <label class="ex-field">One-Hot 内积 $=$ <input type="text" id="in-ex1-dot" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §2.3 词类比推理与余弦相似度
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §2.3（p.604–608）</p>
+        <h2>词嵌入的几何魔法：类比推理与余弦相似度</h2>
+      </div>
+
+      <p>
+        Mikolov 等人（2013）发现了一个震撼 NLP 界的几何现象：在学好的词嵌入空间中，语义关系呈现精确的<strong>向量平移平行四边形</strong>！例如计算差值向量：
+        $$e_{\text{man}} - e_{\text{woman}} \approx \begin{bmatrix}-2\\0\\0\\0\end{bmatrix} \approx e_{\text{king}} - e_{\text{queen}}$$
+        于是回答“<code>Man</code> 之于 <code>Woman</code>，犹如 <code>King</code> 之于什么？”只需寻找与目标向量余弦相似度最高的词 $w$：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">词类比推理方程与余弦相似度（§2.3）</span>
+        $$w^* = \arg\max_{w} \; \text{Sim}\bigl(e_w,\; e_{\text{king}} - e_{\text{man}} + e_{\text{woman}}\bigr)$$
+        $$\text{CosineSimilarity}(u, v) = \frac{u^T v}{\|u\|_2 \|v\|_2} = \cos\theta \in [-1, 1]$$
+        <p class="eq-note">夹角 $0^\circ \Rightarrow +1$（完全同向相似），$90^\circ \Rightarrow 0$（正交无关），$180^\circ \Rightarrow -1$（完全相反）。同样法则自动捕获 <code>Boy:Girl</code>、<code>Canada:Ottawa :: Kenya:Nairobi</code>、<code>Big:Bigger :: Tall:Taller</code>、<code>Japan:Yen :: Russia:Ruble</code>！<br><strong>重要警示</strong>：t-SNE 降维是非线性的，300 维空间中严格成立的平行四边形，经 t-SNE 压到 2D 后<strong>不一定再长得像平行四边形</strong>！</p>
+      </div>
+
+      <!-- LAB 2: 词嵌入类比推理平行四边形与余弦相似度排行 -->
+      <div class="lab" id="lab-analogy">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">词嵌入类比推理平行四边形 &amp; 余弦相似度检索器</h4>
+            <p class="lab-sub">切换四大经典类比题（性别王室 / 国家首都 / 国家货币 / 形容词比较级），实时观察 2D 语义平行四边形矢量加减法与 Top-5 候选词的余弦相似度排名！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">选择类比题 ($a : b :: c : ?$)：
+              <select id="w2-preset" class="btn" style="padding:5px 8px;">
+                <option value="royal" selected>Man : Woman  ::  King : ?  (→ Queen)</option>
+                <option value="child">Man : Woman  ::  Boy : ?  (→ Girl)</option>
+                <option value="capital">Canada : Ottawa  ::  Kenya : ?  (→ Nairobi)</option>
+                <option value="currency">Japan : Yen  ::  Russia : ?  (→ Ruble)</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-analogy" width="760" height="305"></canvas>
+            <div class="canvas-cap" id="w2-cap">左图：目标向量 target = e_c − e_a + e_b 的平行四边形几何构造；右图：词表中所有候选词与 target 的余弦相似度 Top-5 榜单。</div>
+          </div>
+          <div class="readout-row" id="w2-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 余弦相似度精确手算</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          请运用 $\text{CosineSim}(u, v) = \dfrac{u^T v}{\|u\|_2 \|v\|_2}$ 计算：（1）$u = [3, 4]^T,\; v = [4, 3]^T$ 的余弦相似度（精确小数）；（2）反向向量 $u = [1, 0]^T,\; v = [-1, 0]^T$（夹角 $180^\circ$）的余弦相似度。
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）$\text{CosineSim}([3,4], [4,3]) =$ <input type="text" id="in-ex2-c1" placeholder="小数"></label>
+          <label class="ex-field">（2）反向向量相似度 $=$ <input type="text" id="in-ex2-c2" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §2.5–§2.8 Word2Vec, 负采样与 GloVe
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §2.5–§2.8（p.611–628）</p>
+        <h2>如何高效学出词嵌入：Word2Vec（Skip-Gram）、负采样与 GloVe</h2>
+      </div>
+
+      <p>
+        早期 Bengio 等人（§2.5）用固定历史窗口（如前 4 个词拼成 $4\times 300 = 1200$ 维向量）预测下一个词来顺带学出嵌入矩阵 $E$。但如果你的目标<strong>纯粹是学好词嵌入</strong>（而非语言模型），上下文可以大大简化——<strong>Word2Vec（Mikolov 等 2013，§2.6）</strong>的 <strong>Skip-Gram</strong> 模型直接随机挑一个上下文词 $c$（如 <code>orange</code>），预测它左右 $\pm 5\sim 10$ 词窗内随机采到的目标词 $t$（如 <code>juice</code>、<code>glass</code>）；其姊妹模型 <strong>CBOW（连续词袋）</strong>则反过来用周围词预测中心词。
+      </p>
+
+      <h3>3.1 Softmax 百万词表瓶颈与两大杀手锏：分级 Softmax 与负采样（§2.6–§2.7）</h3>
+      <p>
+        朴素 Skip-Gram 的 Softmax 概率 $P(t|c) = \dfrac{e^{\theta_t^T e_c}}{\sum_{j=1}^{|V|} e^{\theta_j^T e_c}}$ 每算一步都要在分母把 10,000（甚至 1,000,000）个词全部加一遍，慢到无法忍受！两大加速绝技应运而生：
+      </p>
+      <ul>
+        <li><strong>分级 Softmax（Hierarchical Softmax）</strong>：用二叉树分类器把计算复杂度从 $O(|V|)$ 压到 <strong>$O(\log |V|)$</strong>，且采用非平衡树把 <code>the, of</code> 等高频词放靠近根节点的浅层，<code>durian</code> 等罕见词放深层；</li>
+        <li><strong>负采样（Negative Sampling，最简单高效，§2.7）</strong>：把 10,000 路 Softmax 彻底改写为 10,000 个独立的逻辑回归二分类器 $P(y=1\mid c, t) = \sigma(\theta_t^T e_c)$！每次迭代拿 1 对真实正样本（如 <code>orange—juice: 1</code>）再随机抽 $K$ 个负样本（如 <code>orange—king/book/the/of: 0</code>），<strong>每步只更新 $K+1$ 个二分类器</strong>（小数据集取 $K\in[5,20]$，大数据集取 $K\in[2,5]$）！</li>
+      </ul>
+
+      <div class="eq-box">
+        <span class="eq-label">负采样分布与 GloVe 全局词向量目标函数（§2.7–§2.8）</span>
+        $$\text{负采样启发式概率：}\; P(w_i) = \frac{f(w_i)^{3/4}}{\sum_{j=1}^{|V|} f(w_j)^{3/4}} \qquad \bigl(\text{折中原始词频与均匀分布}\bigr)$$
+        $$\text{GloVe 目标函数：}\; \min_{\theta, e} \sum_{i=1}^{|V|}\sum_{j=1}^{|V|} f(X_{ij})\Bigl(\theta_i^T e_j + b_i + b_j' - \log X_{ij}\Bigr)^2, \qquad e_w^{(\text{final})} = \frac{e_w + \theta_w}{2}$$
+        <p class="eq-note"><strong>GloVe 精妙细节（§2.8）</strong>：$X_{ij}$ 统计词 $i$ 与词 $j$ 在上下文窗口内共现次数；权重函数满足 $f(0)=0$（按 $0\log 0=0$ 跳过零共现对），同时压制停用词 <code>the/of/is</code> 并照顾低频词 <code>durian</code>。由于对任意可逆矩阵 $A$ 都有 $(A\theta_i)^T(A^{-T}e_j) = \theta_i^T e_j$，学出的单条坐标轴通常<strong>不可直接赋予“性别/年龄”等人类标签</strong>，但所有平行四边形类比关系依然完好无损！</p>
+      </div>
+
+      <!-- LAB 3: 负采样算力加速 & f(w)^(3/4) 分布实验室 -->
+      <div class="lab" id="lab-negsamp">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">负采样（Negative Sampling）算力加速 &amp; $f(w)^{3/4}$ 分布对比实验室</h4>
+            <p class="lab-sub">左侧调节词表规模 $|V|$ 与负样本数 $K$，对比朴素 Softmax / 分级 Softmax / 负采样每步运算量；右侧拖动幂指数 $\gamma$，看 3/4 次方如何巧妙平衡高频词 <code>the</code> 与罕见词 <code>durian</code>！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">词表 $|V|$：
+              <select id="w3-v" class="btn" style="padding:4px 8px;">
+                <option value="10000" selected>10,000 词 (原书)</option>
+                <option value="50000">50,000 词 (常规商业)</option>
+                <option value="100000">100,000 词</option>
+                <option value="1000000">1,000,000 词 (大厂)</option>
+              </select>
+            </label>
+            <div class="ctrl-group"><label>负样本 $K$: <strong id="w3-k-v">4</strong></label><input type="range" id="w3-k" min="2" max="20" step="1" value="4"></div>
+            <div class="ctrl-group"><label>幂指数 $\gamma$: <strong id="w3-gam-v">0.75</strong></label><input type="range" id="w3-gam" min="0.00" max="1.00" step="0.05" value="0.75"></div>
+            <button class="btn primary" id="w3-miko">恢复 Mikolov 3/4 (0.75)</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-negsamp" width="760" height="300"></canvas>
+            <div class="canvas-cap" id="w3-cap">左：三种加速方案单步更新的二分类器/输出单元数量对比（对数尺度）；右：不同幂次 γ 下高频停用词与低频水果词被采中概率对比。</div>
+          </div>
+          <div class="readout-row" id="w3-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 负采样单步更新量与加速比</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在词表规模 $|V| = 10{,}000$ 的 Word2Vec 训练中，采用负采样策略并设置负样本数 $K = 4$：（1）每次梯度下降迭代需要更新多少个二分类逻辑回归单元（正样本 + 负样本）？（2）相比更新全部 $10{,}000$ 路 Softmax 输出，单步计算的分类器数量缩减了多少倍？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">（1）每步更新分类器数 $=$ <input type="text" id="in-ex3-k" placeholder="整数"></label>
+          <label class="ex-field">（2）单步缩减倍率 $=$ <input type="text" id="in-ex3-sp" placeholder="整数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §2.9 情感分类（词嵌入平均 vs RNN）
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §2.9（p.629–631）</p>
+        <h2>情感分类实战：词向量求平均的「词序陷阱」与多对一 RNN</h2>
+      </div>
+
+      <p>
+        餐馆星级情感分类（1–5 星）的标注数据集通常很小（$1\sim 10$ 万词），因此加载百亿语料预训练词嵌入收益极大。把整句词嵌入输入分类器有两种经典方案：
+      </p>
+      <ul>
+        <li><strong>方案一（词向量求平均/求和 + 5 路 Softmax）</strong>：无论评论多长，把句中所有 300 维词向量直接取平均送入 Softmax。优点是极简、适配任意句长；致命缺陷是<strong>彻底忽略词序</strong>——遇到原书经典差评 <code>"Completely <strong>lacking</strong> in <strong>good</strong> taste, <strong>good</strong> service, and <strong>good</strong> ambiance."</code> 时，句中一口气出现 3 个 <code>good</code>，平均向量被强行拉成正面好评，闹出大笑话！</li>
+        <li><strong>方案二（词嵌入 + 多对一 RNN）</strong>：逐词按顺序将预训练词嵌入送入 Many-to-One RNN，在句尾输出 5 星概率。它既能牢牢抓住 <code>lacking in good...</code> 的<strong>否定词序结构</strong>给出 1 星，又能借助预训练词嵌入自动泛化到标注集里从未见过的近义词 <code>"Completely <strong>absent</strong> of good taste..."</code>！</li>
+      </ul>
+
+      <!-- LAB 4: 情感分类平均陷阱 vs RNN 对比实验室 -->
+      <div class="lab" id="lab-sent">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">情感分类对决：词嵌入平均模型（词序失明） vs 多对一 RNN</h4>
+            <p class="lab-sub">切换原书 4 条代表性餐馆评论（重点观察第 3 条含 3 个 <code>good</code> 的 1 星差评与第 4 条未见词 <code>absent</code> 泛化测试），对比两种模型的星级概率分布！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label style="font:600 13px/1 var(--font-sans);color:var(--ink-2);">选择餐馆评论：
+              <select id="w4-rev" class="btn" style="padding:5px 8px;">
+                <option value="trap" selected>★☆☆☆☆ "Completely lacking in good taste, good service, and good ambiance." (原书经典陷阱!)</option>
+                <option value="absent">★☆☆☆☆ "Completely absent of good taste, good service, and good ambiance." (未见词 absent 泛化)</option>
+                <option value="great">★★★★☆ "The dessert is excellent."</option>
+                <option value="slow">★★☆☆☆ "Service was quite slow."</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-sent" width="760" height="295"></canvas>
+            <div class="canvas-cap" id="w4-cap">左侧：词嵌入平均模型把全部词袋混为一谈；右侧：Many-to-One RNN 按顺序读取否定修饰语并保持隐藏状态。</div>
+          </div>
+          <div class="readout-row" id="w4-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · GloVe 特性与情感分类模型辨析</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          关于 GloVe 词向量与情感分类架构，下面哪一项陈述<strong>完全正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. 在 GloVe 学到的 300 维词向量中，第 1 维必定精准对应“性别”，第 2 维必定精准对应“皇室”</button>
+          <button type="button" class="ex-choice" data-val="1">B. GloVe 通过 $f(0)=0$ 跳过未共现词对并在训练后取对称平均 $\frac{e_w+\theta_w}{2}$；情感分类中“词向量求平均”会因忽略词序而被含多个 <code>good</code> 的否定差评误导，改用多对一 RNN + 预训练词嵌入即可兼顾词序与未见词泛化</button>
+          <button type="button" class="ex-choice" data-val="2">C. 词向量求平均模型无法处理长度超过 10 个词的影评句子</button>
+          <button type="button" class="ex-choice" data-val="3">D. 使用预训练词嵌入后，就算 <code>absent</code> 从未在情感标注集里出现，模型也完全不可能理解它与 <code>lacking</code> 的相似性</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §2.10 词嵌入除偏（Debiasing Word Embeddings）
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §2.10（p.633–638）</p>
+        <h2>守护 AI 公平性：消除词嵌入社会偏见的三步几何算法</h2>
+      </div>
+
+      <p>
+        从海量人类历史文本中直接学出的词嵌入，会忠实吸收并放大现实世界中的性别、种族与社会经济偏见。Bolukbasi 等人（2016）震惊学界的发现表明，预训练词向量竟会推理出 <strong><code>Man : Computer Programmer :: Woman : Homemaker</code></strong> 以及 <strong><code>Father : Doctor :: Mother : Nurse</code></strong>！当 AI 被用于简历筛选、大学录取、信贷审批与司法量刑时，消除这类非预期偏见至关重要。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">Bolukbasi 等人三步词嵌入除偏算法（§2.10）</span>
+        <p style="margin:6px 0;"><strong>第 1 步 · 识别偏见方向 $g$（Identify Bias Direction）</strong>：对多组纯性别定义词对作差求平均（或用 SVD/PCA）：
+        $$g = \text{Avg}\bigl(e_{\text{he}}-e_{\text{she}},\; e_{\text{male}}-e_{\text{female}},\; \dots\bigr)$$
+        从而将 300 维空间正交分解为 1 维偏见子空间 $g$ 与 299 维无偏子空间 $g_\perp$。</p>
+        <p style="margin:6px 0;"><strong>第 2 步 · 中和（Neutralize）</strong>：对所有<strong>词义本身不含性别</strong>的职业/中性词（如 <code>doctor, babysitter, receptionist</code>，可用分类器批量筛出），减掉其在偏见轴 $g$ 上的投影，使之严格落在无偏轴 $g_\perp$ 上：
+        $$e_w^{\text{bias}} = \frac{e_w \cdot g}{\|g\|_2^2} g, \qquad e_w^{\text{debiased}} = e_w - e_w^{\text{bias}}$$</p>
+        <p style="margin:6px 0;"><strong>第 3 步 · 均衡（Equalize）</strong>：仅中和还不够——若 <code>grandmother</code> 仍比 <code>grandfather</code> 更靠近无偏轴上的 <code>babysitter</code>，模型仍会偏心！对每一组<strong>本质含性别</strong>的定义词对（如 <code>grandmother/grandfather</code>、<code>girl/boy</code>、<code>actress/actor</code>），将它们对称移到距无偏轴 $g_\perp$ <strong>完全等距</strong>的一对点上：
+        $$\mu = \frac{e_{w_1} + e_{w_2}}{2}, \quad \mu_\perp = \mu - \mu_B, \quad e_{w_k}^{\text{eq}} = \mu_\perp + \sqrt{\bigl|1 - \|\mu_\perp\|_2^2\bigr|}\,\frac{e_{w_k B} - \mu_B}{\|e_{w_k B} - \mu_B\|_2}$$</p>
+      </div>
+
+      <!-- LAB 5: 三步词嵌入除偏几何交互模拟器 -->
+      <div class="lab" id="lab-debias">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">词嵌入三步除偏几何模拟器（Identify → Neutralize → Equalize）</h4>
+            <p class="lab-sub">依次点击下方 4 个阶段按钮，亲眼观察 <code>doctor</code>、<code>babysitter</code> 如何沿虚线投影归零到无偏轴 $g_\perp$，以及 <code>grandmother / grandfather</code> 如何在第 3 步被拉到与 <code>babysitter</code> <strong>严格等距</strong>！</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <button class="btn" id="w5-s0">0. 原始有偏空间</button>
+            <button class="btn" id="w5-s1">1. 识别偏见轴 g</button>
+            <button class="btn" id="w5-s2">2. 中和职业词 (Neutralize)</button>
+            <button class="btn primary" id="w5-s3">3. 均衡性别对 (Equalize) ✓</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-debias" width="760" height="315"></canvas>
+            <div class="canvas-cap" id="w5-cap">横轴 = 性别偏见方向 g（女 ←→ 男）；纵轴 = 299 维无偏语义子空间 g_⊥；观察右侧 distance(babysitter, grandmother) vs distance(babysitter, grandfather) 的实时收敛！</div>
+          </div>
+          <div class="readout-row" id="w5-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 词嵌入中和（Neutralize）正交投影手算</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          在简化的二维语义平面中，单位性别偏见方向为 $g = [1, 0]^T$（水平轴），职业词 <code>receptionist</code> 的原始有偏向量为 $e = [0.6, 0.8]^T$。执行第 2 步<strong>中和操作</strong> $e^{\text{debiased}} = e - \dfrac{e \cdot g}{\|g\|_2^2} g$ 后，除偏后的二维坐标 $[x', y']^T$ 分别是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">中和后横坐标 $x' =$ <input type="text" id="in-ex5-x" placeholder="整数/小数"></label>
+          <label class="ex-field">中和后纵坐标 $y' =$ <input type="text" id="in-ex5-y" placeholder="小数"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: 全章综合挑战 & 速查表
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 全章综合贯通</p>
+        <h2>全章综合挑战 &amp; 词嵌入核心公式速查表</h2>
+      </div>
+
+      <!-- Exercise 6 -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 除偏均衡、t-SNE 与迁移学习全景辨析</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          综合评估以下关于词嵌入实践的论断，哪一项<strong>全部正确</strong>？
+        </p>
+        <div class="ex-choices" id="ch-ex6">
+          <button type="button" class="ex-choice" data-val="0">A. 除偏第 2 步「中和」应当应用于词表里的每一个词，包括 <code>grandmother</code> 和 <code>grandfather</code></button>
+          <button type="button" class="ex-choice" data-val="1">B. 只要 300 维词嵌入满足平行四边形类比，经 t-SNE 降到 2D 后必定永远保持严格平行四边形</button>
+          <button type="button" class="ex-choice" data-val="2">C. 除偏第 3 步「均衡」将 <code>grandmother/grandfather</code> 等性别定义词对移至距无偏轴等距处，确保它们与 <code>babysitter</code> 等中和词等距；预训练词嵌入在下游标注数据较少时收益最大；t-SNE 非线性降维可能破坏 2D 平行四边形外观</button>
+          <button type="button" class="ex-choice" data-val="3">D. 在 Keras/PyTorch 中计算词嵌入 $E \cdot O_j$ 时，必须显式构造 10,000 维 One-Hot 向量做完整矩阵乘法</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>第五门课第 2 周词嵌入核心公式与算法速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>主题 / 算法</th><th>核心公式</th><th>工程与几何洞见</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>嵌入查表 &amp; 类比</td><td>$e_j = E O_j$；$\arg\max_w \text{CosSim}(e_w, e_c - e_a + e_b)$</td><td>工程用查表层；t-SNE 降维不保平行四边形</td></tr>
+            <tr><td>Skip-Gram + 负采样</td><td>$P(y=1|c,t)=\sigma(\theta_t^T e_c)$；$P(w_i) \propto f(w_i)^{3/4}$</td><td>每步只更新 $K+1$ 个二分类器，避开全词表 Softmax</td></tr>
+            <tr><td>GloVe</td><td>$\sum f(X_{ij})(\theta_i^T e_j + b_i + b_j' - \log X_{ij})^2$</td><td>全局共现统计，$f(0)=0$，对称平均 $e_w^{(\text{final})}=\frac{e_w+\theta_w}{2}$</td></tr>
+            <tr><td>情感分类</td><td>词嵌入 + 多对一 RNN</td><td>克服词向量平均的否定词序盲区，且泛化至未见近义词</td></tr>
+            <tr><td>三步除偏</td><td>识别 $g$ → 中和 $e - \text{proj}_g(e)$ → 均衡性别词对</td><td>仅中和非定义词，再对定义词对做等距均衡</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第五门课 · 第二周《自然语言处理与词嵌入》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 595–638 页（§2.1–§2.10）编写。</p>
+        <p style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="../c5w1/">← 上一章：C5W1 循环序列模型</a>
+          <a class="btn primary" href="../c5w3/">进入最终章：C5W3《序列模型和注意力机制》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

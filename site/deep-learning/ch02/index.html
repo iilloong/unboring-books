@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 周：神经网络的编程基础 · Deeplearning 交互实验课本</title>
+<meta name="description" content="第一门课第 2 周完整交互式教材：二分类张量、逻辑回归、交叉熵与最大似然证明、梯度下降、计算图反向传播、向量化与 NumPy 广播机制，内置 6 个活实验沙盒与 6 道实算习题。">
+<link rel="stylesheet" href="../lib/textbook.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    packages: { '[-]': ['noerrors', 'noundefined'] }
+  },
+  svg: { fontCache: 'global', mtextInheritFont: true },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../lib/mathjax.js"></script>
+</head>
+<body>
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <a class="back-link" href="../">← 返回全书 5 门课目录</a>
+      <a class="back-link" href="../ch01/">← 上一章：第 1 周 深度学习引言</a>
+      <a class="back-link" href="../ch03/" style="color:var(--blue);">下一章：第 3 周 浅层神经网络 →</a>
+      <div>
+        <p class="sb-title">神经网络的编程基础</p>
+        <p class="sb-sub">Course 1 · Week 2 · §2.1–§2.18</p>
+      </div>
+
+      <nav aria-label="章节目录">
+        <ul class="toc-list" id="toc-list">
+          <li><a href="#m1"><span class="toc-num">01</span>二分类与图像张量符号（§2.1）</a></li>
+          <li><a href="#m2"><span class="toc-num">02</span>逻辑回归与 Sigmoid（§2.2）</a></li>
+          <li><a href="#m3"><span class="toc-num">03</span>损失、凸性与 MLE 证明（§2.3/2.18）</a></li>
+          <li><a href="#m4"><span class="toc-num">04</span>梯度下降与导数斜率（§2.4–2.6）</a></li>
+          <li><a href="#m5"><span class="toc-num">05</span>计算图与反向传播（§2.7–2.9）</a></li>
+          <li><a href="#m6"><span class="toc-num">06</span>全向量化与 SIMD 加速（§2.10–2.14）</a></li>
+          <li><a href="#m7"><span class="toc-num">07</span>广播机制与 Rank-1 排雷（§2.15–2.17）</a></li>
+          <li><a href="#m8"><span class="toc-num">08</span>全章综合测验与公式速查</a></li>
+        </ul>
+      </nav>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章实算习题掌握度</div>
+          <span id="mastery-count">0 / 6</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Textbook Content ==================== -->
+  <main class="article">
+    <header class="chapter-hero">
+      <div class="hero-eyebrow">COURSE 01 · WEEK 02 · 对应原书 p.30–89（18 节全涵盖）</div>
+      <h1>神经网络的编程基础</h1>
+      <p class="en-title">Basics of Neural Network Programming — Logistic Regression as a Single-Layer Neural Network</p>
+      <p class="lead">
+        这一章用最简洁的<strong>逻辑回归</strong>作为解剖样本，把现代深度学习最核心的两套工程与数学骨架彻底讲透：一是<strong>前向传播 + 反向传播</strong>的链式求导组织方式，二是彻底消灭显式 <code>for</code> 循环的<strong>矩阵向量化与广播编程</strong>。你可以一边读严谨推导，一边在 6 个交互实验沙盒里亲手拖参数、点步进、做微扰验证。
+      </p>
+      <div class="hero-stats">
+        <span class="hero-stat">覆盖 <b>§2.1–§2.18</b> 全部 18 节</span>
+        <span class="hero-stat"><b>6</b> 个可动手交互实验</span>
+        <span class="hero-stat"><b>6</b> 道自动判题实算练习</span>
+        <span class="hero-stat">本地 <b>MathJax</b> 矢量公式</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MODULE 1: §2.1 二分类、图像张量与符号体系
+    ================================================================= -->
+    <section class="mod" id="m1">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 01 · 对应原书 §2.1（p.30–34）</p>
+        <h2>二分类问题、图像张量展平与全书符号体系</h2>
+      </div>
+
+      <p>
+        神经网络的训练计算天然分为两个对称阶段：先从左到右执行<strong>前向传播（Forward Propagation）</strong>计算预测值与代价，再从右到左执行<strong>反向传播（Backward Propagation）</strong>计算各参数梯度。同时，在大规模数据集上我们必须避免显式 <code>for</code> 循环逐个遍历样本。本章借“识别一张图片里是不是猫”的<strong>二分类（Binary Classification）</strong>任务，建立贯穿整本深度学习教材的统一符号与编程范式。
+      </p>
+
+      <h3>1.1 一张彩色图片如何变成特征向量 $x$？</h3>
+      <p>
+        计算机以三个独立的像素强度矩阵存储一张 RGB 彩色图像，分别对应<strong>红（R）、绿（G）、蓝（B）</strong>三个颜色通道（每个像素强度取值 $0\sim 255$）。若图片分辨率为 $64 \times 64$ 像素，则共有三个 $64\times 64$ 矩阵。为了输入分类器，我们依次取出所有红色像素、绿色像素与蓝色像素，按顺序“拉直”拼接成一个单一列向量 $x$：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">特征向量维度计算</span>
+        $$n_x = 64 \times 64 \times 3 = 12{,}288, \qquad x \in \mathbb{R}^{n_x \times 1}$$
+        <p class="eq-note">原书第 31 页为了便于手绘示意，先用 $5 \times 4 \times 3 = 60$ 维的小矩阵展示展平过程；真实猫图输入通常为 $64\times 64\times 3 = 12{,}288$ 维。</p>
+      </div>
+
+      <h3>1.2 为什么要把 $m$ 个样本按「列」而不是按「行」堆叠？</h3>
+      <p>
+        面对由 $m$ 个样本组成的训练集 $\{(x^{(1)}, y^{(1)}), (x^{(2)}, y^{(2)}), \dots, (x^{(m)}, y^{(m)})\}$（其中上标 $(i)$ 表示第 $i$ 个样本，标签 $y^{(i)} \in \{0, 1\}$），我们把每个样本列向量 $x^{(i)}$ <strong>横向并排作为矩阵的列</strong>，构成输入矩阵 $X$；同样把标签排成一行，构成输出矩阵 $Y$：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">全书核心矩阵堆叠约定（列堆叠）</span>
+        $$X = \begin{bmatrix} \vert & \vert & & \vert \\ x^{(1)} & x^{(2)} & \cdots & x^{(m)} \\ \vert & \vert & & \vert \end{bmatrix} \in \mathbb{R}^{n_x \times m}, \qquad Y = \begin{bmatrix} y^{(1)} & y^{(2)} & \cdots & y^{(m)} \end{bmatrix} \in \mathbb{R}^{1 \times m}$$
+        <p class="eq-note">在 NumPy 中可直接用 <code>X.shape == (n_x, m)</code> 和 <code>Y.shape == (1, m)</code> 校验。相比传统机器学习教材常见的“按行堆叠” $(m, n_x)$，按列堆叠让深层神经网络每一层的矩阵乘法 $Z^{[l]} = W^{[l]} A^{[l-1]} + b^{[l]}$ 保持高度一致、极少需要额外转置。</p>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>符号</th><th>含义</th><th>NumPy 形状</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$x,\; n_x$（简记 $n$）</td><td>单个输入特征列向量及其特征维数</td><td><code>(n_x, 1)</code></td></tr>
+            <tr><td>$y$</td><td>单个样本的真实二分类标签（$1=$ 猫，$0=$ 非猫）</td><td>标量 $\in\{0,1\}$</td></tr>
+            <tr><td>$(x^{(i)}, y^{(i)})$</td><td>第 $i$ 组训练样本（圆括号上标表样本序号，非幂次）</td><td>—</td></tr>
+            <tr><td>$m,\; m_{\text{train}},\; m_{\text{test}}$</td><td>训练集 / 测试集样本总数</td><td>正整数</td></tr>
+            <tr><td>$X$</td><td>全部训练输入按列堆叠而成的特征矩阵</td><td><code>(n_x, m)</code></td></tr>
+            <tr><td>$Y$</td><td>全部训练标签横向堆叠而成的行矩阵</td><td><code>(1, m)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LAB 1A: 图像 RGB 通道展平 & 样本列堆叠实验 -->
+      <div class="lab" id="lab-tensor">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1A</span>
+            <h4 class="lab-title">RGB 图像张量展平 &amp; 样本矩阵列堆叠解剖器</h4>
+            <p class="lab-sub">悬停或点击左侧 5×4 像素矩阵，观察单个像素如何映射到列向量 $x^{(i)}$ 的 R/G/B 槽位，并调节样本数 $m$ 查看 $X, Y$ 形状。</p>
+          </div>
+          <div class="lab-tabs" id="tensor-mode">
+            <button class="lab-tab active" data-val="5x4">原书示意 5×4×3</button>
+            <button class="lab-tab" data-val="64x64">真实猫图 64×64×3</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">训练样本数 $m$：<input type="range" id="tensor-m" min="3" max="200" value="12"><output id="tensor-m-val">12</output></label>
+            <label class="ctrl">当前查看样本 $i$：<input type="range" id="tensor-i" min="1" max="12" value="1"><output id="tensor-i-val">1</output></label>
+            <button class="btn" id="tensor-rand">随机换一张像素图</button>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-tensor" width="760" height="270"></canvas>
+            <div class="canvas-cap" id="tensor-cap">提示：将鼠标移到或点击左侧 5×4 网格任意像素，高亮它在列向量 x 中的 R、G、B 三个精确索引位置。</div>
+          </div>
+          <div class="readout-row" id="tensor-metrics"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 2: §2.2 逻辑回归与 Sigmoid 激活函数
+    ================================================================= -->
+    <section class="mod" id="m2">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 02 · 对应原书 §2.2（p.35–36）</p>
+        <h2>逻辑回归假设函数与 Sigmoid 压缩映射</h2>
+      </div>
+
+      <p>
+        给定输入特征向量 $x \in \mathbb{R}^{n_x}$，我们希望模型输出一个预测值 $\hat{y}$，表示在已知 $x$ 的条件下样本属于正类（猫）的估计概率：$\hat{y} = P(y = 1 \mid x)$，因此必须满足 $0 \le \hat{y} \le 1$。
+      </p>
+      <p>
+        若直接套用线性回归 $z = w^T x + b$（其中权重向量 $w \in \mathbb{R}^{n_x}$，偏置 $b \in \mathbb{R}$），线性组合的值域为 $(-\infty, +\infty)$，可能远大于 $1$ 或为负数，无法解释为概率。于是我们在外面套一层光滑的单调非线性函数——<strong>Sigmoid 函数 $\sigma(z)$</strong>：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">逻辑回归前向预测公式</span>
+        $$z = w^T x + b, \qquad \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
+        <p class="eq-note">
+          检查三个关键极限：当 $z \to +\infty$ 时，$e^{-z} \to 0 \implies \sigma(z) \to 1$；当 $z \to -\infty$ 时，$e^{-z} \to +\infty \implies \sigma(z) \to 0$；当 $z = 0$ 时，$\sigma(0) = 0.5$，恰好构成二分类的决策边界 $w^T x + b = 0$。
+        </p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">符号惯例：为什么把 $w$ 和 $b$ 分开，而不用增广向量 $\theta$？</div>
+        <p>
+          早期机器学习课程常人为添加常数特征 $x_0 = 1$，将 $b$ 吸收为 $\theta_0$ 写成 $\sigma(\theta^T x)$。但在深度学习中，<strong>保持权重矩阵 $W$ 与偏置项 $b$ 分离</strong>会让多层前向传播、正则化（通常只惩罚 $W$ 而不惩罚 $b$）和反向传播的代码实现都清晰得多。
+        </p>
+      </div>
+
+      <!-- LAB 1B: 逻辑回归二维决策边界 & Sigmoid 饱和区实验室 -->
+      <div class="lab" id="lab-sigmoid">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 1B</span>
+            <h4 class="lab-title">逻辑回归二维决策边界 &amp; Sigmoid 曲线联动实验室</h4>
+            <p class="lab-sub">拖动 $w_1, w_2, b$ 滑块实时移动决策边界 $w_1 x_1 + w_2 x_2 + b = 0$；<strong>点击左侧坐标系空白处可新增样本点</strong>，同步观察右侧每个样本在 Sigmoid 曲线上的落点与梯度饱和现象。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">$w_1$：<input type="range" id="sig-w1" min="-5" max="5" step="0.1" value="1.6"><output id="sig-w1-v">1.6</output></label>
+            <label class="ctrl">$w_2$：<input type="range" id="sig-w2" min="-5" max="5" step="0.1" value="1.4"><output id="sig-w2-v">1.4</output></label>
+            <label class="ctrl">$b$：<input type="range" id="sig-b" min="-5" max="5" step="0.1" value="-0.3"><output id="sig-b-v">-0.3</output></label>
+            <button class="btn" id="sig-p-good">理想边界</button>
+            <button class="btn" id="sig-p-flip">边界反转</button>
+            <button class="btn amber" id="sig-p-sat">大权重饱和区</button>
+            <button class="btn" id="sig-add-mode">点击加点：正类 y=1</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-boundary" width="380" height="300"></canvas>
+              <div class="canvas-cap">特征平面 $(x_1, x_2)$：蓝底 $P(y=1)\!>\!0.5$，红底 $P(y=1)\!<\!0.5$，黑线为 $z=0$ 边界。</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-sigmoid" width="380" height="300"></canvas>
+              <div class="canvas-cap">Sigmoid $\sigma(z)$（蓝）与导数 $\sigma'(z)$（橙虚线）：观察大 $|z|$ 区域的梯度趋近于 0。</div>
+            </div>
+          </div>
+          <div class="readout-row" id="sig-metrics"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 3: §2.3 & §2.18 损失函数、代价函数与最大似然证明
+    ================================================================= -->
+    <section class="mod" id="m3">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 03 · 对应原书 §2.3 &amp; §2.18（p.37–38, p.86–89）</p>
+        <h2>损失函数、代价函数、凸性陷阱与最大似然推导</h2>
+      </div>
+
+      <p>
+        为了从 $m$ 个训练样本中学出最优参数 $(w, b)$，我们需要一把衡量“预测 $\hat{y}^{(i)}$ 离真实标签 $y^{(i)}$ 有多远”的尺子。必须严格区分两个概念：
+      </p>
+      <ul>
+        <li><strong>损失函数（Loss Function）$\mathcal{L}(\hat{y}, y)$</strong>：定义在<strong>单个训练样本</strong>上，衡量某一条样本的预测好坏；</li>
+        <li><strong>代价函数（Cost Function）$J(w, b)$</strong>：定义在<strong>整个训练集（$m$ 个样本）</strong>上，是全部样本损失的算术平均，用于衡量参数 $(w, b)$ 的整体表现。</li>
+      </ul>
+
+      <div class="eq-box">
+        <span class="eq-label">二元交叉熵损失函数与逻辑回归代价函数</span>
+        $$\mathcal{L}(\hat{y}, y) = -\Bigl(y \log \hat{y} + (1 - y)\log(1 - \hat{y})\Bigr)$$
+        $$J(w, b) = \frac{1}{m}\sum_{i=1}^{m} \mathcal{L}\bigl(\hat{y}^{(i)}, y^{(i)}\bigr) = -\frac{1}{m}\sum_{i=1}^{m}\Bigl[y^{(i)}\log \hat{y}^{(i)} + (1 - y^{(i)})\log(1 - \hat{y}^{(i)})\Bigr]$$
+        <p class="eq-note">
+          <strong>直觉验证</strong>：① 当 $y = 1$ 时，$\mathcal{L} = -\log \hat{y}$。要让损失趋近 $0$，必须让 $\hat{y}$ 尽可能大（逼近 $1$）；若模型自信地误判 $\hat{y} \to 0$，惩罚 $-\log\hat{y} \to +\infty$。② 当 $y = 0$ 时，$\mathcal{L} = -\log(1-\hat{y})$。要让损失小，必须让 $\hat{y}$ 尽可能小（逼近 $0$）。
+        </p>
+      </div>
+
+      <h3>3.1 为什么逻辑回归不能用均方误差（MSE）？</h3>
+      <p>
+        在线性回归中，均方误差 $\frac{1}{2}(\hat{y} - y)^2$ 对参数是漂亮的二次凸碗。但在逻辑回归中，$\hat{y} = \sigma(w^T x + b)$ 嵌套了非线性 Sigmoid 函数，此时平方误差构成的代价曲面 $J_{\text{MSE}}(w, b)$ 会变成<strong>非凸曲面（Non-convex）</strong>——存在平坦的高原区和多个局部极小值，梯度下降极易被困在半路。而二元交叉熵与 Sigmoid 组合后恰好保持<strong>严格凸性</strong>，保证了无论从哪一点出发，梯度下降都能滑向唯一的全局最优解。
+      </p>
+
+      <!-- Collapsible Rigorous Proof from §2.18 -->
+      <details class="proof" open>
+        <summary>§2.18 选修严谨证明：为什么逻辑回归损失恰好长成交叉熵形式？（最大似然估计 MLE）</summary>
+        <div class="proof-body">
+          <p><strong>第一步：合并单样本条件概率。</strong>由 $\hat{y} = P(y=1\mid x)$ 及 $1-\hat{y} = P(y=0\mid x)$，由于 $y \in \{0, 1\}$ 只有两种取值，可将两条分支压缩成同一个伯努利概率表达式：</p>
+          $$p(y \mid x) = \hat{y}^{\,y}(1 - \hat{y})^{1-y}$$
+          <p>验证：当 $y=1$ 时指数 $1-y=0$，得 $p(y=1\mid x) = \hat{y}^1 \cdot 1 = \hat{y}$；当 $y=0$ 时得 $p(y=0\mid x) = 1 \cdot (1-\hat{y})^1 = 1-\hat{y}$。</p>
+          <p><strong>第二步：取单调递增的 $\log$。</strong>最大化概率 $p(y\mid x)$ 等价于最大化其对数似然：</p>
+          $$\log p(y\mid x) = y\log\hat{y} + (1-y)\log(1-\hat{y}) = -\mathcal{L}(\hat{y}, y)$$
+          <p>由于优化习惯是<strong>最小化</strong>损失，加上负号即得单样本损失函数 $\mathcal{L}(\hat{y}, y)$。</p>
+          <p><strong>第三步：扩展至 $m$ 个独立同分布（i.i.d.）样本。</strong>整个训练集标签同时出现的联合概率为各样本概率连乘：</p>
+          $$P(\text{labels in training set}) = \prod_{i=1}^{m} p\bigl(y^{(i)} \mid x^{(i)}\bigr)$$
+          <p>两边取对数把连乘化为连加：$\sum_{i=1}^{m}\log p(y^{(i)}\mid x^{(i)}) = -\sum_{i=1}^{m}\mathcal{L}(\hat{y}^{(i)}, y^{(i)})$。在统计学中，选择使该联合概率最大的参数称为<strong>最大似然估计（Maximum Likelihood Estimation, MLE）</strong>；去掉负号并乘以常数缩放因子 $\frac{1}{m}$，最大化似然就完全等价于最小化代价函数 $J(w, b)$！</p>
+        </div>
+      </details>
+
+      <!-- LAB 2: MSE 非凸陷阱 vs 交叉熵凸曲面滚球对比 -->
+      <div class="lab" id="lab-convex">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 2</span>
+            <h4 class="lab-title">MSE 非凸高原陷阱 vs 交叉熵严格凸碗滚球实验室</h4>
+            <p class="lab-sub">左侧拖拽预测概率 $\hat{y}$ 对比单样本惩罚陡峭度；右侧<strong>点击任意横坐标 $w_0$ 投放滚球</strong>，亲眼对比同一套样本下 MSE（非凸卡死）与交叉熵（直达全局最优）的梯度下降轨迹。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <div class="lab-tabs" id="loss-y-tabs">
+              <button class="lab-tab active" data-y="1">单样本标签 y = 1</button>
+              <button class="lab-tab" data-y="0">单样本标签 y = 0</button>
+            </div>
+            <label class="ctrl">探针 $\hat{y}$：<input type="range" id="loss-yhat" min="0.02" max="0.98" step="0.01" value="0.15"><output id="loss-yhat-v">0.15</output></label>
+            <button class="btn primary" id="convex-drop">在错侧 w₀ = -3.8 投放对比滚球</button>
+            <button class="btn" id="convex-step">单步下降</button>
+          </div>
+          <div class="lab-grid-2">
+            <div class="canvas-frame">
+              <canvas id="cv-loss-cmp" width="380" height="275"></canvas>
+              <div class="canvas-cap">单样本损失：自信预测错误时，交叉熵（蓝）惩罚冲向 $+\infty$，MSE（红）反而趋于平缓。</div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-convex-bowl" width="380" height="275"></canvas>
+              <div class="canvas-cap">点击画布选起点 $w_0$：MSE 曲面（红）在左侧平坦卡死，交叉熵曲面（蓝）一路滚向全局极小值。</div>
+            </div>
+          </div>
+          <div class="readout-row" id="convex-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 1 -->
+      <div class="exercise" data-ex="ex1">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 01 / 06 · 交叉熵单样本损失</span>
+          <span class="ex-status" id="st-ex1">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          假设某张图片真实标签为 $y = 1$（是猫），模型预测 $\hat{y} = 0.2$（严重低估）。请用自然对数 $\ln$ 计算该样本的交叉熵损失 $\mathcal{L}(\hat{y}, y) = -\ln(0.2)$（保留两位小数，提示：$\ln(5) \approx 1.609$）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$\mathcal{L}(0.2, 1) =$ <input type="text" id="in-ex1" placeholder="例如 1.61"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex1">验证答案</button>
+          <button class="btn" data-hint="ex1">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex1"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 4: §2.4–2.6 梯度下降与导数的直观本质
+    ================================================================= -->
+    <section class="mod" id="m4">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 04 · 对应原书 §2.4–§2.6（p.39–47）</p>
+        <h2>梯度下降法与微积分导数的直观本质</h2>
+      </div>
+
+      <p>
+        既然逻辑回归的代价函数 $J(w, b)$ 像一只向上开口的光滑凸碗，<strong>梯度下降（Gradient Descent）</strong>的策略异常直观：从任意初始点 $(w, b)$ 出发，反复朝当前位置<strong>最陡的下坡方向</strong>迈出一步，直到逼近碗底全局最优解。
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">梯度下降同步更新规则（单参数与双参数）</span>
+        $$w := w - \alpha \frac{\partial J(w, b)}{\partial w}, \qquad b := b - \alpha \frac{\partial J(w, b)}{\partial b}$$
+        <p class="eq-note">
+          其中 <code>:=</code> 表示迭代更新，$\alpha > 0$ 是<strong>学习率（Learning Rate）</strong>，控制每一步的步长。当函数仅有一个自变量时导数记作 $d$（如 $\frac{dJ}{dw}$）；含两个以上参数时用偏导符号 $\partial$（读作 round），代码中习惯分别简记为 <code>dw</code> 与 <code>db</code>。
+        </p>
+      </div>
+
+      <h3>4.1 为什么减号自动保证“两边都往碗底走”？</h3>
+      <ul>
+        <li>若当前处于碗底<strong>右侧</strong>，切线向右上方倾斜，斜率 $\frac{dJ}{dw} > 0$，于是 $w - \alpha(\text{正数})$ 使 $w$ <strong>向左减小</strong>，靠近碗底；</li>
+        <li>若当前处于碗底<strong>左侧</strong>，切线向右下方倾斜，斜率 $\frac{dJ}{dw} < 0$，于是 $w - \alpha(\text{负数})$ 使 $w$ <strong>向右增大</strong>，同样靠近碗底。</li>
+      </ul>
+
+      <h3>4.2 导数并不可怕：就是微小增量下的“高除以宽”（§2.5–2.6）</h3>
+      <p>
+        吴恩达在 §2.5–§2.6 用“向右轻推 $\Delta a = 0.001$”这一极其友好的几何视角拆解导数：导数就是曲线在某一点处切线小三角形的<strong>高度变化除以宽度变化</strong>（正式定义取 $\Delta a \to 0$ 的极限）。原书给出了 4 个必须形成肌肉记忆的典型例子：
+      </p>
+
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>函数 $f(a)$</th><th>导数公式 $f'(a)$</th><th>在 $a = 2$ 处推 $+0.001$ 的变化</th><th>几何特征</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$f(a) = 3a$</td><td>$3$</td><td>$6 \to 6.003$（增幅 $3\times$）</td><td>直线，处处斜率恒定为 $3$（$a=5$ 处亦然）</td></tr>
+            <tr><td>$f(a) = a^2$</td><td>$2a$</td><td>$4 \to 4.004$（斜率 $4$；在 $a=5$ 处斜率 $10$）</td><td>曲线，位置越靠右斜率越陡</td></tr>
+            <tr><td>$f(a) = a^3$</td><td>$3a^2$</td><td>$8 \to 8.012$（斜率 $3\times 2^2 = 12$）</td><td>更陡峭的幂函数增长</td></tr>
+            <tr><td>$f(a) = \ln a$</td><td>$\frac{1}{a}$</td><td>$0.69315 \to 0.69365$（增 $0.0005$，斜率 $\frac{1}{2}$）</td><td>随 $a$ 增大斜率逐渐变平缓</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LAB 3: 梯度下降学习率实验室 + 导数微扰切线显微镜 -->
+      <div class="lab" id="lab-gd">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 3</span>
+            <h4 class="lab-title">梯度下降学习率 $\alpha$ 沙盒 &amp; 导数切线微扰显微镜</h4>
+            <p class="lab-sub">在两个标签页间切换：亲自测试 $\alpha$ 过小/适中/震荡/发散的动态轨迹，或用 $\Delta a = 0.001$ 验证原书 4 个经典导数公式。</p>
+          </div>
+          <div class="lab-tabs" id="gd-tabs">
+            <button class="lab-tab active" data-tab="gd">A. 梯度下降与学习率 $\alpha$</button>
+            <button class="lab-tab" data-tab="deriv">B. 4 大函数微扰切线</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Tab A -->
+          <div id="gd-pane-gd">
+            <div class="lab-controls">
+              <label class="ctrl">学习率 $\alpha$：<input type="range" id="gd-alpha" min="0.02" max="1.15" step="0.01" value="0.22"><output id="gd-alpha-v">0.22</output></label>
+              <button class="btn primary" id="gd-step">单步迭代</button>
+              <button class="btn green" id="gd-play">连续运行</button>
+              <button class="btn" id="gd-reset">重置起点</button>
+              <button class="btn" data-gda="0.04">过小 0.04</button>
+              <button class="btn" data-gda="0.25">稳健 0.25</button>
+              <button class="btn amber" data-gda="0.92">剧烈震荡 0.92</button>
+              <button class="btn" style="color:var(--red);border-color:var(--red-bd);" data-gda="1.08">发散爆炸 1.08</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-gd" width="760" height="295"></canvas>
+              <div class="canvas-cap">曲线 $J(w) = (w - 1.5)^2 + 0.4$（最小值在 $w^* = 1.5$）：点击画布任意位置重设起点 $w_0$，观察切线三角形与每步跳跃方向。</div>
+            </div>
+            <div class="readout-row" id="gd-metrics"></div>
+          </div>
+
+          <!-- Tab B -->
+          <div id="gd-pane-deriv" style="display:none;">
+            <div class="lab-controls">
+              <div class="lab-tabs" id="deriv-fn-tabs">
+                <button class="lab-tab active" data-fn="lin">$3a$</button>
+                <button class="lab-tab" data-fn="sq">$a^2$</button>
+                <button class="lab-tab" data-fn="cube">$a^3$</button>
+                <button class="lab-tab" data-fn="ln">$\ln a$</button>
+              </div>
+              <label class="ctrl">探测点 $a$：<input type="range" id="deriv-a" min="0.5" max="5" step="0.1" value="2.0"><output id="deriv-a-v">2.0</output></label>
+              <button class="btn" data-da="2.0">设为原书 a=2</button>
+              <button class="btn" data-da="5.0">设为原书 a=5</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-deriv" width="760" height="275"></canvas>
+              <div class="canvas-cap">放大对比数值微扰 $\frac{f(a+0.001)-f(a)}{0.001}$ 与解析导数 $f'(a)$ 的一致性。</div>
+            </div>
+            <div class="readout-row" id="deriv-metrics"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise" data-ex="ex2">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 02 / 06 · 单步梯度下降更新</span>
+          <span class="ex-status" id="st-ex2">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          已知某时刻参数 $w = 4.0$，当前代价函数对 $w$ 的导数 $\frac{dJ}{dw} = 5.0$，学习率 $\alpha = 0.2$。执行一次梯度下降 $w := w - \alpha \frac{dJ}{dw}$ 后，新的 $w$ 是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$w_{\text{new}} =$ <input type="text" id="in-ex2" placeholder="输入数值"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex2">验证答案</button>
+          <button class="btn" data-hint="ex2">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 5: §2.7–2.9 计算图与反向传播链式法则
+    ================================================================= -->
+    <section class="mod" id="m5">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 05 · 对应原书 §2.7–§2.9（p.48–57）</p>
+        <h2>计算图、链式法则与逻辑回归反向传播</h2>
+      </div>
+
+      <p>
+        为什么深度神经网络的计算总要拆成“先从左到右前向算输出、再从右到左反向算梯度”？<strong>计算图（Computation Graph）</strong>把复合函数拆解成一连串简单基本运算节点，使每一次反向微积分都可以<strong>复用下游已经算好的梯度</strong>，避免了灾难性的重复计算。
+      </p>
+
+      <h3>5.1 热身解剖：$J(a, b, c) = 3(a + bc)$ 的前向与反向（§2.7–2.8）</h3>
+      <p>
+        引入两个中间节点 $u = bc$ 与 $v = a + u$，最终输出 $J = 3v$。原书取 $a = 5,\; b = 3,\; c = 2$，从左到右前向一步步算出 $u = 6,\; v = 11,\; J = 33$。反向求导时，遵循吴恩达的编程命名惯例——用 <code>dvar</code> 代表最终目标 $J$ 对变量 <code>var</code> 的导数 $\frac{dJ}{d\text{var}}$——从右到左应用链式法则：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">从右向左逐步复用链式法则（在 $a=5, b=3, c=2$ 处）</span>
+        $$dv = \frac{dJ}{dv} = 3 \quad\Longrightarrow\quad da = \frac{dJ}{dv}\frac{dv}{da} = 3 \times 1 = 3, \qquad du = \frac{dJ}{dv}\frac{dv}{du} = 3 \times 1 = 3$$
+        $$db = \frac{dJ}{du}\frac{du}{db} = du \cdot c = 3 \times 2 = 6, \qquad dc = \frac{dJ}{du}\frac{du}{dc} = du \cdot b = 3 \times 3 = 9$$
+        <p class="eq-note">直觉检验：若将 $b$ 从 $3$ 微增至 $3.001$，则 $u$ 增至 $6.002$（$2\times$），$v$ 增至 $11.002$，$J$ 增至 $33.006$（净增 $6\times 0.001$），精准印证 $db = 6$！</p>
+      </div>
+
+      <h3>5.2 单个样本的逻辑回归反向传播：著名的约分奇迹（§2.9）</h3>
+      <p>
+        现在把同样的计算图套到两个特征 $(x_1, x_2)$ 的单样本逻辑回归上：前向依次计算 $z = w_1 x_1 + w_2 x_2 + b \longrightarrow a = \sigma(z) \longrightarrow \mathcal{L}(a, y) = -\bigl(y\ln a + (1-y)\ln(1-a)\bigr)$。反向传播时，最令人拍案叫绝的一步发生在 $dz$ 的合并化简：
+      </p>
+
+      <div class="eq-box">
+        <span class="eq-label">逻辑回归反向传播四核心公式（单样本）</span>
+        $$da = \frac{d\mathcal{L}}{da} = -\frac{y}{a} + \frac{1-y}{1-a}, \qquad \frac{da}{dz} = a(1-a)$$
+        $$dz = \frac{d\mathcal{L}}{dz} = da \cdot \frac{da}{dz} = \left(-\frac{y}{a} + \frac{1-y}{1-a}\right)\cdot a(1-a) = -y(1-a) + (1-y)a = \mathbf{a - y}$$
+        $$dw_1 = x_1 \cdot dz, \qquad dw_2 = x_2 \cdot dz, \qquad db = dz$$
+        <p class="eq-note">Sigmoid 导数中的 $a(1-a)$ 与交叉熵导数分母中的 $a$ 和 $(1-a)$ <strong>完美对消</strong>，留下极其干净的误差项 $dz = a - y$！这也是二者在深度学习中被视作“黄金搭档”的深层数学原因。</p>
+      </div>
+
+      <!-- LAB 4: 双模式交互式计算图步进与微扰验证实验室 -->
+      <div class="lab" id="lab-graph">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 4</span>
+            <h4 class="lab-title">交互式计算图：前向 / 反向逐节点步进与微扰验证</h4>
+            <p class="lab-sub">拖动输入参数，逐拍点击“下一步”观看蓝色前向流与红色反向链式法则如何在节点间传递；支持 $+0.001$ 数值微扰即时验算导数。</p>
+          </div>
+          <div class="lab-tabs" id="cg-mode-tabs">
+            <button class="lab-tab active" data-mode="abc">模式 A：原书 $J = 3(a + bc)$</button>
+            <button class="lab-tab" data-mode="lr">模式 B：单样本逻辑回归</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls" id="cg-params-abc">
+            <label class="ctrl">$a$：<input type="range" id="cg-a" min="-5" max="10" step="1" value="5"><output id="cg-a-v">5</output></label>
+            <label class="ctrl">$b$：<input type="range" id="cg-b" min="-5" max="8" step="1" value="3"><output id="cg-b-v">3</output></label>
+            <label class="ctrl">$c$：<input type="range" id="cg-c" min="-5" max="8" step="1" value="2"><output id="cg-c-v">2</output></label>
+            <button class="btn amber" id="cg-bump">微扰验证 b + 0.001</button>
+          </div>
+          <div class="lab-controls" id="cg-params-lr" style="display:none;">
+            <label class="ctrl">$x_1$：<input type="range" id="lr-x1" min="-3" max="3" step="0.5" value="2"><output id="lr-x1-v">2.0</output></label>
+            <label class="ctrl">$w_1$：<input type="range" id="lr-w1" min="-2" max="2" step="0.2" value="0.6"><output id="lr-w1-v">0.6</output></label>
+            <label class="ctrl">$x_2$：<input type="range" id="lr-x2" min="-3" max="3" step="0.5" value="-1"><output id="lr-x2-v">-1.0</output></label>
+            <label class="ctrl">$w_2$：<input type="range" id="lr-w2" min="-2" max="2" step="0.2" value="0.4"><output id="lr-w2-v">0.4</output></label>
+            <label class="ctrl">$b$：<input type="range" id="lr-b" min="-2" max="2" step="0.2" value="0.2"><output id="lr-b-v">0.2</output></label>
+            <button class="btn" id="lr-y-toggle">真实标签 y = 1</button>
+          </div>
+
+          <div class="lab-controls" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" id="cg-prev">← 上一步</button>
+              <button class="btn primary" id="cg-next">下一步 →</button>
+              <button class="btn green" id="cg-all">一键显示全部前后向</button>
+              <button class="btn" id="cg-reset">重置步进</button>
+            </div>
+            <span id="cg-step-label" style="font:600 13px/1.2 var(--font-mono);color:var(--blue);"></span>
+          </div>
+
+          <div class="canvas-frame">
+            <svg id="svg-cg" viewBox="0 0 780 310" aria-label="计算图"></svg>
+            <div class="canvas-cap" id="cg-formula-cap">点击“下一步”开始前向传播与反向传播演示。</div>
+          </div>
+          <div class="callout info" id="cg-bump-out" style="display:none;margin:12px 0 0;"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise" data-ex="ex3">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 03 / 06 · 链式法则与逻辑回归梯度</span>
+          <span class="ex-status" id="st-ex3">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          ① 在计算图 $J = 3(a + bc)$ 中，若改为 $a = 2,\; b = 4,\; c = 5$，则 $dc = \frac{dJ}{dc}$ 等于多少？<br>
+          ② 在单样本逻辑回归中，若输入 $x_1 = 3$、预测值 $a = 0.8$、真实标签 $y = 1$，则 $dz$ 与 $dw_1$ 分别是多少？
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$dc =$ <input type="text" id="in-ex3-dc" placeholder="整数"></label>
+          <label class="ex-field">$dz =$ <input type="text" id="in-ex3-dz" placeholder="如 -0.2"></label>
+          <label class="ex-field">$dw_1 =$ <input type="text" id="in-ex3-dw1" placeholder="如 -0.6"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex3">验证答案</button>
+          <button class="btn" data-hint="ex3">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex3"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 6: §2.10–2.14 从双重循环到全向量化
+    ================================================================= -->
+    <section class="mod" id="m6">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 06 · 对应原书 §2.10–§2.14（p.58–73）</p>
+        <h2>告别双重 <code>for</code> 循环：全向量化逻辑回归与 SIMD 加速</h2>
+      </div>
+
+      <p>
+        将单样本逻辑回归推广到 $m$ 个样本时，全局代价函数和梯度都是各样本的算术平均：$\frac{\partial J}{\partial w_j} = \frac{1}{m}\sum_{i=1}^{m} x_j^{(i)} dz^{(i)}$。如果老老实实按定义写代码，会出现<strong>两层显式 <code>for</code> 循环</strong>：外层遍历 $m$ 个样本，内层遍历 $n_x$ 个特征。在深度学习动辄百万样本、上万维特征的规模下，显式 Python 循环会慢到完全不可接受。
+      </p>
+
+      <h3>6.1 向量化为何能快出 300 倍？（§2.11–2.12）</h3>
+      <p>
+        无论是 CPU 还是 GPU，底层硬件都具备 <strong>SIMD（Single Instruction, Multiple Data，单指令多数据）</strong>并行指令集。调用 <code>np.dot</code>、<code>np.exp</code>、<code>np.log</code>、<code>np.abs</code>、<code>np.maximum(v, 0)</code> 等 NumPy 内置函数时，底层 C/Fortran 库会自动把向量切块送入并行流水线同时运算。在原书第 62 页对两个 <strong>1,000,000 维</strong>随机向量做点积的实测中：
+      </p>
+      <ul>
+        <li><strong>向量化 <code>np.dot(a, b)</code></strong>：约 <strong>1.5 ms</strong>；</li>
+        <li><strong>显式 Python <code>for</code> 循环</strong>：约 <strong>500 ms</strong>（慢了约 <strong>300 倍</strong>——相当于 <strong>1 分钟 vs 5 小时</strong>！）。</li>
+      </ul>
+
+      <h3>6.2 五行全向量化逻辑回归：前向 + 反向一次迭代（§2.13–2.14）</h3>
+      <p>
+        把所有 $m$ 个样本横向堆成 $X \in \mathbb{R}^{n_x \times m}$、$Y \in \mathbb{R}^{1 \times m}$ 后，一次完整梯度下降迭代内的<strong>两层循环可以全部消失</strong>（只需保留最外层迭代步数的循环）：
+      </p>
+
+<pre><code><span class="cm"># 1. 前向传播（同时算出全部 m 个样本的 Z 和激活输出 A）</span>
+Z  = np.<span class="fn">dot</span>(w.T, X) + b           <span class="cm"># (1, n_x) · (n_x, m) + scalar -> (1, m)</span>
+A  = <span class="fn">sigmoid</span>(Z)                    <span class="cm"># (1, m)</span>
+
+<span class="cm"># 2. 反向传播（同时算出全部 m 个样本的梯度并求均值）</span>
+dZ = A - Y                         <span class="cm"># (1, m)</span>
+dw = (<span class="nu">1</span> / m) * np.<span class="fn">dot</span>(X, dZ.T)     <span class="cm"># (n_x, m) · (m, 1) -> (n_x, 1)</span>
+db = (<span class="nu">1</span> / m) * np.<span class="fn">sum</span>(dZ)          <span class="cm"># scalar</span>
+
+<span class="cm"># 3. 同步更新参数</span>
+w  = w - alpha * dw
+b  = b - alpha * db</code></pre>
+
+      <!-- LAB 5: 向量化矩阵维度推演 & SIMD 并行吞吐模拟器 -->
+      <div class="lab" id="lab-vec">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 5</span>
+            <h4 class="lab-title">矩阵维度对齐推演器 &amp; SIMD 向量化加速模拟器</h4>
+            <p class="lab-sub">拖动特征数 $n_x$ 与样本数 $m$，点击 5 条向量化方程中的任意一步，实时看清每个矩阵的几何比例与内维消去规律。</p>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="lab-controls">
+            <label class="ctrl">特征维数 $n_x$：<input type="range" id="vec-nx" min="2" max="10" value="4"><output id="vec-nx-v">4</output></label>
+            <label class="ctrl">样本数 $m$：<input type="range" id="vec-m" min="3" max="16" value="7"><output id="vec-m-v">7</output></label>
+            <div class="lab-tabs" id="vec-eq-tabs">
+              <button class="lab-tab active" data-eq="Z">① Z = wᵀX + b</button>
+              <button class="lab-tab" data-eq="A">② A = σ(Z)</button>
+              <button class="lab-tab" data-eq="dZ">③ dZ = A − Y</button>
+              <button class="lab-tab" data-eq="dw">④ dw = (1/m)XdZᵀ</button>
+              <button class="lab-tab" data-eq="db">⑤ db = (1/m)ΣdZ</button>
+            </div>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="cv-vec" width="760" height="260"></canvas>
+            <div class="canvas-cap" id="vec-cap">矩阵乘法要求“左矩阵的列数 == 右矩阵的行数”，相乘后内维消去、外维保留。</div>
+          </div>
+
+          <div style="margin-top:14px;padding:12px 14px;background:var(--paper);border:1px solid var(--border);border-radius:10px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+              <strong style="font-size:14px;">SIMD 并行 vs 标量 <code>for</code> 循环直观演示</strong>
+              <button class="btn primary" id="simd-run">运行并行吞吐动画</button>
+            </div>
+            <canvas id="cv-simd" width="740" height="118" style="display:block;width:100%;height:auto;border-radius:6px;background:#fff;border:1px solid var(--border);"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exercise" data-ex="ex4">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 04 / 06 · 向量化矩阵维度核对</span>
+          <span class="ex-status" id="st-ex4">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          假设你用 $64\times 64$ 彩色图片训练逻辑回归（$n_x = 12288$），训练集共有 $m = 209$ 张图片。那么向量化计算中 <code>X</code>、<code>dZ</code> 和 <code>dw</code> 的形状（shape）分别是什么？
+        </p>
+        <div class="ex-choices" id="ch-ex4">
+          <button type="button" class="ex-choice" data-val="0">A. <code>X: (209, 12288)</code>，<code>dZ: (209, 1)</code>，<code>dw: (1, 12288)</code></button>
+          <button type="button" class="ex-choice" data-val="1">B. <code>X: (12288, 209)</code>，<code>dZ: (1, 209)</code>，<code>dw: (12288, 1)</code></button>
+          <button type="button" class="ex-choice" data-val="2">C. <code>X: (12288, 209)</code>，<code>dZ: (209, 1)</code>，<code>dw: (12288, 209)</code></button>
+          <button type="button" class="ex-choice" data-val="3">D. <code>X: (64, 64, 3)</code>，<code>dZ: (1, 209)</code>，<code>dw: (12288,)</code></button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex4">验证答案</button>
+          <button class="btn" data-hint="ex4">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex4"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 7: §2.15–2.17 Python 广播机制与 Rank-1 数组陷阱
+    ================================================================= -->
+    <section class="mod" id="m7">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 07 · 对应原书 §2.15–§2.17（p.74–85）</p>
+        <h2>NumPy 广播机制、Rank-1 一维数组陷阱与工程习惯</h2>
+      </div>
+
+      <p>
+        前面写 <code>Z = np.dot(w.T, X) + b</code> 时，<code>np.dot(w.T, X)</code> 是 $(1, m)$ 矩阵，而 <code>b</code> 只是一个实数标量，NumPy 却能自动把 <code>b</code> 复制扩展成 $(1, m)$ 再逐元素相加——这就是极其强大、但也容易暗藏 Bug 的<strong>广播机制（Broadcasting）</strong>。
+      </p>
+
+      <h3>7.1 广播的一般原则与 <code>axis</code> 方向（§2.15）</h3>
+      <p>
+        规则极其统一：从两个数组形状元组的<strong>最末尾（后缘维度）</strong>开始逐轴对齐比较——只要每一对维度<strong>相等，或其中一方为 1（或缺失）</strong>，两数组就广播兼容；运算时，轴长为 $1$ 或缺失的轴会被自动复制拉伸至另一方的长度（加减乘除四则运算皆适用）：
+      </p>
+      <ul>
+        <li><code>(m, n)</code> 与 <code>(1, n)</code>：沿垂直方向（<code>axis=0</code>）复制 $m$ 行；</li>
+        <li><code>(m, n)</code> 与 <code>(m, 1)</code>：沿水平方向（<code>axis=1</code>）复制 $n$ 列；</li>
+        <li><code>(m, 1)</code> 或 <code>(1, n)</code> 与标量 $R$：标量扩展匹配全部元素；</li>
+        <li>在 NumPy 中记忆 <code>axis</code>：<strong><code>axis=0</code> 是垂直方向（按列聚合）</strong>，<strong><code>axis=1</code> 是水平方向（按行聚合）</strong>；且 <code>reshape</code> 是 $O(1)$ 常量时间操作，调用代价极低。</li>
+      </ul>
+
+      <!-- LAB 6: 原书食物卡路里 3×4 广播实验室 + Rank-1 排雷器 -->
+      <div class="lab" id="lab-broadcast">
+        <div class="lab-head">
+          <div>
+            <span class="lab-badge">LAB 6</span>
+            <h4 class="lab-title">原书食物卡路里广播实验室 &amp; Rank-1 数组排雷器</h4>
+            <p class="lab-sub">直接点击修改原书 p.74 的任意食物卡路里数值，分步观察 <code>A.sum(axis=0)</code> 与 <code>A / cal.reshape(1, 4)</code> 如何免循环广播出百分比；并测试常见形状兼容性与 <code>(5,)</code> 陷阱。</p>
+          </div>
+          <div class="lab-tabs" id="bc-tabs">
+            <button class="lab-tab active" data-tab="cal">A. 卡路里 3×4 广播实验</button>
+            <button class="lab-tab" data-tab="rank1">B. 形状兼容性 &amp; Rank-1 排雷</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <!-- Tab A: Calorie Matrix -->
+          <div id="bc-pane-cal">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-cstep="0">① 原始矩阵 A (3,4)</button>
+              <button class="btn" data-cstep="1">② A.sum(axis=0) → (1,4)</button>
+              <button class="btn" data-cstep="2">③ 沿 axis=0 广播成 (3,4)</button>
+              <button class="btn" data-cstep="3">④ 逐元素相除得百分比</button>
+              <button class="btn" id="cal-reset">恢复原书数据</button>
+            </div>
+            <div class="tbl-wrap" id="cal-stage"></div>
+            <div class="canvas-cap" id="cal-code-cap" style="border:1px solid var(--border);border-radius:8px;">
+              当前对应代码：<code>A = np.array([[56.0, 0.0, 4.4, 68.0], [1.2, 104.0, 52.0, 8.0], [1.8, 135.0, 99.0, 0.9]])</code>
+            </div>
+          </div>
+
+          <!-- Tab B: Shape Compatibility & Rank-1 Inspector -->
+          <div id="bc-pane-rank1" style="display:none;">
+            <div class="lab-controls">
+              <button class="btn active-btn" data-bc-case="0">(3,4) / (1,4) ✓ 垂直广播</button>
+              <button class="btn" data-bc-case="1">(2,3) + (2,1) ✓ 水平广播</button>
+              <button class="btn" data-bc-case="2">(3,4) + (2,4) ✕ 维度冲突</button>
+              <button class="btn amber" data-bc-case="3">(5,) · (5,).T ⚠ Rank-1 陷阱</button>
+              <button class="btn green" data-bc-case="4">(5,1) · (1,5) ✓ 正确列向量外积</button>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="cv-bc" width="760" height="255"></canvas>
+              <div class="canvas-cap" id="bc-diag-cap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>7.2 吴恩达反复强调的工程铁律：永远别用 Rank-1 数组（§2.16）</h3>
+      <div class="callout danger">
+        <div class="callout-title">高发隐蔽 Bug：<code>a = np.random.randn(5)</code> 的形状是 <code>(5,)</code>！</div>
+        <p>
+          形状为 <code>(5,)</code> 的结构叫 <strong>Rank-1 一维数组</strong>——它<strong>既不是行向量，也不是列向量</strong>。它的转置 <code>a.T</code> 看起来和 <code>a</code> 一模一样，而 <code>np.dot(a, a.T)</code> 竟会悄悄返回一个<strong>标量实数</strong>而不是你期待的 $5\times 5$ 外积矩阵！
+        </p>
+        <p style="margin-top:8px;">
+          <strong>两条防 Bug 铁律</strong>：① 构造向量时始终显式写明二维形状 <code>np.random.randn(5, 1)</code>（列向量）或 <code>(1, 5)</code>（行向量）；② 写代码拿不准维度时，毫不犹豫插入断言 <code>assert(a.shape == (5, 1))</code> 或用 <code>a = a.reshape((5, 1))</code> 锁定维度。
+        </p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">附：Jupyter Notebook 实操提醒（§2.17）</div>
+        <p>
+          在 Notebook 中做编程实验时，按 <code>Shift + Enter</code> 执行当前单元格；若前面包含 <code>import numpy as np</code> 等初始化代码格，即使无需修改也必须<strong>从上到下先执行</strong>；遇到内核卡死或变量状态混乱时，通过菜单 <code>Kernel → Restart</code> 重置运行环境即可。
+        </p>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exercise" data-ex="ex5">
+        <div class="ex-head">
+          <span class="ex-tag">随堂实算 05 / 06 · 广播与 Rank-1 诊断</span>
+          <span class="ex-status" id="st-ex5">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          执行 <code>a = np.random.randn(3, 3)</code> 与 <code>b = np.random.randn(3, 1)</code> 后，<code>c = a * b</code> 的结果形状是什么？若换成 <code>u = np.random.randn(5)</code>，<code>np.dot(u, u.T)</code> 会得到什么？
+        </p>
+        <div class="ex-choices" id="ch-ex5">
+          <button type="button" class="ex-choice" data-val="0">A. <code>c</code> 报错无法相乘；<code>np.dot(u, u.T)</code> 返回 <code>(5, 5)</code> 矩阵</button>
+          <button type="button" class="ex-choice" data-val="1">B. <code>c</code> 通过水平广播得到 <code>(3, 3)</code> 逐元素乘积；<code>np.dot(u, u.T)</code> 因 Rank-1 特性返回一个标量</button>
+          <button type="button" class="ex-choice" data-val="2">C. <code>c</code> 得到 <code>(3, 1)</code>；<code>np.dot(u, u.T)</code> 返回 <code>(5, 1)</code></button>
+          <button type="button" class="ex-choice" data-val="3">D. <code>c</code> 得到 <code>(3, 3)</code>；<code>np.dot(u, u.T)</code> 返回 <code>(5, 5)</code> 矩阵</button>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex5">验证答案</button>
+          <button class="btn" data-hint="ex5">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODULE 8: 全章综合测验与核心公式速查卡片
+    ================================================================= -->
+    <section class="mod" id="m8">
+      <div class="mod-head">
+        <p class="mod-kicker">Module 08 · 综合贯通与考前速查</p>
+        <h2>全章综合实算挑战 &amp; 核心公式速查表</h2>
+      </div>
+
+      <!-- Exercise 6: Capstone End-to-End Calculation -->
+      <div class="exercise" data-ex="ex6">
+        <div class="ex-head">
+          <span class="ex-tag">综合实算 06 / 06 · 逻辑回归完整一轮前后向手推</span>
+          <span class="ex-status" id="st-ex6">待作答</span>
+        </div>
+        <p class="ex-prompt">
+          单个训练样本 $x_1 = 2,\; y = 0$，当前参数 $w_1 = 0,\; b = 0$，学习率 $\alpha = 0.5$。请一口气算出这一轮前向传播、反向传播与参数更新的四个精确数值（提示：$\sigma(0) = 0.5$）：
+        </p>
+        <div class="ex-inputs">
+          <label class="ex-field">$a = \sigma(z) =$ <input type="text" id="in-ex6-a" placeholder="0.5"></label>
+          <label class="ex-field">$dz = a - y =$ <input type="text" id="in-ex6-dz" placeholder="数值"></label>
+          <label class="ex-field">$dw_1 = x_1 dz =$ <input type="text" id="in-ex6-dw1" placeholder="数值"></label>
+          <label class="ex-field">$w_{1,\text{new}} = w_1 - \alpha dw_1 =$ <input type="text" id="in-ex6-wnew" placeholder="数值"></label>
+        </div>
+        <div class="ex-actions">
+          <button class="btn primary" data-check="ex6">验证全套答案</button>
+          <button class="btn" data-hint="ex6">提示</button>
+        </div>
+        <div class="ex-fb" id="fb-ex6"></div>
+      </div>
+
+      <h3>全章核心公式与工程速查表</h3>
+      <div class="tbl-wrap">
+        <table class="academic">
+          <thead>
+            <tr><th>阶段</th><th>数学表达式</th><th>NumPy 实现</th><th>输出形状</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>线性组合</td><td>$Z = w^T X + b$</td><td><code>np.dot(w.T, X) + b</code></td><td><code>(1, m)</code></td></tr>
+            <tr><td>Sigmoid 激活</td><td>$A = \sigma(Z) = \frac{1}{1+e^{-Z}}$</td><td><code>1 / (1 + np.exp(-Z))</code></td><td><code>(1, m)</code></td></tr>
+            <tr><td>代价函数</td><td>$J = -\frac{1}{m}\sum[Y\ln A + (1-Y)\ln(1-A)]$</td><td><code>-np.mean(Y*np.log(A)+(1-Y)*np.log(1-A))</code></td><td>标量</td></tr>
+            <tr><td>输出层误差</td><td>$dZ = A - Y$</td><td><code>A - Y</code></td><td><code>(1, m)</code></td></tr>
+            <tr><td>权重梯度</td><td>$dw = \frac{1}{m} X\,dZ^T$</td><td><code>(1/m) * np.dot(X, dZ.T)</code></td><td><code>(n_x, 1)</code></td></tr>
+            <tr><td>偏置梯度</td><td>$db = \frac{1}{m}\sum_{i=1}^m dz^{(i)}$</td><td><code>(1/m) * np.sum(dZ)</code></td><td>标量</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="site-footer">
+        <p><strong>第一门课 · 第二周《神经网络的编程基础》完。</strong>依据《Deeplearning 深度学习笔记 v5.72》第 30–89 页（§2.1–§2.18）重新编写推导与交互实验。</p>
+        <p style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+          <a class="btn primary" href="../ch03/">进入下一章：第 3 周《浅层神经网络》 →</a>
+          <a href="../">↑ 返回全书 5 门课目录</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script src="labs.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "tier": "custom-interactive-textbook",
+  "book": {
+    "title": "Deeplearning 深度学习笔记（交互实验版）",
+    "slug": "deep-learning",
+    "language": "zh-CN",
+    "readers": "系统学习深度学习数学直觉与向量化编程实现的开发者与学生",
+    "from": "Deeplearning深度学习笔记v5.72.pdf（吴恩达 deeplearning.ai 专项课程中文笔记，共 799 页）",
+    "pilot": "ch02",
+    "use": "personal study"
+  },
+  "words": [
+    "第一门课·第2周：神经网络的编程基础（逻辑回归→Sigmoid→交叉熵→梯度下降→计算图与反向传播→向量化与广播，最经典、可操作实验最丰富）",
+    "深度交互实验课本（Distill.pub / Brilliant 风格：左侧完整目录 + 完整正文与数学公式推导 + 每节内嵌可亲手调参/单步运行的活实验沙盒 + 数值判题练习，内容最充实）",
+    "学术论文浅色精排风（米白/暖白底 + 深墨高对比数学公式 + 钴蓝/琥珀/翡翠可视化配色，适合长时间深读推导）",
+    "以后不用声音",
+    "先不用改了，我感觉内容上不是很充实其实（吸取反馈：大幅提升内容深度、数学推导完整性与可动手操作的交互实验占比）"
+  ],
+  "angle": "把 60 页《神经网络的编程基础》完整转化为可读、可推、可调参、可算分的静音交互式教材：用 6 个实时可操作实验把二分类张量、凸优化、梯度下降、计算图反向传播、矩阵向量化和 NumPy 广播变成亲手验证的直觉。",
+  "look": {
+    "palette": {
+      "paper": "#faf8f4",
+      "surface": "#ffffff",
+      "ink": "#1a202c",
+      "soft": "#5a6577",
+      "primary": "#1d4ed8",
+      "amber": "#d97706",
+      "good": "#059669",
+      "bad": "#dc2626",
+      "border": "#e4dfd5"
+    },
+    "fonts": {
+      "heading": "PingFang SC / Microsoft YaHei UI / Noto Serif SC",
+      "text": "PingFang SC / Microsoft YaHei UI / Noto Sans SC",
+      "math": "MathJax SVG (offline lib/mathjax.js)",
+      "code": "Cascadia Code / JetBrains Mono / Consolas"
+    }
+  },
+  "voice": "none (user standing preference: silent by default)",
+  "models": {
+    "script": "inherit",
+    "pictures": "inherit",
+    "checks": "inherit"
+  },
+  "approved": [
+    {
+      "chapter": "ch02",
+      "title": "第一门课·第2周：神经网络的编程基础",
+      "shows": "学术浅色精排、离线 MathJax 矢量公式、左侧目录+掌握度追踪、完整 18 节推导与 6 套可动手交互实验（无声音）"
+    }
+  ]
+}
