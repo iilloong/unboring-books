@@ -28,39 +28,6 @@
 
 书架总入口位于 [`site/index.html`](site/index.html)。
 
-## 目录结构
-
-```text
-.github/workflows/pages.yml   GitHub Pages 自动部署工作流（发布 site/ 目录）
-books/                        书籍风格配置（style.json）、章节清单与事实核验表（facts*.md）
-site/                         纯静态网页书输出目录（零后端、支持子路径部署）
-  index.html                  书架总导航页
-  deep-learning/              深度学习全书 5 门课 16 章 + 离线 MathJax SVG
-  smart-questions/            提问的智慧滚动叙事单页
-```
-
-> 注：`.gitignore` 已排除所有原始 PDF 与拆页提取文本（`*.pdf`、`books/*/pages/`），本仓库仅保留原创改写的交互式网页书、交互实验室代码及事实核验笔记。
-
-## 本地预览
-
-在仓库根目录运行任意静态服务器即可（推荐使用 Python 内置服务器）：
-
-```bash
-python -m http.server 8765 -d site
-```
-
-启动后打开浏览器访问：
-- 书架总首页：http://localhost:8765/
-- 《Deeplearning 深度学习笔记》：http://localhost:8765/deep-learning/
-- 《提问的智慧》：http://localhost:8765/smart-questions/
-
-## 开启 GitHub Pages 在线访问
-
-本仓库已内置 [`.github/workflows/pages.yml`](.github/workflows/pages.yml)。只需在 GitHub 仓库页面完成一次性设置：
-
-1. 进入仓库 **Settings → Pages**
-2. 在 **Build and deployment → Source** 下拉框中选择 **GitHub Actions**
-3. 触发或重新运行一次 **Actions → Deploy Papermorph Books to GitHub Pages**，约 30 秒即可上线至 https://iilloong.github.io/unboring-books/
 
 ## 致谢与版权说明
 
