@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "tier": "custom-interactive-textbook",
+  "book": {
+    "title": "自私的基因",
+    "englishTitle": "The Selfish Gene",
+    "slug": "selfish-gene",
+    "language": "zh-CN",
+    "readers": "对演化生物学、博弈论直觉与生命逻辑好奇的通识与理工读者",
+    "from": "基于理查德·道金斯（Richard Dawkins）《自私的基因》（1976 初版 / 1989 修订版 / 2016 四十周年版）核心理论与经典演化模型全新原创编写，不含原书正文与插图",
+    "pilot": "ch05",
+    "use": "unboring-books flagship showcase"
+  },
+  "words": [
+    "我觉得先做出自己的风格比较好，吸取他们的优秀做法",
+    "做一下《自私的基因》这本书吧",
+    "深度交互实验书（多章分站 + 6–8 套演化博弈实时仿真台 + 先猜后验 + 联动诊断题，先做 1 章标杆样板定风格）",
+    "现代博物志 / 自然史实验室风（暖米纸 + 细腻生物线稿 + 墨绿/琥珀/珊瑚配色 + 深色仿真仪器盒，带一键夜读）",
+    "先猜后验 + 「直觉版 / 深度模型版」双层切换（默认聚焦机制直觉与实时模拟，公式推导与学界争议可展开深挖）",
+    "鹰鸽博弈与演化稳定策略 ESS（戏剧冲突最强：调代价/收益，实时看鹰、鸽、报复者种群相变与震荡均衡）",
+    "对了咱们自己描述的风格如演化博弈实验版东西就不用上架了，还有这种全程静音，纯静态离线可用，太机器话的语言"
+  ],
+  "angle": "自然选择既不仁慈也不邪恶，它是一台只看复制稳定性的冷峻算术机器；合作、克制、家族牺牲与社会公约并非源于“物种利益”，而是基因视角下可被数学计算与仿真验证的演化稳定解。",
+  "editorialVoice": {
+    "persona": "站在实验台与黑板前的演化生物学家兼博物学者：冷峻清晰、带一点拆穿直觉错觉的锐气，绝不说教、不把基因比喻混同道德主张",
+    "rules": [
+      "每章限额「不是……而是……」≤ 2 处，优先用具体机制、收益算式与实验读数推进",
+      "正文零括号免责，出处与学界修订统一归入 data-source 边注与边界卡",
+      "核心实验前必置「先猜后验」预测赌注，配一键剧情预设与 ≤40 字观察结论",
+      "正文开篇直接回指实验读数，每章至少 1 个「灰区病例」交代真实例外与模型边界",
+      "诊断题四选项字数对齐（最长/最短 ≤ 1.25），三段解析（直觉坑 / 判准 / 回看实验）并支持一键带参数跳回实验台",
+      "读者可见界面禁用内部风格后缀（如「演化博弈实验版」「试读标杆章」「重度交互课本」）与机器参数话术（如「全程静音」「纯静态离线可用」「零后端」「MathJax SVG 引擎」），用书名本身与自然人话表达"
+    ]
+  },
+  "look": {
+    "theme": "Modern Naturalist / Field Laboratory",
+    "palette": {
+      "paper": "#f6f2e8",
+      "paperAlt": "#ede7d9",
+      "surface": "#fdfbf6",
+      "ink": "#1b241f",
+      "ink2": "#39463e",
+      "soft": "#637268",
+      "forest": "#1f5c47",
+      "amber": "#b86514",
+      "coral": "#b93c2e",
+      "slateBlue": "#295773",
+      "instrumentBg": "#111815",
+      "darkPaper": "#111613"
+    },
+    "fonts": {
+      "heading": "Noto Serif SC / Source Han Serif SC / Songti SC / Georgia",
+      "text": "PingFang SC / Microsoft YaHei UI / Noto Sans SC",
+      "mono": "Cascadia Code / JetBrains Mono / Consolas"
+    },
+    "modes": ["light", "dark", "intuition", "deep", "show-sources"]
+  },
+  "voice": "none (user standing preference: silent by default)",
+  "models": {
+    "script": "inherit",
+    "pictures": "inherit",
+    "checks": "inherit"
+  },
+  "approved": [
+    {
+      "chapter": "ch05",
+      "title": "第 05 站：进犯行为——鹰鸽博弈与演化稳定策略（ESS）",
+      "shows": "现代博物志暖纸 + 深色仪器盒、先猜后验、直觉/深度双层切换、三座实时仿真仪、三段实验联动诊断题与去机器话人话文案"
+    },
+    {
+      "chapter": "ch01-ch08",
+      "title": "全书 8 站完结（24 个互动实验 + 32 道联动诊断题）",
+      "shows": "按 ch05 标杆风格统一构建全书 8 站，串联全书导航与概念星图"
+    }
+  ]
+}

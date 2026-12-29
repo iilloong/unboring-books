@@ -14,7 +14,8 @@ body:
     attributes:
       label: "涉及书目或页面"
       options:
-        - "《Deeplearning 深度学习笔记（交互实验版）》"
+        - "《Deeplearning 深度学习笔记》"
+        - "《自私的基因》"
         - "《提问的智慧 · 核心技法篇》"
         - "书架总首页 (unboring-books)"
         - "其他"

@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 07 章：好人终有好报——重复囚徒困境 · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 07 章：通过未来阴影门槛仪、阿克塞尔罗德生态噪音锦标赛与吸血蝙蝠血债账本，亲手验证陌生人之间如何自发长出信任与合作。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch07" data-book-title="自私的基因" data-chapter-title="第 07 章：好人终有好报——重复囚徒困境" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 07 站 · 重复囚徒困境</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">好人终有好报：重复囚徒困境</p>
+        <p class="sb-sub">STATION 07 · ITERATED PRISONER'S DILEMMA</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">7.1</span>单局背叛必胜与未来阴影门槛</a></li>
+            <li><a href="#s2"><span class="toc-num">7.2</span>阿克塞尔罗德锦标赛与四条铁律</a></li>
+            <li><a href="#s3"><span class="toc-num">7.3</span>误传噪音、血仇死结与宽容逆袭</a></li>
+            <li><a href="#s4"><span class="toc-num">7.4</span>吸血蝙蝠血债账本与清洁鱼</a></li>
+            <li><a href="#s5"><span class="toc-num">7.5</span>灰区病例与科学边界</a></li>
+            <li><a href="#s6"><span class="toc-num">7.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--soft);line-height:1.75;display:flex;flex-direction:column;gap:4px;">
+        <a href="../ch06/">← 上一站：第 06 章 世代之争与两性博弈</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch08/">下一站：第 08 章 觅母与延伸的表现型 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">07</div>
+      <div class="plate-tag">CHAPTER 07 · 《自私的基因》</div>
+      <h1>没有血缘也没有警察，陌生人凭什么彼此信任？</h1>
+      <p class="en-title">Reciprocal Altruism, Iterated Prisoner's Dilemma &amp; Axelrod's Tournament</p>
+      <p class="chapter-lede">
+        在只打一局的囚徒困境里，背叛每一回都稳赢合作。可是在哥斯达黎加的树洞里，毫无血缘的吸血蝙蝠会把刚吸饱的鲜血吐进快饿死的邻居嘴里；在一战西线的泥泞壕沟里，隔着铁丝网互相瞄准的英德士兵，居然自发在开饭时间停止了开火。究竟是哪一个关键参数，把战无不胜的背叛者一举掀翻成了输家？
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">约 <b>16–22</b> 分钟深读</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 7.1 · 单局囚徒困境与未来阴影门槛仪
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 7.1 · SHADOW OF THE FUTURE</p>
+      <h2>单局背叛必胜：哪一把钥匙打开了互助之门？</h2>
+
+      <p class="source-aware" data-source="对应原著第 10 章与 1989 修订版新增第 12 章；互惠利他理论奠基见 Robert L. Trivers (1971), Q. Rev. Biol. 46: 35–57">
+        第 04 站用亲缘系数 <i>r</i> 解释了为什么蜜蜂甘愿为姐妹拼命，第 05 站用重伤代价解释了动物为何点到为止。可面对两个<strong>基因毫无瓜葛的陌生个体</strong>，亲缘账本彻底清零。1971 年，演化生物学家罗伯特·特里弗斯提出了一个冷峻的替代机制：只要两个体在未来还会反复碰面，而且今天帮你一把的代价远小于你明天救我一命的收益，「你帮我挠背、我替你站岗」就能在自私的基因账本上跑出正回报。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 10 章与第 12 章；Robert L. Trivers (1971), "The Evolution of Reciprocal Altruism", <i>Quarterly Review of Biology</i>。</span>
+      </p>
+
+      <p>
+        为了剥离一切温情滤镜，政治学家罗伯特·阿克塞尔罗德与演化大师威廉·汉密尔顿把陌生人互助压缩成一张标准的<strong>囚徒困境记分牌</strong>：双方同时亮牌——选「合作（C）」或「背叛（D）」。
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="Axelrod & Hamilton (1981), Science 211: 1390–1396；经典记分 T=5, R=3, P=1, S=0">
+        <table class="spec-table">
+          <thead>
+            <tr><th>对局结局（己方 / 对手）</th><th>记分符号</th><th>经典分值</th><th>演化含义</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--coral);">我背叛 / 对手合作（D, C）</strong></td>
+              <td><code>T</code>（背叛诱惑）</td>
+              <td><code>+5</code></td>
+              <td>白嫖对方付出、自己零成本独吞，单局最高横财。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--forest);">双方合作（C, C）</strong></td>
+              <td><code>R</code>（合作奖赏）</td>
+              <td><code>+3</code></td>
+              <td>各自履约、共享正和红利，长跑最肥沃的收益池。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">双方背叛（D, D）</strong></td>
+              <td><code>P</code>（互背惩罚）</td>
+              <td><code>+1</code></td>
+              <td>彼此提防、交易流产，双方同时困在低效泥潭。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--slate);">我合作 / 对手背叛（C, D）</strong></td>
+              <td><code>S</code>（傻瓜代价）</td>
+              <td><code>0</code></td>
+              <td>真心换背刺，付出体能或资源却血本无归。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        只要分值满足 <code>T &gt; R &gt; P &gt; S</code>，在<strong>只碰一面的单局博弈</strong>里，逻辑冷得像冰刀：不管对手出合作（<code>5 &gt; 3</code>）还是出背叛（<code>1 &gt; 0</code>），你背叛永远比合作多拿分。双方的理性算盘把彼此一起锁死在每轮仅得 <code>+1</code> 的互背陷阱里。现在，只改动一个开关——让两人打完这一轮后，以概率 <i>w</i> 在下一轮再次重逢，而且双方谁也不知道哪一轮是最后一局。
+      </p>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab7a" data-for-lab="lab-7a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">选定你的直觉后，再拖动下方实验台</span>
+        </div>
+        <p class="predict-q">
+          在经典记分（<code>T=5, R=3, P=1, S=0</code>）下，对手奉行「一报还一报（首轮合作，之后原样照抄你上轮动作）」。如果下轮重逢概率 <i>w</i> 只有 <b>60%</b>，诚实跟它一直合作，能不能同时赢过「永远背叛」和「交替背叛（D-C-D-C）」？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：完全能，只要重逢概率过半（>50%）合作就稳赢">A. 完全能，只要重逢概率过半（&gt;50%），合作就稳赢</button>
+          <button type="button" class="predict-opt" data-choice="B：一半行，压得住永远背叛，但挡不住交替背叛">B. 一半行，压得住永远背叛，却挡不住交替背叛偷分</button>
+          <button type="button" class="predict-opt" data-choice="C：都不行，必须等到重逢概率超过 85% 才行">C. 都不行，重逢概率至少超过 85% 合作才划算</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>精准答案是 <b>B</b>！在经典记分下，压住永远背叛（ALLD）的门槛恰好是 <code>50.0%</code>，但挡住「先捅一刀、再道歉、再捅一刀」的交替剥削者（CDCD）需要把重逢概率推过 <code>66.7%（2/3）</code>。现在把下方 <i>w</i> 滑杆拖到 <code>60%</code>，亲眼看橙线如何在红线已经跌破绿线后，依然死死压在合作线上方！
+        </div>
+      </div>
+
+      <!-- LAB 7A: Shadow of the Future w* Plotter -->
+      <div class="instrument" id="lab-7a" data-lab-id="lab-7a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 7A · SHADOW OF THE FUTURE PLOTTER</span>
+            <h3 class="inst-title">未来阴影门槛仪（w* 临界点解剖）</h3>
+            <p class="inst-sub">调节收益矩阵 T / R / P / S 与下轮重逢概率 w，实时比较「一报还一报（TFT）」「永远背叛（ALLD）」与「交替背叛（CDCD）」对抗 TFT 时的无限期折现均分与总分。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="未来阴影门槛 w* = max((T-R)/(T-P), (T-R)/(R-S))"
+            data-context="在重复囚徒困境中，TFT 抵御 ALLD 需要 w >= (T-R)/(T-P)，抵御交替背叛 CDCD 需要 w >= (T-R)/(R-S)；经典值 5,3,1,0 下分别为 50% 与 66.7%，且要求 2R > T+S。"
+            data-source-ref="《自私的基因》第 12 章；Axelrod & Hamilton (1981)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 7A 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-7a-preset="classic">经典阿克塞尔罗德 (5,3,1,0)</button>
+          <button type="button" class="preset-btn" data-7a-preset="oneshot">一锤子买卖 (w=10%)</button>
+          <button type="button" class="preset-btn" data-7a-preset="longterm">长相厮守 (w=90%)</button>
+          <button type="button" class="preset-btn" data-7a-preset="tempt9">巨大背叛诱惑 (T=9)</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>背叛诱惑 T</span><output id="o7a-t">+5.0</output></span>
+              <input type="range" id="s7a-t" min="4" max="10" step="0.5" value="5">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>合作奖赏 R</span><output id="o7a-r">+3.0</output></span>
+              <input type="range" id="s7a-r" min="2" max="6" step="0.5" value="3">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>互背惩罚 P</span><output id="o7a-p">+1.0</output></span>
+              <input type="range" id="s7a-p" min="0.5" max="3" step="0.5" value="1">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>傻瓜代价 S</span><output id="o7a-s">0.0</output></span>
+              <input type="range" id="s7a-s" min="0" max="2" step="0.5" value="0">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>下轮重逢概率 w</span><output id="o7a-w">75%</output></span>
+              <input type="range" id="s7a-w" min="0" max="95" step="1" value="75">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-7a" width="800" height="340"></canvas>
+          </div>
+
+          <table class="matrix-mini" aria-label="当前囚徒困境 2x2 收益矩阵">
+            <thead>
+              <tr><th>我的动作 \ 对手动作</th><th>对手 合作（C）</th><th>对手 背叛（D）</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>我出 合作（C）</th>
+                <td id="m7a-cc" class="pos">R = +3.0</td>
+                <td id="m7a-cd" class="neg">S = 0.0</td>
+              </tr>
+              <tr>
+                <th>我出 背叛（D）</th>
+                <td id="m7a-dc" class="neu">T = +5.0</td>
+                <td id="m7a-dd" class="neg">P = +1.0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">合作稳固门槛 w*</div>
+              <div class="tv" id="t7a-wstar" style="color:var(--sig-retal);">66.7%</div>
+              <div class="ts" id="t7a-wsub">防 ALLD 50.0% · 防交替 66.7%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">TFT 对 TFT（持续合作）</div>
+              <div class="tv" id="t7a-tft" style="color:var(--sig-dove);">3.00 /轮</div>
+              <div class="ts" id="t7a-tft-tot">折现总分 12.0（约 4.0 轮）</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">ALLD 对 TFT（永远背叛）</div>
+              <div class="tv" id="t7a-alld" style="color:var(--sig-hawk);">2.00 /轮</div>
+              <div class="ts" id="t7a-alld-tot">折现总分 8.0</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">CDCD 对 TFT（交替背叛）</div>
+              <div class="tv" id="t7a-alt" style="color:var(--sig-retal);">2.86 /轮</div>
+              <div class="ts" id="t7a-alt-tot">折现总分 11.4</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-7a">
+            试着点「一锤子买卖」再切「长相厮守」，观察同一张记分牌下，为什么单凭拉长未来预期就能让合作总分甩开背叛者一倍以上；再点「巨大背叛诱惑 (T=9)」看看 2R &gt; T+S 被打破时会发生什么。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-7a">只要重逢概率跨过未来阴影门槛，守信的复利就会稳稳压过一次背叛的横财。</span>
+        </div>
+      </div>
+
+      <p>
+        在 <b>LAB 7A</b> 里，当你把「下轮重逢概率 <i>w</i>」从 <code>10%</code> 推到 <code>90%</code>，绿线（持续合作）纹丝不动地稳守在每轮 <code>3.00</code>，而红线（永远背叛）一路滑落到 <code>1.40</code>，总分被合作者以 <code>30.0 : 14.0</code> 甩开一倍有余。更耐人寻味的是点击「巨大背叛诱惑 (T=9)」：当 <code>T = 9</code> 冲破 <code>2R = 6</code> 时，尽管 <code>w = 75%</code> 依然能把永远背叛按下去，交替背叛者却靠「一轮捞 9 分、下轮吃 0 分」把轮均收益抬到 <code>4.5</code>，彻底压过互相合作的 <code>3.0</code>——这正是重复囚徒困境必须同时满足 <code>2R &gt; T + S</code> 的算术底线。
+      </p>
+
+      <div class="key-thesis source-aware" data-source="Axelrod & Hamilton (1981) 定理 1：未来阴影（Shadow of the Future）对合作稳定性的充要条件">
+        <button type="button" class="ask-ai-btn"
+          data-topic="未来阴影（Shadow of the Future）与互惠合作门槛"
+          data-context="合作能否战胜背叛，取决于未来重逢的权重 w 是否超过 w* = max((T-R)/(T-P), (T-R)/(R-S))。当未来足够重要，当下偷鸡赚取的 T-R 差价会被后续丧失的合作红利彻底吞没。"
+          data-source-ref="《自私的基因》第 12 章；Axelrod (1984)">? 问 AI</button>
+        <span class="kt-label">核心命题 · 未来阴影（Shadow of the Future）</span>
+        <p>守信之所以能战胜背叛，依靠的从来是足够厚重的未来阴影：只要下一次碰面的概率高过门槛 <i>w*</i>，当下背刺换来的一锤子横财，就会被后续失去的长期复利彻底反噬。</p>
+        <span class="source-note-line">出处：Axelrod &amp; Hamilton (1981), <i>Science</i> 211: 1390–1396；道金斯《自私的基因》第 12 章。</span>
+      </div>
+
+      <div class="eq-block source-aware" data-source="TFT 抵御永远背叛与交替背叛入侵的严格几何级数门槛">
+        <button type="button" class="ask-ai-btn"
+          data-topic="未来阴影门槛公式 w* 的几何级数推导"
+          data-context="V(TFT,TFT)=R/(1-w)；V(ALLD,TFT)=T+wP/(1-w)；V(CDCD,TFT)=(T+wS)/(1-w^2)；两项比较得出 w* = max((T-R)/(T-P), (T-R)/(R-S))。"
+          data-source-ref="Axelrod & Hamilton (1981) 数学附录">? 问 AI</button>
+        <span class="eq-label">「一报还一报」抵御背叛入侵的临界重逢概率</span>
+        <div class="eq-formula">
+          <span class="math">w*</span> = max
+          <span style="font-size:1.25em;font-weight:400;">(</span>
+          <span class="frac"><span class="num math">T − R</span><span class="den math">T − P</span></span>
+          <span>,</span>
+          <span class="frac"><span class="num math">T − R</span><span class="den math">R − S</span></span>
+          <span style="font-size:1.25em;font-weight:400;">)</span>
+        </div>
+        <p class="eq-note">
+          代入阿克塞尔罗德经典值（<span class="math">T = 5, R = 3, P = 1, S = 0</span>）：抵御永远背叛需 <span class="math">w ≥ 2/4 = 50.0%</span>，抵御交替背叛需 <span class="math">w ≥ 2/3 ≈ 66.7%</span>。只有当 <span class="math">2R &gt; T + S</span> 时，第二项才严格小于 1，合作才存在可行区间。
+        </p>
+        <span class="source-note-line">出处：Axelrod &amp; Hamilton (1981)；Axelrod (1984) 附录 B 定理 2。</span>
+      </div>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：用等比级数三步算出 w*，并看穿为什么必须要求 2R &gt; T + S</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 写出三种策略对抗 TFT 的折现总分：</strong>若每轮结束后继续下一轮的概率为 <span class="math">w ∈ [0, 1)</span>，第 <span class="math">k</span> 轮的权重为 <span class="math">w<sup>k</sup></span>（从 <span class="math">k = 0</span> 起算），预期总轮数为 <span class="math">1 / (1 − w)</span>：</p>
+          <p style="font-family:var(--font-mono);font-size:13.5px;background:var(--paper-alt);padding:10px 12px;border-radius:6px;line-height:1.7;">
+            V(TFT, TFT) = R + wR + w²R + … = R / (1 − w)<br>
+            V(ALLD, TFT) = T + wP + w²P + … = T + wP / (1 − w)<br>
+            V(CDCD, TFT) = T + wS + w²T + w³S + … = (T + wS) / (1 − w²)
+          </p>
+          <p><strong>2. 乘以 <span class="math">(1 − w)</span> 化为每轮折现均分：</strong>因为 <span class="math">1 − w &gt; 0</span>，比较总分与比较折现轮均分 <span class="math">v̄ = (1 − w)V</span> 严格等价：</p>
+          <p>① 令 <span class="math">R ≥ (1 − w)T + wP</span>，整理得 <span class="math">w(T − P) ≥ T − R</span>，即 <span class="math">w ≥ (T − R) / (T − P)</span>；</p>
+          <p>② 令 <span class="math">R ≥ (T + wS) / (1 + w)</span>，两端同乘 <span class="math">1 + w</span> 得 <span class="math">R + wR ≥ T + wS</span>，整理得 <span class="math">w ≥ (T − R) / (R − S)</span>。</p>
+          <p><strong>3. 为什么 <span class="math">2R &gt; T + S</span> 不可或缺？</strong>要让门槛 <span class="math">(T − R)/(R − S) &lt; 1</span> 存在解，移项立刻等价于 <span class="math">T − R &lt; R − S</span>，即 <span class="math">2R &gt; T + S</span>。一旦诱惑 <span class="math">T</span> 太大（如 LAB 7A 中的 <span class="math">T = 9, R = 3, S = 0</span>），即使 <span class="math">w → 1</span>，交替剥削者也能场均拿到 <span class="math">(T+S)/2 = 4.5 &gt; 3</span>，使纯双边合作彻底失去效率优势。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7.2 · 阿克塞尔罗德锦标赛与好人四条铁律
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 7.2 · AXELROD'S TOURNAMENTS</p>
+      <h2>阿克塞尔罗德锦标赛：从不单挑取胜，凭什么拿总冠军？</h2>
+
+      <p class="source-aware" data-source="Axelrod (1980a, 1980b), J. Conflict Resolution；Axelrod (1984) 第 2–3 章；Anatol Rapoport 提交 4 行代码 TFT">
+        知道「未来阴影够大就能合作」之后，下一个问题立刻变得很刺手：具体该用什么策略才能在鱼龙混杂的世界里活到最后？1979 年，阿克塞尔罗德广发英雄帖，邀请博弈论专家、经济学家、数学家和计算机学者提交计算机程序，两两循环对战 200 轮重复囚徒困境。结果让所有精明的设计师跌破眼镜：拿下第一名的，是多伦多大学数理心理学家阿纳托尔·拉波波特交来的最短程序——总共只有四行代码的<strong>一报还一报（Tit-for-Tat, TFT）</strong>：第一轮合作，以后每轮照抄对手上一轮的做法。
+        <span class="source-note-line">出处：Robert Axelrod (1980), <i>Journal of Conflict Resolution</i> 24(1): 3–25 &amp; 24(3): 379–403；引自《自私的基因》第 12 章。</span>
+      </p>
+
+      <p>
+        更戏剧性的一幕发生在第二轮锦标赛。这次有 62 个来自六个国家的顶尖程序参战，所有人手里都拿着首轮复盘报告，不少人绞尽脑汁写了专门试探、钓鱼、反杀 TFT 的复杂算法。结果拉波波特原封不动把那四行 TFT 又投了一遍——<strong>它再次夺冠</strong>。道金斯把 TFT 胜出的秘密拆成了四条缺一不可的基因法则：
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="Axelrod (1984) 总结的 TFT 四大制胜特质；Dawkins (1989) 第 12 章">
+        <table class="spec-table">
+          <thead>
+            <tr><th>四条特质</th><th>具体做法</th><th>缺了它会在赛场上怎么死？</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--forest);">1. 善良（Nice）</strong></td>
+              <td>绝不首先背叛；只要对方守信，就永远合作下去。</td>
+              <td>爱占便宜的「试探者」一旦偷袭同类，极易把双方一起拽进 <code>P=1</code> 的互损泥潭。两届比赛前八名全是善良策略。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--coral);">2. 报复（Retaliatory）</strong></td>
+              <td>对方一旦动手背叛，下一轮立刻以背叛回敬，绝不拖泥带水。</td>
+              <td>像永远合作（ALLC）这样的老实人从不还手，很快就会把永远背叛（ALLD）喂成巨无霸，顺手把自己送进灭绝。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">3. 宽容（Forgiving）</strong></td>
+              <td>只记上一轮的账；对方只要改邪归正，立刻恢复合作。</td>
+              <td>冷酷触发（Grim）一旦记仇就永不原谅，只要遭遇一次试探或误会，余生全在互耗 <code>+1</code>，白白丢掉海量 <code>+3</code>。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--slate);">4. 清晰（Clear）</strong></td>
+              <td>规律透明直白，对手打两三轮就能摸透你的底线。</td>
+              <td>过于晦涩的加密算计容易被对手误判成疯子或随机噪声，反而逼得对方放弃合作、切回保底背叛。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        这里藏着整场锦标赛最震撼的反直觉事实：<strong>一报还一报在任何一场一对一对局中，从来没有赢过哪怕一个对手。</strong>因为首轮出合作，面对善良对手它最多打平，面对背叛对手它第一轮必吃一次 <code>0 : 5</code> 的闷亏，此后每轮只能打平。它能站上最高领奖台，靠的是囚徒困境根本是<strong>非零和博弈</strong>——赛场比拼的不是「我把你踩下去多少分」，而是「我能否从尽量多的对手身上稳定收割每轮 <code>+3</code>」。那些热衷单挑占便宜的聪明程序，把对手逼疯的同时也毁掉了自己的积分池。
+      </p>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7.3 · 噪音生态锦标赛实验室
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 7.3 · ECOLOGICAL TOURNAMENT &amp; NOISE</p>
+      <h2>一旦出现误传噪音：纯 TFT 为什么会陷入血仇死结？</h2>
+
+      <p>
+        纯 TFT 看起来几乎完美，但阿克塞尔罗德的原始赛场有一个过于干净的理想假设：<strong>双方永远不会看错对方的手势，自己也永远不会手滑按错键。</strong>可真实世界到处都是噪音——外交电报会漏译，蝙蝠会偶尔觅食失手，人类也会因为听错语气而把善意误读成挑衅。
+      </p>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab7b" data-for-lab="lab-7b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">选定你的判断，再启动下方 6 策略生态锦标赛</span>
+        </div>
+        <p class="predict-q">
+          在 6 策略生态里，把每轮的「误传噪音 <i>η</i>」从 <code>0%</code> 拉到 <code>10%</code>（每次出牌有 10% 概率意外反转）。你猜 50 代演化之后，哪类策略会逆袭登顶，而纯 TFT 和冷酷触发（Grim）会发生什么？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：纯 TFT 依然稳居第一，噪音对所有策略扣分相同">A. 纯 TFT 依然第一，噪音只是给大家平均扣分</button>
+          <button type="button" class="predict-opt" data-choice="B：永远背叛（ALLD）全面接管，噪音让信任彻底死亡">B. 永远背叛（ALLD）清场，有噪音就不可能有合作</button>
+          <button type="button" class="predict-opt" data-choice="C：Grim 暴跌、TFT 陷入回声消耗，宽容/自纠策略逆袭">C. Grim 暴跌、TFT 陷入血仇回声，宽容与自纠策略逆袭</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是 <b>C</b>！只要两台纯 TFT 之间出现一次手滑，立刻进入 <code>(D,C) → (C,D) → (D,C)</code> 的往复报复回声，直到下一次随机噪音凑巧打断，长期互碰均分硬生生从 <code>3.00</code> 跌到 <code>2.25</code>；而冷酷触发（Grim）更是遇一次手滑就结仇一辈子！反观<strong>宽容两报还一报（TF2T）</strong>与<strong>赢留输变（Pavlov）</strong>，能瞬间消化单次误会并把全场均分拉回高位。快去下方亲自拨动噪音滑杆验证！
+        </div>
+      </div>
+
+      <!-- LAB 7B: Axelrod Round-Robin & Noise Ecology Simulator -->
+      <div class="instrument" id="lab-7b" data-lab-id="lab-7b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 7B · AXELROD ECOLOGY &amp; NOISE TOURNAMENT</span>
+            <h3 class="inst-title">阿克塞尔罗德生态循环锦标赛（6 策略 × 50 代）</h3>
+            <p class="inst-sub">左侧显示当前种群下 6 种经典策略的精确循环赛轮均得分榜；右侧同步追踪 50 代复制子生态占比与种群平均收益。拖动「误传噪音 η」，亲眼看纯 TFT 如何在误会中丢掉王座。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="噪音环境下的重复囚徒困境：TFT vs TF2T vs Pavlov"
+            data-context="在误传噪音 η>0 下，Grim 因单次误会永久互背而崩溃；纯 TFT 陷入交替报复回声，长期互碰均分跌至 2.25；TF2T 容忍单次背叛、Pavlov（赢留输变）两步自纠且能克制无脑老实人，成为噪音生态赢家。"
+            data-source-ref="Axelrod (1984); Nowak & Sigmund (1993), Nature 364: 56–58">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 7B 生态剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-7b-preset="classic_clean">无噪音经典生态（TFT 登顶）</button>
+          <button type="button" class="preset-btn" data-7b-preset="noise_10">10% 误传噪音（纯 TFT 陷入血仇，宽容者逆袭！）</button>
+          <button type="button" class="preset-btn" data-7b-preset="alld_80">烂人横行开局（80% ALLD，善意如何抱团反扑）</button>
+          <button type="button" class="preset-btn" data-7b-preset="allc_alld">老实人被收割（ALLC+ALLD）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="strat-toggles" role="group" aria-label="参与锦标赛的策略">
+            <label class="strat-chip"><input type="checkbox" id="chk-TFT" checked><span class="strat-dot" style="background:#52d1a0;"></span>一报还一报 TFT</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-TF2T" checked><span class="strat-dot" style="background:#5eb8e8;"></span>宽容两报还一报 TF2T</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-PAV" checked><span class="strat-dot" style="background:#f2b349;"></span>赢留输变 Pavlov</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-GRIM" checked><span class="strat-dot" style="background:#b78bfa;"></span>冷酷触发 Grim</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-ALLC" checked><span class="strat-dot" style="background:#94e2c2;"></span>永远合作 ALLC</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-ALLD" checked><span class="strat-dot" style="background:#f26b5b;"></span>永远背叛 ALLD</label>
+          </div>
+
+          <div class="controls-grid" style="margin-bottom:12px;">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>误传噪音概率 η</span><output id="o7b-noise">0%</output></span>
+              <input type="range" id="s7b-noise" min="0" max="20" step="1" value="0">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>每场交手轮数 M</span><output id="o7b-rounds">30 轮</output></span>
+              <input type="range" id="s7b-rounds" min="10" max="60" step="5" value="30">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-7b-play">▶ 继续演化</button>
+            <button type="button" class="lab-btn" id="btn-7b-step">单步 +5 代</button>
+            <button type="button" class="lab-btn" id="btn-7b-reset">↺ 从第 0 代重跑</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-7b-board" width="380" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-7b-eco" width="460" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">当前生态代数</div>
+              <div class="tv" id="t7b-gen">第 20 / 50 代</div>
+              <div class="ts" id="t7b-status">点击「继续演化」跑完 50 代</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">种群头号主导者</div>
+              <div class="tv" id="t7b-leader" style="font-size:15.5px;color:var(--sig-dove);">TFT 30%</div>
+              <div class="ts" id="t7b-leader-sub">当前轮均分 2.98</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">种群加权轮均分</div>
+              <div class="tv" id="t7b-avg" style="color:var(--sig-retal);">2.94</div>
+              <div class="ts" id="t7b-avg-sub">参考：互助 3.00 / 互背 1.00</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">善良阵营总占比</div>
+              <div class="tv" id="t7b-coop" style="color:var(--sig-bourg);">96.5%</div>
+              <div class="ts" id="t7b-coop-sub">不含 ALLD 的五类策略</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-7b">
+            先看零噪音下 TFT 如何压制 ALLD；接着切到「10% 误传噪音」，盯紧左侧积分榜里 Grim 瞬间垫底、TFT 掉队，以及 TF2T 与 Pavlov 如何强势接管；最后对比「烂人横行开局」与「老实人被收割」！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-7b">无噪音时一报还一报登顶；一旦引入误传噪音，宽容与自纠策略便迅速逆袭。</span>
+        </div>
+      </div>
+
+      <p>
+        请特意对比 <b>LAB 7B</b> 后两个预设，它们把「善良」与「软弱」切开得干干净净。在「老实人被收割（ALLC+ALLD）」里，永远合作开局占尽八成优势，却短短十来代就被永远背叛啃得渣都不剩，全员轮均分跌成 <code>1.00</code>。而在「烂人横行开局（80% ALLD）」里，善良阵营开局只有区区两成，却硬是凭着<strong>同伙相遇刷 <code>+3</code>、遇烂人果断回击止损 <code>+1</code></strong> 的不对称账本，在 30 代之内把一片背叛荒原彻底翻绿。但要注意一个小细节：在 80% 烂人的世界里，赢留输变（Pavlov）前期会被 ALLD 反复拿捏，真正撕开缺口的先锋恰恰是有锋芒的 TFT！
+      </p>
+
+      <details class="deep-drawer">
+        <summary>深度模型与前沿修订：噪音下的马尔可夫崩溃、Pavlov 自纠机制与 2012 年零行列式策略</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 为什么纯 TFT 在任意噪音 <span class="math">η &gt; 0</span> 下互碰均分都会跌到 2.25？</strong></p>
+          <p>两台纯 TFT 每次遇到单边误传（概率 <span class="math">2η(1−η)</span>），就会跳出 <span class="math">(C,C)</span> 落入 <span class="math">(C,D) ↔ (D,C)</span> 的乒乓血仇，并且同样以 <span class="math">2η(1−η)</span> 概率跳入 <span class="math">(D,D)</span> 或回到 <span class="math">(C,C)</span>。在足够长的对局里，四种结局 <span class="math">{CC, CD, DC, DD}</span> 的平稳概率严格收敛到各占 <span class="math">1/4</span>，期望轮均分跌成 <span class="math">(3 + 0 + 5 + 1)/4 = 2.25</span>，远低于互助上限 <span class="math">3.00</span>。</p>
+          <p><strong>2. Pavlov（赢留输变）的两步复位与双重性格（Nowak &amp; Sigmund, 1993）：</strong></p>
+          <p>Pavlov 的规则极其精简：上轮拿 <span class="math">R</span> 或 <span class="math">T</span>（赢）就延续动作，拿 <span class="math">P</span> 或 <span class="math">S</span>（输）就变招。两台 Pavlov 遇误传进入 <span class="math">(C,D)</span> 后，下轮双输齐变 <span class="math">(D,D)</span>，再下轮齐变 <span class="math">(C,C)</span>，两步自动脱困！更妙的是，一旦噪音让 Pavlov 偶然背叛了无脑老实人（ALLC），它尝到 <span class="math">T=5</span> 的甜头就会持续收割，堵死了纯 TFT 挡不住 ALLC 中性漂变的漏洞。代价是遇到铁板 ALLD 时，Pavlov 会陷入 <span class="math">(C,D) → (D,D) → (C,D)</span> 循环，只拿 <span class="math">(S+P)/2 = 0.5</span>。</p>
+          <p><strong>3. 2012 年的震撼发现与反转：零行列式策略（ZD Strategies，Press &amp; Dyson 2012）：</strong></p>
+          <p>物理学家普雷斯与戴森在 2012 年震惊了博弈论界：他们证明重复囚徒困境里存在一类「零行列式（Zero-Determinant）」记忆一步策略，能单方面强行锁死双方得分的线性关系——其中「勒索型 ZD」甚至能保证自己每次多拿的分永远是对手的两倍！难道「好人终有好报」被推翻了？紧随其后的演化动力学检验（Stewart &amp; Plotkin 2013；Adami &amp; Hintze 2013）给出了冷静答案：勒索策略在固定二人局里确实霸道，但两台勒索者相遇时互相压榨、双双拿低分，因而在<strong>可演化的多种群生态</strong>里绝非稳定解；最终能在种群演化中站稳脚跟的，反而是同样属于 ZD 家族的<strong>慷慨型合作策略（Generous ZD）</strong>。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7.4 · 吸血蝙蝠血债账本与清洁鱼
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 7.4 · BIOLOGICAL RECIPROCITY</p>
+      <h2>野外实证：吸血蝙蝠的血债账本与珊瑚礁清洁站</h2>
+
+      <p class="source-aware" data-source="Gerald S. Wilkinson (1984), Nature 308: 181–184；道金斯《自私的基因》第 12 章核心实证案例">
+        电脑锦标赛跑出了漂亮的数学定理，自然界里真有不靠血缘、靠记账维系的互惠吗？道金斯在 1989 年修订版第 12 章里，把整座舞台交给了生物学家杰拉尔德·威尔金森在哥斯达黎加追踪的<strong>普通吸血蝙蝠（<i>Desmodus rotundus</i>）</strong>。
+        <span class="source-note-line">出处：G. S. Wilkinson (1984), "Reciprocal food sharing in the vampire bat", <i>Nature</i> 308: 181–184；引自《自私的基因》第 12 章。</span>
+      </p>
+
+      <p>
+        吸血蝙蝠过着刀尖舔血的夜行生活：年轻个体大约每三晚就有一晚空手而归，而它们的新陈代谢快得惊人——只要<strong>连续三晚（约 60–72 小时）没喝到血，就会活活饿死</strong>。幸运的是，饥饿致死曲线严重弯曲：一只今晚刚吸饱血的蝙蝠，吐出占体重 5%–10% 的鲜血，仅仅让自己离饿死提前了 <code>6–12 小时</code>（明晚再出门就能轻松补回来）；可同一口血送进快饿死的邻居嘴里，却能帮它硬生生续命 <code>18–24 小时</code>，买到明晚再搏一次的入场券！
+      </p>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab7c" data-for-lab="lab-7c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定你的预判，再看 12 只吸血蝙蝠如何熬过 60 个夜晚</span>
+        </div>
+        <p class="predict-q">
+          假设树洞里住着 12 只互无血缘的吸血蝙蝠，每晚觅食成功率 <code>65%</code>，连饿 3 晚必死。如果大家「各自听天由命、绝不吐血」，60 晚之后大概能活下来几只？如果改用「有借有还账本」呢？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：绝不分享能活 8–9 只，共享鲜血只是锦上添花">A. 不分享也能活 8–9 只，互助只是略微省力</button>
+          <button type="button" class="predict-opt" data-choice="B：绝不分享只剩 2–3 只，互惠账本能让诚实者几乎全员存活">B. 不分享只剩 2–3 只，互惠账本能让诚实者几乎全活</button>
+          <button type="button" class="predict-opt" data-choice="C：只要有人吐血就会提前饿死自己，反倒比单干死得更快">C. 吐血救人会拖垮饱腹者，共享组反倒死得更快</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>惊人的答案是 <b>B</b>！虽然每晚 65% 成功率听起来不低，但 60 个夜晚里撞上一次「连衰三晚」的概率超过八成，单干洞穴几乎团灭（常只剩 2–3 只）。而用饱腹者微小的 <code>−14h</code> 储备换濒死者救命的 <code>+24h</code>，再加上拒绝白嫖的记账系统，互惠蝙蝠的 60 晚存活率直接飙升到 <b>90%–100%</b>！再切到「无脑滥善」看看白嫖者如何反客为主。
+        </div>
+      </div>
+
+      <!-- LAB 7C: Vampire Bat Roost Reciprocity Network -->
+      <div class="instrument" id="lab-7c" data-lab-id="lab-7c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 7C · VAMPIRE BAT ROOST RECIPROCITY</span>
+            <h3 class="inst-title">吸血蝙蝠血债账本（Wilkinson, 1984 树洞网络）</h3>
+            <p class="inst-sub">12 只无血缘蝙蝠同居一洞，每晚以设定成功率外出觅食，满腹续航 72 小时、连饿 3 晚归零饿死。红弧代表吐血救急网络（捐献者 −14h，濒死者 +24h），黄色虚线与黑名单标签代表拒捐后被同巢排斥的白嫖者。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="吸血蝙蝠反哺鲜血的非线性边际收益与互惠账本"
+            data-context="普通吸血蝙蝠连饿 60-72 小时即死；饱腹者吐血仅损失约 12 小时续航，濒死者却能续命 24 小时（正和收益 B>>C）。Wilkinson (1984) 证实非亲缘伙伴靠长期同巢记忆与拒绝白嫖维系稳定互惠。"
+            data-source-ref="Wilkinson (1984), Nature 308: 181–184; 《自私的基因》第 12 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 7C 树洞模式">
+          <span class="preset-label">树洞规则：</span>
+          <button type="button" class="preset-btn" data-7c-mode="selfish">绝不分享（各自听天由命）</button>
+          <button type="button" class="preset-btn active" data-7c-mode="ledger">有借有还（互惠账本 + 识别白嫖者）</button>
+          <button type="button" class="preset-btn" data-7c-mode="blind">无脑滥善（白嫖者混入）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid" style="margin-bottom:12px;">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>每晚单蝠觅食成功率</span><output id="o7c-forage">65%</output></span>
+              <input type="range" id="s7c-forage" min="50" max="80" step="1" value="65">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-7c-play">▶ 继续至 60 晚</button>
+            <button type="button" class="lab-btn" id="btn-7c-step">推进 +5 晚</button>
+            <button type="button" class="lab-btn" id="btn-7c-reset">↺ 从第 0 晚重置</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-7c-roost" width="380" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-7c-curve" width="460" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">树洞已过夜数</div>
+              <div class="tv" id="t7c-night">第 24 / 60 晚</div>
+              <div class="ts" id="t7c-night-sub">点击「继续」跑满 60 晚</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">诚实 / 互惠蝠存活</div>
+              <div class="tv" id="t7c-alive" style="color:var(--sig-dove);">9 / 9 (100%)</div>
+              <div class="ts" id="t7c-alive-sub">全巢存活率 83%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">累计吐血救命次数</div>
+              <div class="tv" id="t7c-saved" style="color:var(--sig-hawk);">11 次</div>
+              <div class="ts" id="t7c-saved-sub">饱腹小亏换濒死续命</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">白嫖者存活 / 拉黑</div>
+              <div class="tv" id="t7c-cheat" style="color:var(--sig-retal);">1 / 3</div>
+              <div class="ts" id="t7c-cheat-sub">拒捐后被同巢记账排斥</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-7c">
+            先点「绝不分享」亲眼看 60 晚后洞穴怎么空荡荡；再点「有借有还」，看记账机制如何在保住几乎全部互惠蝙蝠的同时孤立白嫖者；最后点「无脑滥善」，观察不记账的老好人怎样被白嫖者拖垮！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-7c">饱腹小亏换濒死救命，再加上识别白嫖的长期账本，无血缘互助就能跑赢单干。</span>
+        </div>
+      </div>
+
+      <p class="source-aware" data-source="Trivers (1971) 清洁隆头鱼（Labroides dimidiatus）互惠分析；Bshary & Grutter (2002) 后续实证">
+        类似的无血缘互惠账本，在热带珊瑚礁里每天都在上演。体长不到十厘米的<strong>清洁隆头鱼</strong>守在固定珊瑚礁「诊所」里，大摇大摆游进大型石斑鱼的血盆大口，帮对方啄掉鳃丝和嘴里的寄生虫。大鱼只要轻轻一合嘴就能吞掉小鱼，可它几乎从不下口——原因跟吸血蝙蝠一模一样：清洁鱼定点营业，大鱼往后还要光顾几十上百次（极高的未来重逢概率 <i>w</i>），吞掉医生只换一顿塞牙缝的加餐，却永远失去长期除虫诊所。而且清洁鱼并非无脑配合：如果大鱼粗暴驱赶，清洁鱼会直接咬它一口或拒诊走人。
+        <span class="source-note-line">出处：Trivers (1971)；后续关于清洁鱼惩罚与「围观声誉」的野外实验见 Bshary &amp; Grutter (2002, 2006), <i>Nature</i>。</span>
+      </p>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 7.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例：当未来阴影突然缩水，信任为什么会一夜崩盘？</h2>
+
+      <article class="grey-case source-aware" data-source="Tony Ashworth (1980), Trench Warfare 1914–1918；Axelrod (1984) 第 4 章；Nowak & Sigmund (1998) 间接互惠">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：一战壕沟停火为何成功，大型陌生人社会又为何失灵？"
+          data-context="一战西线静态防线让相同部队长期对峙（极高 w），自发涌现类似 TFT 的「自己活也让别人活」休战默契；军方靠频繁轮换部队砍断 w 才瓦解它。同理，当现代社会进入百万陌生人一次性交易，直接互惠失灵，需靠声誉账本、平台信用与法律制度接棒。"
+          data-source-ref="Ashworth (1980); Axelrod (1984) Ch.4; Nowak & Sigmund (1998)">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 从战壕默契到现代陌生人社会</span>
+        <h3>一战壕沟里的敌军居然默契停火，为什么今天的陌生人交易反倒频频翻车？</h3>
+        <p><strong>现场情形：</strong>1914 至 1918 年的一战西线，许多战壕长年僵持不动。历史学家托尼·阿什沃思翻阅战地日记发现了一个令将领震怒的秘密：敌对双方的普通士兵在没有上级批准、甚至连语言都不通的情况下，自发养成了「自己活也让别人活」的潜规则——开饭时间绝不放枪，运粮小道刻意打偏，为了应付上级检查还把炮弹定时打到无人空地。一旦哪边手滑打死一人，对侧就会精准还击两炮，然后立刻停火恢复平静，简直就是活生生的血肉版 TFT。</p>
+        <p><strong>反手拆台：</strong>英国与德国司令部是怎么终结这场前线默契的？他们没有给士兵做道德宣讲，只干了一件极具博弈论眼光的事：<strong>高频轮换防区部队，加上强制执行夜间突袭</strong>。只要把对面部队从「朝夕相处半年的老熟人」变成「三天后就换走的无名氏」，重逢概率 <i>w</i> 瞬间暴跌到门槛 <i>w*</i> 以下，默契几天之内灰飞烟灭。</p>
+        <p><strong>现代社会的接力棒：</strong>这恰恰指出了重复囚徒困境最锋利的边界。在几百万人口的现代都市与电商网络里，两张陌生面孔一生大概率只交易一次（<code>w ≈ 0</code>），直接互惠的引擎从根部熄火。现代社会之所以没有退回人人互坑的丛林，靠的是把「一对一私人账本」升级成了两套替代结构：一是<strong>间接互惠（声誉评分、征信与评价系统）</strong>，让你今天坑了陌生人 A，明天连陌生人 B 都不愿跟你合作；二是<strong>强制第三方执法与契约担保</strong>，直接修改单局收益矩阵里的 <i>T</i> 与 <i>P</i>，把背叛的横财变成负收益。</p>
+        <span class="source-note-line">出处：Tony Ashworth (1980), <i>Trench Warfare 1914–1918</i>；Robert Axelrod (1984) 第 4 章；间接互惠理论见 Nowak &amp; Sigmund (1998, 2005), <i>Nature</i>。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>数学前提</strong></td>
+              <td>当 <code>T &gt; R &gt; P &gt; S</code>、<code>2R &gt; T + S</code> 且重逢概率 <code>w ≥ w*</code> 时，条件合作策略可抵御背叛入侵并自我稳固。</td>
+              <td>已知确切终局轮数、存在 <code>2R ≤ T + S</code> 暴利诱惑，或高噪音未加宽容容错时，纯 TFT 会失效甚至被勒索型策略压制。</td>
+            </tr>
+            <tr>
+              <td><strong>现实生物</strong></td>
+              <td>需要<strong>个体识别、长期共处、正和边际差（B ≫ C）</strong>三者齐备，野外才容易见到吸血蝙蝠与清洁鱼式的直接互惠。</td>
+              <td>不要把自然界所有合作都硬套成重复囚徒困境——许多群居合作其实靠亲缘选择（第 04 站）或零代价副产品互利驱动，根本无需记账。</td>
+            </tr>
+            <tr>
+              <td><strong>人类社会</strong></td>
+              <td>说明了「小圈子熟人信任」的演化底座，也解释了为何砍断长期关系、匿名化与短视激励会迅速腐蚀合作风气。</td>
+              <td><strong>绝不意味着把一切人际关系简化成冷冰冰的记分牌</strong>；制度设计应当刻意拉长「未来阴影」、降低误传噪音，而非只靠个人报复硬撑。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 7.6 · 三段联动诊断测验 & 手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 7.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：测一测你有没有真的看透互惠账本</h2>
+      <p>四道题专门瞄准重复囚徒困境最常踩的思维暗礁。选完后可以一键把对应参数带回上方实验台当场验算。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch07-q1" data-answer="C">
+          <p class="quiz-meta">诊断 01 · 未来阴影的两道门槛</p>
+          <p class="quiz-q">在经典重复囚徒困境记分（T=5, R=3, P=1, S=0）下，为什么下轮重逢概率 w 达到 60% 时，纯「一报还一报（TFT）」虽然压得住永远背叛（ALLD），却依然防不住交替背叛（D-C-D-C）？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>因为重逢概率达到六成后，永远背叛策略会自动转化为温和合作者</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>因为单轮背叛诱惑低于互相合作收益，背叛者早已失去偷袭的动机</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>因为交替背叛只需满足低于三分之二的重逢门槛，就能持续压过合作</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>因为一报还一报从不主动惩罚对手，导致背叛者在首轮之后毫无损失</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>很多人只背过防永远背叛的 50% 门槛，忘了面对「偷袭一次立刻道歉」的交替剥削者，TFT 每次宽容都会再送出一次 T=5。</span>
+            <span class="ex-step"><b>判准｜</b>防 ALLD 需要 w ≥ (T−R)/(T−P) = 50%，而防交替背叛需要 w ≥ (T−R)/(R−S) = 2/3 ≈ 66.7%。在 w = 60% 时，ALLD 折现均分仅 2.60（输给 TFT 的 3.00），但 CDCD 折现均分达 5 / 1.6 = 3.125，仍压过合作。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 w = 60% 带入 LAB 7A，直观看见探针正好落在 50% 与 66.7% 之间的琥珀色灰区里！</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-7a" data-sim-preset="q1_greyzone">⚡ 带入 w=60% 灰区回 LAB 7A 验证两条门槛 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch07-q2" data-answer="A">
+          <p class="quiz-meta">诊断 02 · 从不单挑取胜的冠军</p>
+          <p class="quiz-q">在阿克塞尔罗德的无噪音锦标赛里，「一报还一报（TFT）」在任何一场一对一对局中都从未赢过对手，最高也只是打平。它凭什么拿下全场总分冠军？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>重复囚徒困境属于非零和博弈，稳定互助刷出的高总分胜过单挑险胜</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>裁判规则额外给善良策略发放了隐藏加分，用来强行压低背叛者排名</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>背叛型策略彼此相遇时总能默契停火，反而把高分拱手让给了合作者</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>一报还一报会在每场对局最后一轮突然反水，靠偷拿背叛高分逆转胜</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>习惯了象棋和拳击这类零和比赛，潜意识以为「总冠军必须每局都把对手按在地上摩擦」。</span>
+            <span class="ex-step"><b>判准｜</b>囚徒困境是非零和账本：合作双赢能创造 3+3=6 的蛋糕，而背叛互掐把总蛋糕砸扁成 1+1=2。TFT 虽然单挑最多打平，却能与所有善良策略稳刷 3 分，同时把背叛者锁死在 1 分泥潭里。</span>
+            <span class="ex-step"><b>回看实验｜</b>去 LAB 7B 启动「无噪音经典生态」，盯紧左侧循环赛积分榜和右侧生态曲线如何把 TFT 推向榜首。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-7b" data-sim-preset="classic_clean">⚡ 启动「无噪音经典生态」回 LAB 7B 复盘 →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch07-q3" data-answer="D">
+          <p class="quiz-meta">诊断 03 · 误传噪音如何击穿纯 TFT</p>
+          <p class="quiz-q">当真实通信存在 10% 的误传噪音（偶尔把合作误看成背叛）时，纯「一报还一报（TFT）」为什么会在生态竞争里节节败退，输给更宽容的策略？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>因为误传噪音会让永远背叛者突然转性，联手把所有温和策略挤出局</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>因为噪音提高了互相合作的长期收益，使无脑老实人拥有了绝对优势</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>因为一报还一报在噪音下彻底丧失记忆，无法辨认曾经欺骗过的对手</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>因为一次误会就会触发来回报复循环，拉低纯策略互碰时的长期均分</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易误把纯 TFT 当成在任何现实环境里都无敌的终极圣经，低估了「零容错回击」在误会里的放大效应。</span>
+            <span class="ex-step"><b>判准｜</b>两台纯 TFT 只要出现一次手滑，立刻陷入 (C,D) ↔ (D,C) 乒乓血仇，互碰均分跌向 2.25；而 TF2T 容忍单次误会（连错概率仅 η²=1%）、Pavlov 两步自纠复位，互碰均分远高于纯 TFT。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮切入 LAB 7B 的「10% 误传噪音」预设，亲眼看 Grim 秒崩、TFT 下滑与宽容自纠阵营逆袭。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-7b" data-sim-preset="noise_10">⚡ 切入「10% 误传噪音」回 LAB 7B 看血仇逆袭 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch07-q4" data-answer="B">
+          <p class="quiz-meta">诊断 04 · 吸血蝙蝠互惠的两根支柱</p>
+          <p class="quiz-q">吸血蝙蝠向毫无血缘的同巢伙伴反哺鲜血，却不会演变成「自己先饿死、成全白嫖者」的蠢事。支撑这套互惠体系稳定运转的两大核心支柱是什么？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>领头雄蝠会在洞穴门口严格巡逻，用武力强迫所有吃饱的蝙蝠吐血</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>同量鲜血对饱腹与濒死者的边际价值悬殊，且伙伴靠长期账本排斥白嫖</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>同一洞穴的吸血蝙蝠其实全是亲姐妹，因此全靠极高亲缘系数维系分享</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>蝙蝠每次觅食都能确保满载而归，所以吐血救济几乎不需要任何体能付出</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>要么把它全归因于亲缘关系，要么把吐血当成零成本的轻松施舍，漏掉了「非线性边际收益」与「定向记账」的咬合。</span>
+            <span class="ex-step"><b>判准｜</b>第一，饥饿衰减曲线弯曲，饱腹者吐血只少 6–12 小时续航、濒死者却多活 18–24 小时，使长期互助成为巨大的正和收益；第二，同巢伙伴识别个体、优先回报曾帮过自己的对象并断供白嫖者。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮回到 LAB 7C 运行「有借有还」60 晚，亲眼看互惠蝠如何几乎全活、同时把白嫖者拉黑淘汰。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-7c" data-sim-preset="ledger">⚡ 运行「有借有还」账本回 LAB 7C 观察 60 晚 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 07 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 07 章手记"
+placeholder="① 一个你亲历的「未来阴影 w 太小」导致互坑翻车的场景：
+② 怎样把一锤子买卖改成高重逢概率或公开声誉账本：
+③ 面对偶发失误（噪音），你准备留多大宽容度而不沦为老实人："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 景点门口的黑车和宰客摊位几乎全靠一次性游客，w ≈ 0，背叛收益远高于守信。<br>② 引入实名平台评价与先行赔付后，每次宰客都会扣掉所有未来客流，等于强行把间接重逢概率抬过门槛。<br>③ 对长期合作的外包伙伴，首次延期先核实是否为沟通噪音（TF2T 容忍一次），连犯两次立刻按合同扣款或止损。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>读完这一章我深受启发，以后做人要善良、真诚、懂得宽容别人，相信只要先释放善意，好人就一定会有好报。</p>
+              <p class="ne-why">病在哪：把条件性互惠简化成了无底线鸡汤，既没核对重逢概率 w 和正和条件，也漏掉了「必须可激怒、能拉黑背叛者」这道护城河。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch06/">← 上一站：第 06 章 世代之争与两性博弈</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch08/">下一站：第 08 章 觅母与延伸的表现型 →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于 Trivers (1971)、Axelrod &amp; Hamilton (1981)、Axelrod (1984)、Wilkinson (1984)、Nowak &amp; Sigmund (1993) 及理查德·道金斯《自私的基因》第 10、12 章原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

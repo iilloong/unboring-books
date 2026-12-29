@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 章：亲缘系数与汉密尔顿法则 · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 04 章：通过家族亲缘图谱与汉密尔顿天平、膜翅目单倍二倍体追踪仪与拉克窝卵数优化器，看懂工蜂不育、松鼠鸣警与克制生育背后的基因算术。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch04" data-book-title="自私的基因" data-chapter-title="第 04 章：亲缘系数与汉密尔顿法则" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 04 站 · 亲缘系数与汉密尔顿法则</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">亲缘系数与汉密尔顿法则</p>
+        <p class="sb-sub">STATION 04 · KIN SELECTION &amp; FAMILY PLANNING</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">4.1</span>酒吧算账与家族亲缘天平</a></li>
+            <li><a href="#s2"><span class="toc-num">4.2</span>地松鼠鸣警与广义适合度账本</a></li>
+            <li><a href="#s3"><span class="toc-num">4.3</span>膜翅目单倍二倍体与 r = 0.75 反转</a></li>
+            <li><a href="#s4"><span class="toc-num">4.4</span>克制生育是为了物种吗？拉克窝卵数</a></li>
+            <li><a href="#s5"><span class="toc-num">4.5</span>灰区病例：绿胡须、杜鹃骗局与边界</a></li>
+            <li><a href="#s6"><span class="toc-num">4.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--soft);line-height:1.55;">
+        <a href="../ch03/">← 上一站：第 03 章 生存机器与预测未来</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch05/">下一站：第 05 章 鹰鸽博弈与 ESS →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">04</div>
+      <div class="plate-tag">CHAPTER 04 · 《自私的基因》</div>
+      <h1>基因如此「自私」，为什么工蜂甘愿一生不育、松鼠冒死鸣警？</h1>
+      <p class="en-title">Genesmanship, Hamilton's Rule (rB &gt; C) &amp; Family Planning</p>
+      <p class="chapter-lede">
+        演化遗传学家霍尔丹曾在伦敦酒吧里半开玩笑地放话：他愿意为两个亲兄弟，或者八个堂兄弟跳进河里赴死。草原上的贝氏地松鼠看见鹰影，不悄悄钻洞保命，偏要尖叫示警把自己暴露给天敌；蜂巢里的工蜂终身放弃生育，一辈子替蜂后抚养妹妹。既然基因只顾着让自己留存更多拷贝，这群看似忘我的「烈士」怎么没在自然选择里绝种？
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">约 <b>15–20</b> 分钟深读</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 4.1 · 家族亲缘图谱与汉密尔顿天平
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 4.1 · PEDIGREE ARITHMETIC</p>
+      <h2>基因的分身术：为什么救亲戚有时等同于救自己？</h2>
+
+      <p class="source-aware" data-source="对应《自私的基因》第 6 章开篇：基因在多个身体中同时存在；Sewall Wright (1922) 亲缘系数与 Haldane (1955) 酒吧算例">
+        困惑的根源，在于我们习惯把「个体」当成基因唯一的保险箱。可实际上，同一条基因拷贝并不只锁在你一个人的细胞核里——它同时藏在你父母、兄弟姐妹、叔侄和堂表亲的身体中。站在一条稀有突变基因的视角来看，它压根不在乎自己住在哪个肉身里；只要这场牺牲能让「装有我同款拷贝的身体」整体多活下来，哪怕毁掉眼前这一具载体，这条基因在下一代的总拷贝数依然净赚。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 6 章「基因之道」；亲缘路径公式源自 Sewall Wright (1922)；霍尔丹名言脉络见 Haldane (1955)。</span>
+      </p>
+
+      <p>
+        要想知道某个亲戚体内藏着多少份「同源相同的拷贝」，遗传学家休厄尔·赖特给出了极其干脆的路径计数法：沿着家谱从你出发，经过共同祖先走到对方身上，每跨过一代减数分裂就乘一次 <code>1/2</code>，把所有不绕弯的独立血缘路径加起来，就是<strong>亲缘系数 <i>r</i></strong>。随后，威廉·汉密尔顿把这把尺子放上了自然选择的称盘：只有当亲缘加权收益压过自身代价，利他基因才会扩散。
+      </p>
+
+      <div class="eq-block source-aware" data-source="Sewall Wright (1922) 血缘路径求和式；W. D. Hamilton (1964) 汉密尔顿法则">
+        <button type="button" class="ask-ai-btn"
+          data-topic="亲缘系数 r = Σ(1/2)^L 与汉密尔顿法则 rB > C"
+          data-context="在无近交家系中，亲缘系数 r 等于连接两名个体且经过共同祖先的各条独立代际路径 (1/2)^L 之和。利他行为受自然选择青睐的条件为 n·r·B > C，其中 B 为每位受益者新增的繁殖收益，C 为行动者付出的繁殖代价。"
+          data-source-ref="Wright (1922); Hamilton (1964); 《自私的基因》第 6 章">? 问 AI</button>
+        <span class="eq-label">亲缘系数路径和 与 汉密尔顿法则（Hamilton's Rule）</span>
+        <div class="eq-formula">
+          <span><span class="math">r</span> = Σ <span class="frac"><span class="num">1</span><span class="den">2</span></span><sup class="math">L</sup></span>
+          <span style="color:var(--soft);">·</span>
+          <span><span class="math">n · r · B</span> &gt; <span class="math">C</span></span>
+        </div>
+        <p class="eq-note">
+          <span class="math">L</span> 为经共同祖先相连的代际步数；<span class="math">B</span> 为单名亲属获得的额外繁殖收益，<span class="math">C</span> 为行动者承担的繁殖代价，<span class="math">n</span> 为同等血缘受益人数。全同胞经父与经母各有 1 条 <span class="math">L=2</span> 路径，故 <span class="math">r = 1/4 + 1/4 = 0.50</span>；堂表亲经祖父与祖母各有 1 条 <span class="math">L=4</span> 路径，故 <span class="math">r = 1/16 + 1/16 = 0.125</span>。
+        </p>
+        <span class="source-note-line">出处：Sewall Wright (1922), <i>American Naturalist</i>；W. D. Hamilton (1964), <i>Journal of Theoretical Biology</i>。</span>
+      </div>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab4a" data-for-lab="lab-4a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">选定你的直觉后，再到下方家族图谱里亲手点亮路径</span>
+        </div>
+        <p class="predict-q">
+          假设跳河救人必死无疑（自身代价 <b>C = 1.0</b>），每救起一人相当于保住一条命（单人收益 <b>B = 1.0</b>）。按霍尔丹的基因账本，如果河里掉进了 <b>1 位全同胞亲兄弟</b> 和 <b>2 位同父异母的半同胞</b>，此时跳河牺牲划算吗？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：净亏（半同胞血缘太稀，凑不够一条命的代价）">A. 净亏（半同胞只算外人，凑不够 1.0 代价）</button>
+          <button type="button" class="predict-opt" data-choice="B：刚好打平临界（0.50 + 2×0.25 = 1.00，等于自身代价）">B. 刚好打平临界（0.50 + 2×0.25 = 1.00）</button>
+          <button type="button" class="predict-opt" data-choice="C：稳赚（三条人命远超一条人命，基因净赚 +2.0）">C. 稳赚（救三个人总比牺牲一个人划算得多）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确落点是 <b>B（刚好打平 1.00）</b>。全同胞兄弟走父、母两条路，<i>r</i> = 0.50；两位半同胞各只走单亲一条路，每人 <i>r</i> = 0.25。三人的加权总拷贝恰好等于 <code>0.50 + 0.25 + 0.25 = 1.00</code>，与自身代价 <code>1.00</code> 持平——只要再多救哪怕一位堂表亲（+0.125），天平就会立刻向牺牲一侧倾倒。去下方图谱里亲自点点每个亲属节点，看路径怎么发光。
+        </div>
+      </div>
+
+      <!-- LAB 4A: Interactive Pedigree Graph + Hamilton Balance Scale -->
+      <div class="instrument" id="lab-4a" data-lab-id="lab-4a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 4A · PEDIGREE r &amp; HAMILTON SCALE</span>
+            <h3 class="inst-title">家族亲缘图谱与汉密尔顿天平</h3>
+            <p class="inst-sub">点击下方亲属按钮或直接点击左侧家谱节点，实时点亮共同祖先遗传路径并累加 (1/2)^L；拖动 B、C 与人数 n，观察右侧天平如何裁决利他基因的生死。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="亲缘系数路径图谱与汉密尔顿天平 n·r·B > C"
+            data-context="通过计算经共同祖先的血缘路径和 r = Σ(1/2)^L 得到不同亲属的同源基因概率：同卵双胞胎 1.00、父母/子女与全同胞 0.50、半同胞与祖孙/叔侄 0.25、堂表亲 0.125、陌生人 0。当且仅当 n·r·B > C 时利他基因净扩张。"
+            data-source-ref="Wright (1922); Hamilton (1964); 《自私的基因》第 6 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 4A 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-4a-preset="haldane">霍尔丹酒吧算账（救 2 兄弟 vs 1 兄弟）</button>
+          <button type="button" class="preset-btn" data-4a-preset="squirrel">地松鼠鸣警（救 4 位近亲）</button>
+          <button type="button" class="preset-btn" data-4a-preset="cousins8">八个堂兄弟临界线</button>
+          <button type="button" class="preset-btn" data-4a-preset="stranger">陌生人零血缘</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="strat-toggles" role="group" aria-label="选择亲属关系">
+            <button type="button" class="preset-btn" data-4a-rel="twin">同卵双胞胎 (r=1.00)</button>
+            <button type="button" class="preset-btn" data-4a-rel="parent">父母/子女 (r=0.50)</button>
+            <button type="button" class="preset-btn active" data-4a-rel="fullsib">全同胞兄弟姐妹 (r=0.50)</button>
+            <button type="button" class="preset-btn" data-4a-rel="halfsib">半同胞 (r=0.25)</button>
+            <button type="button" class="preset-btn" data-4a-rel="uncle">祖孙/叔侄 (r=0.25)</button>
+            <button type="button" class="preset-btn" data-4a-rel="cousin">堂表亲 (r=0.125)</button>
+            <button type="button" class="preset-btn" data-4a-rel="stranger">无血缘陌生人 (r=0)</button>
+          </div>
+
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>单人繁殖收益 B</span><output id="o4a-b">1.0</output></span>
+              <input type="range" id="s4a-b" min="0.1" max="3.0" step="0.1" value="1.0">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>自身繁殖代价 C</span><output id="o4a-c">1.0</output></span>
+              <input type="range" id="s4a-c" min="0.1" max="3.0" step="0.1" value="1.0">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>受益亲属人数 n</span><output id="o4a-n">2 位</output></span>
+              <input type="range" id="s4a-n" min="1" max="12" step="1" value="2">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-4a" width="800" height="360"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">亲缘系数 r</div>
+              <div class="tv" id="t4a-r" style="color:var(--sig-bourg);">0.500</div>
+              <div class="ts" id="t4a-paths">2 条 L=2 路径相加</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">亲缘加权收益 n·r·B</div>
+              <div class="tv" id="t4a-gain" style="color:var(--sig-dove);">+1.00</div>
+              <div class="ts" id="t4a-expr">2 × 0.500 × 1.0</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">广义适合度净值 n·r·B − C</div>
+              <div class="tv" id="t4a-net" style="color:var(--sig-retal);">0.00</div>
+              <div class="ts" id="t4a-verdict">刚好临界平衡</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">扩散最低亲属数 C/(rB)</div>
+              <div class="tv" id="t4a-nmin">&gt; 2.0 位</div>
+              <div class="ts" id="t4a-nmin-note">超过 2 位即净赚</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-4a">
+            此刻停在霍尔丹的经典临界线（2 位全同胞兄弟，净值 0.00）：试着把人数 n 拨到 1 位（立刻净亏 −0.50），再拨到 3 位（净赚 +0.50）；也可以直接点击家谱图里的「堂兄弟」或「祖父」节点！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-4a">亲缘越近、受益者越多，单次牺牲在基因账本上才越容易跨过 rB &gt; C 门槛。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4.2 · 地松鼠鸣警与广义适合度
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 4.2 · INCLUSIVE FITNESS IN THE WILD</p>
+      <h2>为什么只有留守洞穴的雌地松鼠拼命尖叫？</h2>
+
+      <p class="source-aware" data-source="Paul W. Sherman (1977), Science 197: 1246–1253，加州提奥加山口贝氏地松鼠 3082 小时野外追踪">
+        把 <b>LAB 4A</b> 切到「地松鼠鸣警（救 4 位近亲）」预设，右侧天平立刻猛地偏向翠绿一侧（净收益 <code>+0.60</code>）。这可不只是纸面算术——动物行为学家保罗·谢尔曼在加州高山草甸蹲守了超过三千小时，追踪了上百只贝氏地松鼠，结果拿到了教科书级的野外证据。
+        <span class="source-note-line">出处：Paul W. Sherman (1977), "Nepotism and the Evolution of Alarm Calls", <i>Science</i> 197(4310): 1246–1253。</span>
+      </p>
+
+      <p>
+        当郊狼、鼬或老鹰逼近草甸时，发出尖锐警报的地松鼠确实会吸引捕食者转头扑向自己——实测中，鸣警者遭到追捕的概率几乎是沉默者的两倍。但谢尔曼核对家谱后发现了惊人的性别分野：<strong>留守在出生草甸的成年雌松鼠发出了绝大多数警报，而性成熟后远走他乡、搬进陌生群落的雄松鼠几乎一言不发。</strong>原因一算便知：雌松鼠周围的洞穴里住满了它的母亲、亲姐妹和亲女儿（<i>r</i> = 0.50），一声尖叫能把四五位至亲送回安全洞口；而雄松鼠身边全是无血缘的邻里（<i>r</i> ≈ 0），一旦出声，代价 <i>C</i> 照付，收益项 <i>n·r·B</i> 却归了零。更绝的是，当雌松鼠搬家或失去亲属、身边不再有近亲时，它鸣警的频率立刻大幅下降。
+      </p>
+
+      <div class="key-thesis source-aware" data-source="W. D. Hamilton (1964) 广义适合度核心命题；道金斯《自私的基因》第 6 章">
+        <button type="button" class="ask-ai-btn"
+          data-topic="亲缘利他与广义适合度（Inclusive Fitness）"
+          data-context="表面上的个体自我牺牲，往往对应基因层面的精确利己。自然选择最大化的并非单个肉身的子女数，而是加上经血缘系数折算后的广义适合度。"
+          data-source-ref="Hamilton (1964); 《自私的基因》第 6 章">? 问 AI</button>
+        <span class="kt-label">核心命题 · 广义适合度（Inclusive Fitness）</span>
+        <p>自然界里的「忘我牺牲」无需诉诸高尚品格或物种存亡——只要亲属携带同一基因的概率乘以救下的收益大过自身代价，自私的基因就会指挥生存机器挺身而出。</p>
+        <span class="source-note-line">出处：对应 W. D. Hamilton (1964) 广义适合度思想与《自私的基因》第 6 章主旨。</span>
+      </div>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：广义适合度的严格记账纪律 &amp; 2010 年《自然》学界大论战</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 严防「重复记账」陷阱：</strong>许多初学者把广义适合度误解成「自己的孩子数 + 0.5 × 兄弟的孩子数 + 0.125 × 堂兄的孩子数」。汉密尔顿和道金斯反复提醒，这种算法会把同一个孩子重复算进很多亲戚的账本里！严格记账必须按<strong>因果增量</strong>来算：你自己的直接适合度要扣掉「别人帮我多生出的那部分」，而间接适合度只加上「纯靠我出手才多活下来的亲属后代 <span class="math">B</span>」乘以 <span class="math">r</span>。同样地，<span class="math">r</span> 指的是相对于种群平均背景、因共同祖先带来的<strong>同源超额相关度</strong>，而非「人类彼此共享 99% 以上基因组」里的物种共同碱基比例。</p>
+          <p><strong>2. 2010 年《自然》论战（Nowak–Tarnita–Wilson vs 137 位学者）：</strong>数学家马丁·诺瓦克与爱德华·威尔逊等人在 2010 年发文质疑广义适合度，认为当收益不满足线性叠加、选择极强时，简单的 <span class="math">rB &gt; C</span> 只是近似，并提出生态巢穴防御比亲缘系数更决定真社会性起源。随后 137 位演化生物学家联名回应指出：在普莱斯方程框架下，用回归斜率定义广义 <span class="math">r</span>、<span class="math">B</span>、<span class="math">C</span> 时，汉密尔顿法则与标准群体遗传学在数学上严格等价，且迄今对性比冲突、工蜂警治与亲缘偏爱做出了最精准的可证伪预言。两派的分歧真正提醒我们的，是不要把线性简化版 <span class="math">rB &gt; C</span> 当成脱离生态背景的万能口诀。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4.3 · 膜翅目单倍二倍体基因追踪仪
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 4.3 · HAPLODIPLOIDY &amp; POLYANDRY</p>
+      <h2>工蜂为什么宁愿终身不育，却在一件事上反转了教科书？</h2>
+
+      <p>
+        地松鼠只是偶尔冒一次险，而蚂蚁、蜜蜂和胡蜂里的工蜂干脆彻底放弃生殖能力，把一生献给照顾蜂后的女儿们。汉密尔顿翻开膜翅目昆虫的染色体账本时，发现了一个让所有生物学家屏住呼吸的遗传奇观：<strong>单倍二倍体（Haplodiploidy）</strong>。
+      </p>
+
+      <p>
+        在人类和哺乳动物这样的普通二倍体世界里，父亲和母亲各自拥有两套染色体，每次配子形成都要随机洗牌抽一半，所以全同胞姐妹之间共享 <code>25%</code> 父系基因与 <code>25%</code> 母系基因，亲缘系数合计 <code>0.50</code>——跟你自己生孩子（<code>0.50</code>）一模一样。但膜翅目的雄蜂是由未受精卵发育出来的<strong>单倍体</strong>，全身只有一套染色体，它制造的所有精子都是 <strong>100% 克隆副本</strong>！如果蜂后一生只与一只雄蜂交配，它生下的所有女儿都从父亲那里拿到完全相同的那一半基因（贡献 <code>0.50</code>），再加上从二倍体蜂后那里平均共享的四分之一（贡献 <code>0.25</code>），姐妹之间的亲缘系数竟飙升到了 <strong><code>0.75</code></strong>——居然比工蜂自己生亲生女儿（<code>0.50</code>）还要亲密 50%！
+      </p>
+
+      <div class="eq-block source-aware" data-source="单倍二倍体姐妹亲缘系数随蜂后交配雄蜂数 k 的衰减公式">
+        <button type="button" class="ask-ai-btn"
+          data-topic="多雄交配下的姐妹亲缘系数公式 r(k) = 0.25 + 0.50/k"
+          data-context="膜翅目蜂后若与 k 只无血缘雄蜂等概率交配，巢内随机两只工蜂恒共享 0.25 母系基因，且有 1/k 概率同父而额外共享 0.50 父系基因，故 r_avg(k)=0.25+0.50/k。k=1 时为 0.75，k=2 跌至 0.50，k=10 仅剩 0.30。"
+          data-source-ref="Hamilton (1964); Ratnieks (1988); 《自私的基因》第 6 章及 1989 尾注">? 问 AI</button>
+        <span class="eq-label">多雄交配下的工蜂姐妹平均亲缘系数（交配雄蜂数 k ≥ 1）</span>
+        <div class="eq-formula">
+          <span><span class="math">r</span><sub>avg</sub>(<span class="math">k</span>) = 0.25 + <span class="frac"><span class="num">0.50</span><span class="den math">k</span></span></span>
+          <span style="color:var(--soft);font-size:0.86em;">（同期外甥亲缘系数 <span class="math">r</span><sub>nephew</sub> = 0.125 + <span class="frac"><span class="num">0.25</span><span class="den math">k</span></span>）</span>
+        </div>
+        <p class="eq-note">
+          单雄交配（<span class="math">k = 1</span>）时姐妹间高达 <span class="math">0.75</span>；可一旦蜂后和两只以上雄蜂交配（<span class="math">k &gt; 2</span>），姐妹平均血缘立刻跌破亲生女儿的 <span class="math">0.50</span>——但恰恰在 <span class="math">k &gt; 2</span> 的同一刻，工蜂对蜂后儿子的血缘（<span class="math">0.25</span>）反超对姐妹儿子的血缘，催生出严厉的「工蜂相互警治」。
+        </p>
+        <span class="source-note-line">出处：Hamilton (1964)；多雄交配警治临界推导见 Francis Ratnieks (1988), <i>American Naturalist</i>。</span>
+      </div>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab4b" data-for-lab="lab-4b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">押注后再去下方基因追踪仪里拖动雄蜂数 k</span>
+        </div>
+        <p class="predict-q">
+          现实中的西方蜜蜂蜂后在婚飞时会和大约 <b>10 只雄蜂</b> 交配（k = 10）。你猜此时蜂巢里随机两只工蜂的平均亲缘系数会跌到多少？工蜂为什么没有立刻造反自己产卵？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：仍保持在 0.65 左右，只要是单倍二倍体就比生女儿亲">A. 仍高达 0.65 左右，单倍二倍体优势不会轻易消失</button>
+          <button type="button" class="predict-opt" data-choice="B：跌至 0.30（低于女儿 0.50），靠工蜂互相吃掉私生卵维稳">B. 跌到 0.30（不如亲女儿），但工蜂互相吃掉同伴私生卵</button>
+          <button type="button" class="predict-opt" data-choice="C：直接归零，因此现实蜜蜂蜂后一生绝不会与多只雄蜂交配">C. 直接归零，所以现实蜜蜂蜂后必须绝对一夫一妻</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是精彩的反转 <b>B（r = 0.30）</b>！把下方雄蜂数 <i>k</i> 从 1 拖到 10：只要 <i>k</i> 达到 2，<code>0.75</code> 的红利就已经彻底归零；到 <i>k</i> = 10 时，姐妹平均血缘只剩 <code>0.30</code>。但观察右侧第二条曲线：此时每只工蜂对「蜂后儿子」的血缘（<code>0.25</code>）高于对「其他工蜂私生儿子」的血缘（<code>0.15</code>），于是全巢工蜂变成严厉的监察队，一发现同伴偷产卵就立刻吃掉！
+        </div>
+      </div>
+
+      <!-- LAB 4B: Haplodiploid Chromosome Transmission & Polyandry Decay Lab -->
+      <div class="instrument" id="lab-4b" data-lab-id="lab-4b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 4B · HAPLODIPLOID GENE TRACKER</span>
+            <h3 class="inst-title">膜翅目单倍二倍体基因追踪仪</h3>
+            <p class="inst-sub">左中并排对比二倍体哺乳动物与单倍二倍体蜜蜂的染色体传递路径；右侧实时绘制蜂后交配雄蜂数 k 从 1 增至 10 时，姐妹血缘红利的崩塌与工蜂警治临界线的反转。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="单倍二倍体 r=0.75 与多雄交配下的工蜂警治"
+            data-context="单雄交配时雄蜂单倍体克隆传粉令全姐妹 r=0.75；多雄交配 k 只雄蜂时 r_avg=0.25+0.50/k，k=2 即失去相对亲生女儿 0.50 的优势，k=10 仅 0.30。同时外甥血缘 0.125+0.25/k 在 k>2 时低于兄弟 0.25，驱动工蜂相互警治。"
+            data-source-ref="Hamilton (1964); Trivers & Hare (1976); Ratnieks (1988); Hughes et al. (2008)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 4B 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-4b-preset="mono">单雄交配（姐妹 r=0.75 &gt; 子女 0.50）</button>
+          <button type="button" class="preset-btn" data-4b-preset="diandry">两只雄蜂（优势归零 r=0.50）</button>
+          <button type="button" class="preset-btn" data-4b-preset="honeybee">真实蜜蜂蜂后（k=10，r 跌至 0.30）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>蜂后交配雄蜂数 k</span><output id="o4b-k">1 只雄蜂</output></span>
+              <input type="range" id="s4b-k" min="1" max="10" step="1" value="1">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-4b" width="800" height="360"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">姐妹平均亲缘系数 r(k)</div>
+              <div class="tv" id="t4b-rsis" style="color:var(--sig-dove);">0.750</div>
+              <div class="ts" id="t4b-formula">0.25 母系 + 0.50 父系</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">对比自己生女儿 (0.500)</div>
+              <div class="tv" id="t4b-diff" style="color:var(--sig-retal);">+0.250</div>
+              <div class="ts" id="t4b-diff-note">超级姐妹血缘红利区</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">两姐妹同父概率 1/k</div>
+              <div class="tv" id="t4b-samep" style="color:var(--sig-bourg);">100%</div>
+              <div class="ts" id="t4b-pcontrib">父系共享贡献 0.500</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">蜂巢警治偏向（弟 vs 甥）</div>
+              <div class="tv" id="t4b-police" style="font-size:15px;">偏护姐妹儿子</div>
+              <div class="ts" id="t4b-police-sub">外甥 0.375 &gt; 蜂后子 0.250</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-4b">
+            当前 k=1：观察中央雄蜂射出的双道实线——单倍体精子完全相同，把姐妹血缘抬到 0.75。现在把滑杆往右拉到 k=2 和 k=10，亲眼看姐妹红利跌穿金色 0.50 线，同时右侧紫线跌破 0.25 警治门槛！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-4b">单雄交配造就 r=0.75 姐妹红利；多雄交配拉低血缘后，工蜂互查接棒维持秩序。</span>
+        </div>
+      </div>
+
+      <p>
+        刚才这一趟调参，拆穿了一个流传极广的半截科普：很多人记住「工蜂因为姐妹 <code>r = 0.75</code> 才不育」，却没看到多雄交配带来的剧烈反转。实际上，现代西方蜜蜂蜂后普遍与十余只雄蜂交配，把姐妹平均血缘稀释到 <code>0.30</code>——单靠此刻的 <code>r</code> 值，根本撑不住「替妈养妹妹比自己生女儿更划算」的说法。那蜜蜂为什么依然保持高度真社会性？演化史给出了两块拼图：第一，系统发育回溯显示，膜翅目历史上<strong>每一次真社会性起源的起点都是严格的单雄交配（k = 1）</strong>，高血缘先帮它们跨过了演化门槛，多雄交配是形成庞大蜂巢、工蜂早已失去交配结构之后才出现的次生特征；第二，多雄交配一旦出现，立刻自动激活了 <b>LAB 4B</b> 右侧显示的第二重开关——<strong>工蜂相互警治</strong>。
+      </p>
+
+      <details class="deep-drawer">
+        <summary>深度模型与实证反转：兄弟 r=0.25 的性比冲突、单配偶窗口与二倍体真社会性</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 只看姐妹 0.75 会漏掉另一半账本——兄弟只有 0.25：</strong>雄蜂没有父亲，所以一只工蜂体内随机基因传给亲兄弟的概率只有 <span class="math">0.5 × 0.5 = 0.25</span>。假如蜂巢按 <span class="math">1:1</span> 均匀投资新蜂后与雄蜂，工蜂对同胞的平均亲缘系数不过是 <span class="math">(0.75 + 0.25)/2 = 0.50</span>，与自己生孩子毫无优势！特里弗斯与黑尔在 1976 年敏锐指出：工蜂必须凭借掌控育幼权，把繁殖投资比扭向 <strong>3 : 1 偏重雌性</strong>，才能把 <span class="math">0.75</span> 红利真正变现——而蜂后对儿女亲缘系数同为 <span class="math">0.50</span>，一心想要 <span class="math">1 : 1</span>。野外对多种单雄蚂蚁的测量竟然真的验证了接近 <span class="math">3 : 1</span> 的工蜂胜出比，成为亲缘选择史上最硬核的定量预言之一。</p>
+          <p><strong>2. 单倍二倍体并非真社会性的唯一门票：</strong>白蚁、非洲裸鼹鼠（哺乳动物）和加勒比鼓虾（甲壳类）全都是普通二倍体，根本不存在 <span class="math">r = 0.75</span>，却同样演化出了不育的工蚁、工鼠和护卫虾。它们靠的是什么？严酷的生态壁垒（离巢独自繁殖成活率极低，即代价 <span class="math">C</span> 极小）、坚固可守的地下堡垒以及严格一夫一妻维持的 <span class="math">r = 0.50</span>。2008 年休斯团队对 267 种社会性昆虫的演化解构证实：决定大门能否推开的共同钥匙是<strong>祖先单配偶窗口</strong>加上高生态回报，单倍二倍体只是其中一块强力助推器。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4.4 · 拉克窝卵数优化器
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 4.4 · FAMILY PLANNING &amp; LACK'S CLUTCH SIZE</p>
+      <h2>克制生育是为了物种吗？用一窝雨燕蛋拆穿群体节育错觉</h2>
+
+      <p class="source-aware" data-source="对应《自私的基因》第 7 章「计划生育」；David Lack (1947, 1954) vs V. C. Wynne-Edwards (1962)">
+        转到原著第 7 章，道金斯把同一把基因算盘对准了另一个看似感人的自然奇观：<strong>为什么大多数鸟类和哺乳动物生下的后代数量，远低于它们生理上的最大产能？</strong>苏格兰生态学家温-爱德华兹曾提出一个极具诱惑力的「群体节育假说」：动物能感知种群密度，为了防止大家把草场和昆虫吃光导致物种一起饿死，个体会自动「计划生育」、克制产卵。
+        <span class="source-note-line">出处：V. C. Wynne-Edwards (1962), <i>Animal Dispersion in Relation to Social Behaviour</i>；反驳实证见 David Lack (1947, 1954)。</span>
+      </p>
+
+      <p>
+        你大概已经猜到道金斯的冷笑从哪儿来了：如果大家都乖乖只生 2 个娃以节约地球资源，某只自私突变体偷偷生 6 个，只要它的孩子能活下来，不出几代，「节育美德」就会被自私基因彻底清洗。鸟类学家大卫·拉克根本没请「物种大局观」出场，他只做了一件更朴素的事——跑到牛津树林里偷偷往雨燕和大山雀的窝里加蛋，然后清点每窝最后到底飞出几只活雏鸟。结果发现：<strong>生育和育雏是两码事。</strong>产蛋几乎不费多少体力，把雏鸟拉扯到能独自飞翔却受限于亲鸟每天往返捉虫的上限。一旦窝里的嘴超过补给红线，食物被摊得太薄，整窝雏鸟反而成批饿死。
+      </p>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab4c" data-for-lab="lab-4c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定直觉，再到下方窝卵数优化器亲自试产 1 到 14 枚蛋</span>
+        </div>
+        <p class="predict-q">
+          在普通年份的雨燕窝里，亲鸟产 <b>5 枚蛋</b> 时单雏成活率约 <b>62%</b>（最终飞出 <b>3.11 只</b> 活雏）。假如一只贪心突变体把产卵数翻倍拉到 <b>12 枚蛋</b>，你猜它最终能比 5 枚窝多带大几只雏鸟？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：多活出约 2–3 只（虽然成活率略降，但基数翻倍总能多赚）">A. 多活出 2–3 只（蛋数翻倍总能靠人海战术多留后代）</button>
+          <button type="button" class="predict-opt" data-choice="B：大约打平 3.1 只（亲鸟喂满上限后，多余的蛋自然淘汰）">B. 大约打平 3.1 只（亲鸟只挑最壮的三只喂，其余自然淘汰）</button>
+          <button type="button" class="predict-opt" data-choice="C：反而暴跌到约 1.7 只（过度摊薄食物，总成活数腰斩）">C. 反而暴跌到约 1.7 只（食物被过度摊薄，总活雏反亏近半）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确落点是 <b>C（暴跌到 1.68 只，反亏 46%）</b>！在下方实验台点击「贪多嚼不烂（产 12 枚反亏）」预设，看看右侧鸟巢示意图：12 张饥饿的嘴把亲鸟捉来的虫子拆成碎渣，单雏成活率从 62.1% 崩塌到 14.0%，结果生得越多、活下来的亲生后代反而越少。雨燕只产 5 枚蛋，是为了<strong>把自己的亲生后代数推到顶峰</strong>，和物种利益毫无干系！
+        </div>
+      </div>
+
+      <!-- LAB 4C: Lack's Optimal Clutch Size Optimizer -->
+      <div class="instrument" id="lab-4c" data-lab-id="lab-4c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 4C · LACK'S OPTIMAL CLUTCH SIZE</span>
+            <h3 class="inst-title">拉克窝卵数优化器：克制生育是为了物种吗？</h3>
+            <p class="inst-sub">点击柱状图或拖动产卵数 k（1–14 枚），实时观察单雏成活率 s(k) 曲线与总成活雏鸟 W(k) = k·s(k) 的倒 U 形峰顶；切换食物丰度与竞争陡峭度，检验个体自私如何自然锁死最佳窝卵数。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="大卫·拉克最优窝卵数模型 W(k) = k·s(k)"
+            data-context="单雏成活率 s(k) = s0 / (1 + (k/k0)^γ) 随窝卵数 k 增大而陡降，总离巢活雏 W(k) = k·s(k) 在 k* = k0·(γ-1)^(-1/γ) 处达到唯一峰值。超量产卵会使亲鸟自身的活雏产出净亏，因此克制生育是纯粹个体自私选择的结果，驳倒 Wynne-Edwards 的群体节育说。"
+            data-source-ref="David Lack (1947, 1954); 《自私的基因》第 7 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 4C 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-4c-preset="swift">标准雨燕窝（最佳 5 枚）</button>
+          <button type="button" class="preset-btn" data-4c-preset="boom">丰年食物充足</button>
+          <button type="button" class="preset-btn" data-4c-preset="famine">灾年食物紧缺</button>
+          <button type="button" class="preset-btn" data-4c-preset="greedy">贪多嚼不烂（产 12 枚反亏）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>测试产卵数 k</span><output id="o4c-k">5 枚</output></span>
+              <input type="range" id="s4c-k" min="1" max="14" step="1" value="5">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>食物丰度（承载标尺 k₀）</span><output id="o4c-k0">6.5</output></span>
+              <input type="range" id="s4c-k0" min="3.0" max="12.0" step="0.5" value="6.5">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>育雏竞争陡峭度 γ</span><output id="o4c-g">2.8</output></span>
+              <input type="range" id="s4c-g" min="1.6" max="4.5" step="0.1" value="2.8">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-4c" width="800" height="350"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">拉克最优窝卵数 k*</div>
+              <div class="tv" id="t4c-kstar" style="color:var(--sig-retal);">5 枚</div>
+              <div class="ts" id="t4c-wmax">峰值期望 3.11 只活雏</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前单雏成活率 s(k)</div>
+              <div class="tv" id="t4c-surv" style="color:var(--sig-bourg);">62.1%</div>
+              <div class="ts" id="t4c-share">单雏平分 20.0% 觅食补给</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前成活雏鸟数 W(k)</div>
+              <div class="tv" id="t4c-wk" style="color:var(--sig-dove);">3.11 只</div>
+              <div class="ts">亲鸟本季净留后代</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">相对最优窝的基因得失</div>
+              <div class="tv" id="t4c-delta" style="font-size:15.5px;">恰好达峰 (0.00)</div>
+              <div class="ts" id="t4c-judge">自私选择最优解</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-4c">
+            把「测试产卵数 k」从 5 一路往右拖到 12，盯着右侧鸟巢里熄灭的雏鸟图标与暴跌的蓝色成活率曲线；再点「丰年」和「灾年」，看环境如何把自私最优峰左右平移。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-4c">少生蛋并非替物种节育，而是躲开育雏超载、让亲鸟留下最多活雏的自私最优解。</span>
+        </div>
+      </div>
+
+      <p>
+        切一下「丰年食物充足」和「灾年食物紧缺」，你会看见一个比群体节育说优雅百倍的机制：丰年里昆虫满天飞，单只亲鸟能喂饱的红线右移，拉克最优峰自动跳到 <code>9 枚</code>；灾年食物短缺，最优峰立刻缩回 <code>3 枚</code>。如果鸟类能把周围种群拥挤度当成「今年虫子可能不够吃」的天气预报，趁早少产两枚蛋，它们绝非在替整个物种搞宏观调控——它们只是赶在把整窝亲生儿女饿死之前，精准踩住了自己的私人生育刹车。
+      </p>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：拉克曲线解析峰顶 &amp; 现实鸟类为何常比单季峰值再「少生一枚」？</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 解析极值推导：</strong>在模型 <span class="math">s(k) = s<sub>0</sub> / [1 + (k / k<sub>0</sub>)<sup>γ</sup>]</span> 下，对 <span class="math">W(k) = k · s(k)</span> 求导并令导数为零：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span><span class="math">dW / dk</span> = 0</span>
+              <span style="color:var(--soft);">⇒</span>
+              <span>1 − (<span class="math">γ</span> − 1)(<span class="math">k / k<sub>0</sub></span>)<sup><span class="math">γ</span></sup> = 0</span>
+              <span style="color:var(--soft);">⇒</span>
+              <span><span class="math">k*</span> = <span class="math">k<sub>0</sub></span> · (<span class="math">γ</span> − 1)<sup>−1/<span class="math">γ</span></sup></span>
+            </div>
+          </div>
+          <p>可见，只有当育雏竞争具有非线性超载效应（<span class="math">γ &gt; 1</span>）时，总成活数才会先升后降，出现有限的最优窝卵数 <span class="math">k*</span>；且 <span class="math">k*</span> 严格正比于食物承载标尺 <span class="math">k<sub>0</sub></span>。</p>
+          <p><strong>2. 现实里为什么常见鸟窝比拉克单季峰值再少 1 枚？</strong>后续鸟类学家在牛津大山雀长达几十年的追踪中发现，人为给窝里多塞 1 枚蛋后，当季飞出的雏鸟偶尔真的比原窝略多一点。这是否推翻了拉克？恰恰相反，查诺夫与克雷布斯在 1974 年补全了账本：强行多喂一只雏鸟不仅会让每只离巢雏鸟体重偏轻、越冬存活率下降，还会透支亲鸟自身的体力，降低亲鸟活到明年再繁殖一窝的概率。把<strong>「终生总成活后代数」</strong>而非单季产出作为目标函数，最自私的长期解自然会比单季峰顶再保守大约 1 枚。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 4.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例：动物没有计算器，亲缘捷径为何既管用又致命？</h2>
+
+      <article class="grey-case source-aware" data-source="道金斯《自私的基因》第 6 章「绿胡须效应」与大杜鹃巢寄生骗局；红火蚁 Gp-9 实证见 Keller & Ross (1998)">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：绿胡须假想、近邻启发式与大杜鹃巢寄生骗局"
+          data-context="动物无法直接测量基因序列 r，自然选择既少见容易被假胡须攻破的绿胡须基因，也极度依赖「同窝即亲人」这类廉价统计启发式；大杜鹃正是精准劫持「喂巢里张嘴雏鸟」规则，逼迫大苇莺拼死养大 r=0 的异种巨婴。"
+          data-source-ref="Dawkins (1976) Ch.6; Keller & Ross (1998)">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 当亲缘识别捷径反噬宿主</span>
+        <h3>动物没有 DNA 扫描仪：拆解「绿胡须」假想与杜鹃巢寄生骗局</h3>
+        <p><strong>现场情形：</strong>在一处芦苇荡里，娇小的大苇莺站在鸟巢边，正拼命把捉来的毛虫塞进一只体型比自己还大两圈的大杜鹃雏鸟嘴里。几天前，这只刚破壳的杜鹃把大苇莺的亲生鸟蛋一颗不剩全顶出了巢外。按照汉密尔顿法则，大苇莺对它的亲缘系数 <code>r = 0</code>，每趟喂食都在纯亏代价 <code>C</code>——可它丝毫没有停下来的意思。</p>
+        <p><strong>直觉难点：</strong>既然基因这么精于算计，为什么演化不直接给每个生物发一套「识别同款基因」的直通暗号？道金斯在第 6 章专门设计过一个著名思想实验——<strong>绿胡须效应</strong>：假如某条基因同时让人长出醒目的绿胡须，又让人本能地善待一切长绿胡须的人，岂不绕开了繁琐的家谱推算？</p>
+        <p><strong>判准如何拉扯：</strong>绿胡须基因在自然界极为罕见，除红火蚁 <i>Gp-9</i> 等极少数特例外几乎难觅踪迹，因为一条基因同时编码「显眼外貌 + 识别回路 + 利他行为」极难凑齐，而且一旦突变出只长绿胡须却绝不掏腰包的「假胡须骗子」，整套暗号就会迅速崩盘。相比之下，自然选择偏爱成本低得多的<strong>统计启发式</strong>：例如「凡是和我同窝长大的大概率是亲姐妹」「凡是在我巢里张开鲜红大嘴的，九成九是我的亲生孩子」。在绝大多数没有寄生者的年代，这条廉价捷径精准又省算力；可一旦撞上专攻规则漏洞的大杜鹃，这条盲目的程序就会像死机一样，驱使亲鸟把一生心血全部倒进一只毫无血缘关系的冒牌巨婴嘴里。</p>
+        <span class="source-note-line">出处：绿胡须思想实验与杜鹃案例见《自私的基因》第 6 章；红火蚁绿胡须实证见 Keller &amp; Ross (1998), <i>Nature</i> 394: 573–575。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>数学与生态前提</strong></td>
+              <td>在可加性收益与无近交假设下，<span class="math">rB &gt; C</span> 与拉克曲线精准刻画亲缘利他门槛及个体最优窝卵数。</td>
+              <td>真实真社会性离不开巢穴防御、单配偶演化窗口与世代重叠；单倍二倍体 <span class="math">r = 0.75</span> 绝非唯一钥匙，白蚁与裸鼹鼠都是二倍体。</td>
+            </tr>
+            <tr>
+              <td><strong>现实生物机制</strong></td>
+              <td>动物无需懂代数，靠同窝熟悉度、气味印记、留守习性与食物丰度线索即可在统计上逼近基因最优解。</td>
+              <td>别把 <code>r = 0.50</code> 误读成「人与亲兄弟只有一半基因相同」——那是超出物种背景的<strong>同源相同概率</strong>；也别以为启发性规则永远不会被寄生者钻空子。</td>
+            </tr>
+            <tr>
+              <td><strong>人类社会与伦理</strong></td>
+              <td>解释了亲缘偏爱、家族互助与育儿投入为何在跨物种与跨文化中具有深厚的演化底色。</td>
+              <td><strong>绝不等于为裙带腐败、排外主义或血统决定论背书</strong>——看清演化偏见的来路，恰恰是为了用制度与共情去建立超越血缘的现代合作。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4.6 · 三段联动诊断测验 & 手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 4.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：测一测你有没有真的算清基因的亲缘账本</h2>
+      <p>四道题全部对准亲缘选择与最优生育里最隐蔽的直觉错觉。作答后点击解析里的按钮，直接把反例参数带回上方实验台当场核验。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch04-q1" data-answer="C">
+          <p class="quiz-meta">诊断 01 · 霍尔丹酒吧算账的临界门槛</p>
+          <p class="quiz-q">霍尔丹在酒吧算账时说「愿为两个亲兄弟或八个堂兄弟跳河救人」。按汉密尔顿法则（假设自己牺牲代价 C=1，每救一人收益 B=1），如果河里只有 1 位全同胞亲兄弟落水，跳河牺牲的利他基因在演化账本上会怎样？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>因为亲兄弟共享一半基因，只要救活他就能在长远账本里净赚半份拷贝</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>因为亲属同属一个物种，舍己救人能让族群规模扩大从而稳步向外扩散</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>因亲缘加权收益仅零点五低于自身代价一，该基因在种群中将趋于淘汰</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>因为兄弟间同时走父系和母系两条路径，实际血缘系数高达零点七五</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>常把「兄弟共享一半基因」误想成白捡 0.5 份，忘了牺牲自己会直接损失完整的 1.0 份基因载体。</span>
+            <span class="ex-step"><b>判准｜</b>代入汉密尔顿法则 <code>n·r·B − C</code>：1 位全同胞兄弟（r=0.50）给出 <code>1 × 0.50 × 1.0 − 1.0 = −0.50 &lt; 0</code>；必须救超过 2 位亲兄弟或超过 8 位堂兄弟，净账才会转正。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把「1 位全同胞兄弟、B=1.0、C=1.0」带回 LAB 4A，亲眼看右侧天平如何倒向红色淘汰端。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-4a" data-sim-preset="q1_one_bro">⚡ 带入「救 1 位亲兄弟」回 LAB 4A 称重验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch04-q2" data-answer="A">
+          <p class="quiz-meta">诊断 02 · 多雄交配如何改写工蜂 0.75 剧本</p>
+          <p class="quiz-q">蜜蜂蜂后在婚飞中往往会与约 10 只雄蜂交配（k=10），此时蜂巢里随机两只工蜂的平均亲缘系数会跌到 0.30，甚至低于自己生女儿的 0.50。这个事实最直接地说明了什么？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>仅靠姐妹零点七五红利不足以解释现代蜜蜂不育，还需警治与生态锁定</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>单倍二倍体遗传规律在多雄交配时彻底失效，蜂后生出的后代全是二倍体</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>工蜂从此失去抚养妹妹的演化动力，多雄交配的蜂群几代之内必然解体</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>雄蜂交配次数越多越能提高基因多样性，因此姐妹间的亲缘系数反而更高</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>把教科书里的单雄特例（r=0.75）当成所有膜翅目蜂巢的永恒真理，忽略蜂后普遍多雄交配的现实。</span>
+            <span class="ex-step"><b>判准｜</b>由 <code>r(k) = 0.25 + 0.50/k</code> 可知，k=10 时姐妹平均血缘已降至 0.30 &lt; 0.50；但工蜂对蜂后儿子的血缘（0.25）反超同伴外甥（0.15），催生出吃掉私生卵的工蜂警治，叠加上祖先单配偶起源与形态锁定共同维持不育。</span>
+            <span class="ex-step"><b>回看实验｜</b>点击下方按钮把 LAB 4B 一键拉到 k=10，同步查看姐妹红利跌破 0.50 与工蜂警治翻转点。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-4b" data-sim-preset="honeybee">⚡ 带入「真实蜜蜂蜂后 k=10」回 LAB 4B 验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch04-q3" data-answer="D">
+          <p class="quiz-meta">诊断 03 · 克制生育背后的自私最优峰</p>
+          <p class="quiz-q">雨燕一次完全有生理能力产下 12 枚蛋，现实中却通常只产 5 枚左右。用大卫·拉克的最优窝卵数模型来看，这种「克制生育」的真正演化动力是什么？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>鸟类为了防止种群过度拥挤耗光昆虫，主动签订了控制生育的群体协议</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>雌鸟生理上无法凑齐超过五枚蛋的钙质，因此被迫把产卵量卡在上限内</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>产卵越少意味着雏鸟竞争越小，所以只产一枚蛋才是最终成活最多方案</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>超量产卵会摊薄亲鸟觅食补给使雏鸟成活骤降，五枚恰能留下最多后代</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>要么滑向温-爱德华兹的「为物种节约资源」群体选择幻觉，要么把单雏成活率最高（1 枚）和总成活雏鸟最多混为一谈。</span>
+            <span class="ex-step"><b>判准｜</b>自然选择最大化的是最终成活离巢的后代总数 <code>W(k) = k·s(k)</code>。受亲鸟觅食能力限制，超产到 12 枚会把单雏成活率砸到 14%，总活雏反从 3.11 暴跌到 1.68；少生蛋恰是最自私的个体最优解。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把「贪多嚼不烂（产 12 枚反亏）」带入 LAB 4C，亲眼对比 12 枚柱子和 5 枚金色峰顶的落差。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-4c" data-sim-preset="greedy">⚡ 带入「产 12 枚蛋反亏」回 LAB 4C 核验 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch04-q4" data-answer="B">
+          <p class="quiz-meta">诊断 04 · 亲缘识别的廉价启发式与寄生漏洞</p>
+          <p class="quiz-q">大苇莺亲鸟明明体型比巢里的杜鹃雏鸟小一圈，却仍拼命捉虫喂养这只毫无血缘关系（r=0）的「冒牌货」。这最能说明亲缘选择在自然界如何运作？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>亲鸟误把杜鹃当成能互相帮扶的远房表亲，按零点一二五血缘照常投入</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>基因靠同窝长大即亲人的廉价启发式省去算力，却留出被巢寄生钻的空子</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>亲鸟之所以不驱逐外来雏鸟，是因为杜鹃长大后会帮大苇莺抵御天敌捕食</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>这证明汉密尔顿法则对鸟类并不成立，亲代抚育完全不受血缘关系的影响</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>把汉密尔顿法则误想成动物脑子里装着精确 DNA 检测仪，见到杜鹃反例就以为整个亲缘选择理论破产。</span>
+            <span class="ex-step"><b>判准｜</b>自然选择只按统计均值筛选低成本的经验规则（「喂我巢里张开的嘴」在正常情况下几乎 100% 命中 r=0.50 亲生雏鸟）。大杜鹃的成功恰好证明动物用的是可被劫持的启发式，而不是精准的血缘计算器。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把「杜鹃雏鸟（r=0、付出高额育雏代价 C=1.2）」带回 LAB 4A，看零血缘下天平怎样彻底砸向净亏一端。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-4a" data-sim-preset="q4_cuckoo">⚡ 带入「杜鹃骗局 r=0」回 LAB 4A 验算 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 04 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 04 章手记"
+placeholder="① 一个表面像「为集体克制」、实则拆开看是个体最优解的现象：
+② 哪个「廉价启发式规则」平时省事，却容易被像杜鹃一样的搭便车者钻空子：
+③ 如果要防止亲缘偏爱演变成裙带排外，制度上需要加哪道「警治」检查："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 小团队拒绝同时开 10 个需求，看似替公司节约算力，实则和拉克 5 枚蛋一样——并行太多会把注意力摊薄到全线延期，砍到 3 个核心需求反而交付最多。<br>② 内部群里「能进群的都是自己人」就是同窝启发式，平时省去验明正身成本，却最容易被钓鱼账号或外包拉人钻空子。<br>③ 招聘和评审引入匿名盲审与利益回避，相当于给组织装上超越亲缘偏爱的「互相警治」机制。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>原来生物都是自私的，连动物保护家人也是为了传递基因，所以人归根结底只关心血亲，凡事都要先掂量投入产出比。</p>
+              <p class="ne-why">病在哪：把基因层面的复制统计滑坡成了犬儒式的人生结论，既漏掉了亲缘启发式本身的可塑性，也忘了人类文化与制度恰能跨越血缘建立陌生人合作。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch03/">← 上一站：第 03 章 生存机器与预测未来</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch05/">下一站：第 05 章 鹰鸽博弈与 ESS →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于 Sewall Wright (1922)、W. D. Hamilton (1964)、David Lack (1947, 1954)、Paul Sherman (1977)、Francis Ratnieks (1988) 与理查德·道金斯《自私的基因》第 6–7 章原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

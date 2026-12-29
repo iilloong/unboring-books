@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自私的基因 · Unboring Books</title>
+<meta name="description" content="《自私的基因》全书 8 站交互读本：24 个实时演化与博弈实验台、32 道联动诊断题，涵盖原始汤复制子、赛艇选拔、汉密尔顿法则、鹰鸽 ESS、两性博弈、重复囚徒困境与觅母。">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-book-title="自私的基因">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../">Unboring Books 书架</a>
+        <span class="sep">/</span>
+        <span class="cur">自私的基因</span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="tool-btn" id="ub-export-btn" title="复制本机学习进度 JSON 备份">💾 备份进度</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<main class="cover-wrap">
+  <!-- ==================== Hero Specimen Plate ==================== -->
+  <section class="specimen-hero" aria-labelledby="book-title">
+    <div>
+      <div class="plate-tag">RICHARD DAWKINS · 1976</div>
+      <h1 id="book-title">自私的基因</h1>
+      <p class="sub-en">The Selfish Gene · 理查德·道金斯</p>
+      <p class="hero-lede">
+        把理查德·道金斯笔下的基因视角，拆成 8 座可以亲手调参、投放突变体、实时观看种群演变的实验室。先凭直觉押注，再看数据回应，最后回到现实生物与人类边界检验。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="ch01/">从第 01 站开始阅读 →</a>
+        <a class="btn btn-amber" id="ub-resume-btn" href="ch05/" style="display:none;">继续上次阅读 →</a>
+        <a class="btn" href="ch05/">直达第 05 站：鹰鸽博弈与 ESS</a>
+      </div>
+      <p id="ub-book-summary" style="margin:14px 0 0;font:600 12.5px/1.4 var(--font-mono);color:var(--forest);">
+        全书 8 站完结 · 24 个互动实验 · 32 道诊断题
+      </p>
+    </div>
+
+    <div class="hero-plate-art" aria-label="鹰鸽博弈均衡曲线与演化示意图">
+      <svg viewBox="0 0 380 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#1e2d26" stroke-width="1">
+          <path d="M36 28 V206 M108 28 V206 M180 28 V206 M252 28 V206 M324 28 V206"/>
+          <path d="M36 52 H346 M36 96 H346 M36 140 H346 M36 184 H346"/>
+        </g>
+        <line x1="36" y1="158" x2="346" y2="158" stroke="#395246" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <path d="M36 24 V206 H348" stroke="#537263" stroke-width="1.5"/>
+        <line x1="36" y1="126" x2="346" y2="126" stroke="#f2b349" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <text x="242" y="120" fill="#f2b349" font-family="monospace" font-size="10" opacity="0.8">全鸽共谋 +15.0</text>
+        <path d="M36 52 L346 198" stroke="#f26b5b" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M36 126 L346 158" stroke="#52d1a0" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="217" y1="145" x2="217" y2="206" stroke="#f2b349" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="217" cy="145" r="7" fill="#111815" stroke="#f2b349" stroke-width="2.5"/>
+        <circle cx="217" cy="145" r="2.5" fill="#f2b349"/>
+        <path d="M108 197 H182 M176 193 L183 197 L176 201" stroke="#f26b5b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M312 197 H248 M254 193 L247 197 L254 201" stroke="#52d1a0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="44" y="44" fill="#f26b5b" font-family="monospace" font-size="11" font-weight="700">E(鹰) = +50 → −25</text>
+        <text x="44" y="118" fill="#52d1a0" font-family="monospace" font-size="11" font-weight="700">E(鸽) = +15 → 0</text>
+        <rect x="166" y="72" width="124" height="36" rx="6" fill="#17211d" stroke="#f2b349" stroke-opacity="0.55"/>
+        <text x="176" y="88" fill="#f2b349" font-family="monospace" font-size="10.5" font-weight="700">ESS: p* = 7/12</text>
+        <text x="176" y="102" fill="#c7d5cd" font-family="monospace" font-size="10">均益 +6.25 &lt; +15</text>
+        <line x1="217" y1="108" x2="217" y2="136" stroke="#f2b349" stroke-opacity="0.6" stroke-width="1"/>
+        <text x="34" y="222" fill="#93a69b" font-family="monospace" font-size="10">0% 鹰</text>
+        <text x="196" y="222" fill="#f2b349" font-family="monospace" font-size="10">58.3%</text>
+        <text x="306" y="222" fill="#93a69b" font-family="monospace" font-size="10">100% 鹰</text>
+      </svg>
+      <div class="plate-caption">
+        <span>SPECIMEN PLATE · EVOLUTIONARY GAMES</span>
+        <span>8 STATIONS · 24 LABS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Reader Orientation Strip ==================== -->
+  <section class="guide-grid" aria-label="阅读导览">
+    <article class="guide-card">
+      <p class="gc-kicker">OUTCOMES · 读完能带走什么</p>
+      <h3>把演化直觉变成可验算的尺子</h3>
+      <ul>
+        <li>从分子复制、赛艇选拔到亲缘不等式 <i>rB &gt; C</i>，亲手算清自然选择究竟在替谁记账；</li>
+        <li>用鹰鸽博弈、两性相位震荡与重复囚徒困境，看懂克制、领地公约与陌生人信任如何从竞争中长出；</li>
+        <li>区分基因层面的复制算术与人类道德选择，拆穿拿进化论替自私辩护的粗糙类比。</li>
+      </ul>
+    </article>
+
+    <article class="guide-card">
+      <p class="gc-kicker">FIRST 15 MIN · 只有 15 分钟</p>
+      <h3>先挑这 3 个最有戏剧性的实验</h3>
+      <p>
+        直接点进 <a href="ch05/"><b>第 05 站</b></a> 看「领地公约」如何把鹰鸽内耗拉升到 <code>+25.0</code>；再去 <a href="ch07/"><b>第 07 站</b></a> 给阿克塞尔罗德锦标赛加上 10% 噪音，看纯「一报还一报」如何陷入血仇；最后翻到 <a href="ch08/"><b>第 08 站</b></a>，看反生育热梗如何在社交网络里逆着基因横扫全网。
+      </p>
+    </article>
+
+    <article class="guide-card">
+      <p class="gc-kicker">HOW TO READ · 交互方式</p>
+      <h3>先猜后验，双层切换</h3>
+      <p>
+        每章顶栏都能随时切换 <b>「直觉版 / 深度模型版」</b>：直觉版折叠数学证明与学界修订史，专注现象与实验；深度版一键展开完整推导。你的实验记录、做题进度和手记都会自动留在当前浏览器里。
+      </p>
+    </article>
+  </section>
+
+  <!-- ==================== 4 Scientific Boundaries ==================== -->
+  <section class="boundary-strip" aria-label="科学边界与阅读口径">
+    <h3>翻开实验台前，先划清这 4 条边界</h3>
+    <div class="boundary-items">
+      <div class="b-item">
+        <span class="b-tag">01 · 作者核心主张</span>
+        <p>自然选择的基本算账单位是能长期稳定拷贝的基因，而非物种整体；个体是基因协同建造的「生存机器」。</p>
+      </div>
+      <div class="b-item">
+        <span class="b-tag">02 · 数学模型与仿真</span>
+        <p>书中的记分（如 +50 / −100 / −10）与生态仿真属于演化博弈理论模型，用于隔离变量、检验逻辑，不代表真实动物生理测量值。</p>
+      </div>
+      <div class="b-item">
+        <span class="b-tag">03 · 模型适用条件</span>
+        <p>经典模型通常假设大群体随机配对；加入亲缘系数 <i>r</i>、有限群体漂变、重复记忆或空间聚集后，合作门槛会明显改变。</p>
+      </div>
+      <div class="b-item">
+        <span class="b-tag">04 · 严防道德滑坡</span>
+        <p>「自私」只描述基因复制竞争的统计结果，绝不等于鼓吹人类自私自利——道金斯全书终点恰恰强调，有意识的远见能让人反抗基因与觅母的盲目惯性。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8-Station Roadmap ==================== -->
+  <section id="roadmap" aria-labelledby="roadmap-title">
+    <div class="roadmap-head">
+      <h2 id="roadmap-title">全书 8 站目录</h2>
+      <span>全书 8 站已全部开放 · 按顺序阅读或任意跳转</span>
+    </div>
+
+    <div class="station-grid">
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 01 · 原著第 1–2 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>原始汤与第一代复制子</h3>
+        <p class="st-desc">从无机分子的物理稳定性出发，观察寿命、复制速率与拷贝误差如何驱动第一场资源竞争，让「自我拷贝者」接管整片海洋并造出第一层细胞膜。</p>
+        <div class="st-lab">实验：原始汤竞赛池 · 艾根错误悬崖仪 · 掠夺者与护盾细胞膜</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch01" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch01/">进入第 01 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 02 · 原著第 3 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>不朽的螺旋圈与赛艇选拔</h3>
+        <p class="st-desc">减数分裂每一代都在拆散个体的基因组合，为何自然选择还能挑出「好基因」？用道金斯的牛津赛艇队比喻亲手跑一轮随机重组选拔，再看清衰老为何没被清除。</p>
+        <div class="st-lab">实验：减数分裂寿命追踪 · 牛津赛艇上位协同 · 梅达沃衰老堆积仪</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch02" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch02/">进入第 02 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 03 · 原著第 4 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>生存机器与预测未来</h3>
+        <p class="st-desc">基因的响应以代计，猎豹的扑击以秒计。观察演化如何把控制权外包给负反馈、试错学习与脑内沙盘预演，并拆解萤火虫闪光背后的操纵骗局。</p>
+        <div class="st-lab">实验：控制时延阶梯 · 脑内沙盘模拟树 · 萤火虫闪光骗局</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch03" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch03/">进入第 03 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 04 · 原著第 6–7 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>亲缘系数与汉密尔顿法则</h3>
+        <p class="st-desc">霍尔丹那句「愿为两个亲兄弟或八个堂兄弟跳河」怎么算出来的？为什么膜翅目工蜂甘愿终生不育？克制产卵又为何并非为了物种延续？</p>
+        <div class="st-lab">实验：家族亲缘与 rB &gt; C 天平 · 单倍二倍体追踪 · 拉克窝卵数优化器</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch04" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch04/">进入第 04 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 05 · 原著第 5 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>进犯行为：鹰鸽博弈与演化稳定策略（ESS）</h3>
+        <p class="st-desc">为什么马鹿顶角很少戳死同类，响尾蛇争斗不用毒牙？拆解「为了物种利益」的错觉，亲手验证鹰鸽混合均衡、报复者、领地公约与无武器消耗战。</p>
+        <div class="st-lab">实验：单局收益交点仪 · 五策略生态仿真台 · 消耗战出价锦标赛</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch05" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch05/">进入第 05 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 06 · 原著第 8–9 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>世代之争与两性博弈</h3>
+        <p class="st-desc">母子断奶为何像一场拉锯战？精卵不对称如何演化出「腼腆/轻浮」与「忠实/负心汉」的永动震荡？再亲手验算为何自然选择从不犯协和谬误。</p>
+        <div class="st-lab">实验：断奶冲突区天平 · 两性策略相位震荡仪 · 协和谬误决策台</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch06" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch06/">进入第 06 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 07 · 原著第 10、12 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>好人终有好报：重复囚徒困境</h3>
+        <p class="st-desc">在没有血缘的陌生人之间，信任如何靠未来阴影长出？亲手跑一轮阿克塞尔罗德生态锦标赛，看「一报还一报」如何在噪音里受挫，以及吸血蝙蝠怎样记血债账本。</p>
+        <div class="st-lab">实验：未来阴影门槛仪 · 阿克塞尔罗德噪音锦标赛 · 吸血蝙蝠互惠网</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch07" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch07/">进入第 07 站 →</a>
+        </div>
+      </article>
+
+      <article class="station-card is-live">
+        <div class="st-top">
+          <span class="st-num">STATION 08 · 原著第 11、13 章</span>
+          <span class="st-pill live">已开放</span>
+        </div>
+        <h3>觅母与延伸的表现型</h3>
+        <p class="st-desc">观念与热梗是否也是在人脑里繁殖的新复制子？海狸水坝与柳叶吸虫如何把基因触角伸到身体之外？终章附全书八站演化概念星图总览。</p>
+        <div class="st-lab">实验：觅母社交传播网 · 毒力算盘与海狸筑坝 · 全书八站概念星图</div>
+        <div class="st-foot">
+          <span class="st-progress" data-chapter-progress="ch08" data-total-q="4" data-total-labs="3">尚未探索 · 3 个实验 + 4 道诊断</span>
+          <a class="btn btn-primary btn-sm" href="ch08/">进入第 08 站 →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="book-footer">
+    <div class="foot-nav">
+      <a href="../">← 返回 Unboring Books 书架</a>
+      <a href="ch01/">从第 01 站开始阅读 →</a>
+    </div>
+    <p style="margin:0;">
+      个人读书笔记与互动模拟整理，框架参考理查德·道金斯《自私的基因》（<i>The Selfish Gene</i>）及约翰·梅纳德·史密斯、W. D. 汉密尔顿、罗伯特·特里弗斯、罗伯特·阿克塞尔罗德等演化生物学经典文献；正文、算例与练习均为原创编写，不含原著正文与插图，推荐搭配原著阅读。
+    </p>
+  </footer>
+</main>
+
+<script src="lib/unboring-runtime.js"></script>
+</body>
+</html>

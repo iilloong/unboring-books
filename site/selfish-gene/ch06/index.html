@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 06 章：世代之争与两性博弈 · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 06 章：通过断奶冲突区天平、两性四策略相位震荡仪与协和谬误决策台，拆解母子拉锯战与两性策略的演化算术。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch06" data-book-title="自私的基因" data-chapter-title="第 06 章：世代之争与两性博弈" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 06 站 · 世代之争与两性博弈</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">世代之争与两性博弈</p>
+        <p class="sb-sub">STATION 06 · GENERATIONS &amp; SEXES</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">6.1</span>偏心账本与断奶冲突区</a></li>
+            <li><a href="#s2"><span class="toc-num">6.2</span>乞食操纵、绝经与全半同胞</a></li>
+            <li><a href="#s3"><span class="toc-num">6.3</span>精卵分野与两性相位震荡</a></li>
+            <li><a href="#s4"><span class="toc-num">6.4</span>协和谬误：历史不替未来结账</a></li>
+            <li><a href="#s5"><span class="toc-num">6.5</span>灰区病例与科学边界</a></li>
+            <li><a href="#s6"><span class="toc-num">6.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--soft);line-height:1.75;display:flex;flex-direction:column;gap:4px;">
+        <a href="../ch05/">← 上一站：第 05 章 鹰鸽博弈与 ESS</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch07/">下一站：第 07 章 重复囚徒困境 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">06</div>
+      <div class="plate-tag">CHAPTER 06 · 《自私的基因》</div>
+      <h1>父母的爱为什么自带「偏心账本」？两性策略为何永不停息地兜圈？</h1>
+      <p class="en-title">Battle of the Generations, Parent–Offspring Conflict &amp; Battle of the Sexes</p>
+      <p class="chapter-lede">
+        哺乳期的母兽对幼崽百般呵护，到了某一周却突然冷着脸把孩子推开，留下幼崽哭嚎着死死追咬乳头；荒野里的雄鸟，有的甘愿顶风筑巢喂雏，有的在交配结束的下一秒便振翅失踪。两出截然不同的家庭戏剧，背后竟由两条极其冷峻的不对称等式共同驱动。
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">对应原著 <b>第 8–9 章</b></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 6.1 · 偏心账本与断奶冲突区
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 6.1 · PARENT–OFFSPRING CONFLICT</p>
+      <h2>母子天平的裂痕：为什么 100% 与 50% 注定谈不拢？</h2>
+
+      <p class="source-aware" data-source="对应原著第 8 章「世代之争」与 Robert Trivers (1972, 1974) 亲代投资及亲子冲突理论">
+        在传统家庭叙事里，母爱被描绘成毫无保留的单向奉献，断奶时的哭闹则被轻描淡写为幼崽不懂事。1974 年，演化生物学家罗伯特·特里弗斯（Robert Trivers）掏出一支铅笔，只算了两个亲缘系数，便把这层温情面纱掀开了。把母亲喂给当前幼崽的每一口奶、每一份照料，记作一份有限的<strong>亲代投资（Parental Investment, PI）</strong>：它给眼前这只幼崽带来边际收益 <span class="math">B</span>，同时削减母亲抚育未来弟妹的能力，造成边际代价 <span class="math">C</span>。
+        <span class="source-note-line">出处：R. L. Trivers (1972) 对亲代投资的定义；R. L. Trivers (1974), "Parent–Offspring Conflict", <i>American Zoologist</i> 14: 249–264；对应《自私的基因》第 8 章。</span>
+      </p>
+
+      <p>
+        裂缝藏在双方的基因持股比例里。对母亲而言，眼前的老大与未来要生的老二各携带她 <code>50%</code> 的基因，手心手背一样重：只要喂给老大的收益 <span class="math">B</span> 跌到低于老二的损失 <span class="math">C</span>（即 <span class="math">B/C &lt; 1</span>），母亲的基因就下令立刻断奶、把营养留给下一胎。可对老大来说，它和自己的亲缘系数是 <code>100%</code>，和同父同母的亲弟妹只有 <code>50%</code>。在老大的算盘里，哪怕抢走 2 份弟妹的口粮只换回自己 1.1 份好处，这笔账依然大赚——直到 <span class="math">B/C</span> 跌破 <code>0.5</code>，它才肯自觉松口。
+      </p>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab6a" data-for-lab="lab-6a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">选定你的直觉后，再拨动下方断奶冲突仪</span>
+        </div>
+        <p class="predict-q">
+          如果某物种从一夫一妻变成多雄交配，母亲的下一胎变成了当前幼崽的<b>半同胞</b>（同母异父，亲缘系数从 <code>0.50</code> 降到 <code>0.25</code>）。你猜母子之间的「断奶冲突期」会发生什么变化？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：冲突缩窄，母亲对不同父亲的幼崽更早断奶">A. 冲突缩窄，母亲会更早推开这只幼崽</button>
+          <button type="button" class="predict-opt" data-choice="B：冲突宽度翻倍，母亲门槛不动而幼崽死缠更久">B. 冲突翻倍，母亲门槛不动但幼崽索取更久</button>
+          <button type="button" class="predict-opt" data-choice="C：冲突消失，幼崽与异父弟妹无关便放弃竞争">C. 冲突不变，断奶早晚只取决于幼崽断奶体重</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确落点是 <b>B（冲突宽度从 4.0 周暴涨至 8.4 周）</b>！母亲和所有子女的亲缘系数永远是 <code>0.5</code>，她的断奶红线纹丝不动（仍停在 9.6 周）；可幼崽对半同胞弟妹的亲缘系数减半到 <code>0.25</code>，只有当收益成本比跌破 <code>0.25</code>（18.0 周）时它才肯停手。去下方点击「半同胞冲突翻倍」亲眼看看黄色阴影拉长了多少！
+        </div>
+      </div>
+
+      <!-- LAB 6A: Trivers Parent-Offspring Conflict Plot -->
+      <div class="instrument" id="lab-6a" data-lab-id="lab-6a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 6A · TRIVERS CONFLICT PLOT</span>
+            <h3 class="inst-title">断奶冲突区与母子天平（Trivers, 1974）</h3>
+            <p class="inst-sub">绿线为额外照料给当前幼崽的边际收益 B(t)，红线为母亲对未来子代的边际代价 C(t)，金线为幼崽眼中的折算代价 r·C(t)。阴影区即母子拉锯战。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="特里弗斯亲子冲突模型与断奶冲突区"
+            data-context="母亲在 B/C=1 时希望断奶，幼崽在 B/C=r_sib（全同胞 0.5、半同胞 0.25）时才自觉断奶；中间区间 r_sib < B/C < 1 为演化冲突区。"
+            data-source-ref="Trivers (1974), American Zoologist; 《自私的基因》第 8 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 6A 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-6a-preset="full_sib">全同胞标准冲突区</button>
+          <button type="button" class="preset-btn" data-6a-preset="half_sib">半同胞冲突翻倍</button>
+          <button type="button" class="preset-btn" data-6a-preset="menopause">母亲临近绝经：不争而让</button>
+          <button type="button" class="preset-btn" data-6a-preset="begging">强力乞食博弈</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>弟妹亲缘系数 r<sub>sib</sub></span><output id="o6a-r">0.50（全同胞）</output></span>
+              <input type="range" id="s6a-r" min="0.25" max="0.50" step="0.05" value="0.50">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>母亲剩余生育潜力 M</span><output id="o6a-m">100%</output></span>
+              <input type="range" id="s6a-m" min="10" max="150" step="5" value="100">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>雏鸟乞食操纵强度 k</span><output id="o6a-k">0%</output></span>
+              <input type="range" id="s6a-k" min="0" max="100" step="5" value="0">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-6a" width="800" height="330"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">母亲期望断奶周龄 t<sub>m</sub></div>
+              <div class="tv" id="t6a-tm" style="color:var(--sig-hawk);">第 9.6 周</div>
+              <div class="ts" id="t6a-tm-sub">临界点 B / C = 1.00</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">幼崽自觉停争周龄 t<sub>o</sub></div>
+              <div class="tv" id="t6a-to" style="color:var(--sig-retal);">第 13.6 周</div>
+              <div class="ts" id="t6a-to-sub">临界点 B / C = 0.50</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">断奶拉锯冲突宽度</div>
+              <div class="tv" id="t6a-span" style="color:var(--sig-dove);">4.0 周</div>
+              <div class="ts" id="t6a-span-sub">第 9.6–13.6 周爆发</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">冲突门槛压缩比</div>
+              <div class="tv" id="t6a-ratio">0.50 – 1.00</div>
+              <div class="ts" id="t6a-ratio-sub">r<sub>sib</sub> &lt; B/C &lt; 1</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-6a">
+            点击「半同胞冲突翻倍」对比前后阴影区：母亲的红线交点丝毫未动，幼崽的金线交点却一路右移，把冲突期直接拉长了一倍多。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-6a">母亲按 1:1 衡量子女，幼崽按 1:r 衡量弟妹，亲缘差直接划出断奶冲突区。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6.2 · 乞食操纵、绝经与偏心投资
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 6.2 · MANIPULATION &amp; MENOPAUSE</p>
+      <h2>幼崽打不过父母，为什么照样能把断奶往后拖？</h2>
+
+      <p>
+        对照刚刚在 <b>LAB 6A</b> 里读出的两把标尺：在标准全同胞设定下，第 <code>0</code> 到 <code>9.6</code> 周母子完全站在同一阵线；从第 <code>9.6</code> 周到 <code>13.6</code> 周，母亲想止损转投下一胎，幼崽却要继续索取；过了第 <code>13.6</code> 周，继续吃奶对亲弟妹的伤害连幼崽自己都觉得划不来，哭闹便自然平息。当把弟妹亲缘系数拨到 <code>0.25</code>（半同胞），幼崽对未来异父弟妹的估价砍半，拉锯战一口气拖到第 <code>18.0</code> 周——冲突宽度直接翻番。
+      </p>
+
+      <div class="key-thesis source-aware" data-source="Trivers (1974) 亲子冲突核心命题；道金斯《自私的基因》第 8 章">
+        <button type="button" class="ask-ai-btn"
+          data-topic="亲缘不对称导致母子最优断奶点分离"
+          data-context="母亲与每个子女亲缘系数均为 0.5，故在 B/C=1 停投；子女与自身亲缘系数为 1、与弟妹为 r_sib，故在 B/C=r_sib 才肯停手。"
+          data-source-ref="Trivers (1974); 《自私的基因》第 8 章">? 问 AI</button>
+        <span class="kt-label">核心命题 · 亲子冲突的数学根源</span>
+        <p>亲子摩擦源自血缘账本的精确不对称：母亲把当前孩子与未来孩子一视同仁，当前孩子却永远把自己看得比亲弟妹重两倍、比半同胞重四倍。</p>
+        <span class="source-note-line">出处：对应 R. L. Trivers (1974) 与《自私的基因》第 8 章核心推论。</span>
+      </div>
+
+      <p class="source-aware" data-source="道金斯第 8 章对雏鸟大声尖叫勒索捕食者（Zahavi）与人类女性绝经演化的讨论">
+        但幼崽体型弱小，靠蛮力抢不过母亲，它手里有什么筹码？切到 <b>LAB 6A</b> 的「强力乞食博弈」预设（把乞食操纵强度 <span class="math">k</span> 推到 <code>70%</code>），你会看到红线向下虚移，母亲的妥协点从 <code>9.6</code> 周被生生拖到了 <code>10.6</code> 周。道金斯引用阿莫茨·扎哈维（Amotz Zahavi）的冷峻洞察指出：雀形目雏鸟在巢里放声尖叫，其实是在拿「引来鹰隼和蛇」当人质——只要母亲不塞虫子，全家一起暴露。为了堵住这张惹祸的嘴，母亲宁愿多喂一周。但注意绿线也跟着轻微下沉：拼命哭嚎本身消耗体能并招致捕食风险，幼崽过度撒泼同样会伤及自身。
+        <span class="source-note-line">出处：雏鸟鸣叫勒索见 Zahavi (1977) 与《自私的基因》第 8 章；诚实乞食信号理论见 Godfray (1991), <i>Nature</i> 352: 328–330。</span>
+      </p>
+
+      <p>
+        再试着点一下「母亲临近绝经：不争而让」（剩余生育潜力 <span class="math">M = 10%</span>）：整条红线趴到了图表底部，在全部 24 周内 <span class="math">B(t)</span> 始终高于 <span class="math">C(t)</span>。这解释了自然界普遍存在的「终端投资」现象，也引出第 8 章关于<strong>人类女性绝经</strong>的演化假说：随着年龄增长，高龄产子母婴风险飙升，继续生下一胎的预期回报 <span class="math">C</span> 跌穿地板；与其冒险拼生一个难活的新婴儿，不如干脆停产，把剩余生命和精力悉数押注在现有子女与孙辈身上。
+      </p>
+
+      <div class="eq-block source-aware" data-source="特里弗斯亲子冲突区间不等式（Trivers, 1974）">
+        <button type="button" class="ask-ai-btn"
+          data-topic="亲子冲突区间公式 r_sib < B/C < 1"
+          data-context="母亲要求 0.5B > 0.5C 即 B/C > 1；幼崽要求 1·B > r_sib·C 即 B/C > r_sib；夹在两者之间的区间即为演化冲突区。"
+          data-source-ref="Trivers (1974); 《自私的基因》第 8 章">? 问 AI</button>
+        <span class="eq-label">特里弗斯亲子冲突临界不等式</span>
+        <div class="eq-formula">
+          <span class="math">r</span><sub>sib</sub> &lt;
+          <span class="frac"><span class="num math">B(t)</span><span class="den math">C(t)</span></span>
+          &lt; 1
+          <span style="color:var(--soft);font-size:0.85em;">（全同胞 <span class="math">r</span><sub>sib</sub> = 0.5；半同胞 <span class="math">r</span><sub>sib</sub> = 0.25）</span>
+        </div>
+        <p class="eq-note">
+          同理也适用于同一窝兄弟姐妹争食：一只幼崽会抢夺亲兄弟的口粮，只要自己所得大于兄弟所失的一半（<span class="math">B &gt; 0.5C</span>）；若遇到病弱的「幺儿」，当母亲发现救活它需要牺牲两个健康哥哥时，演化甚至会推导出冷酷的「偏心弃弱」策略。
+        </p>
+        <span class="source-note-line">出处：R. L. Trivers (1974)；道金斯《自私的基因》第 8 章对窝内偏心与「幺儿」困境的讨论。</span>
+      </div>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：特里弗斯冲突区与戈弗雷（1991）诚实乞食信号修正</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 广义适合度记账推导：</strong>记当前幼崽的边际收益为 <span class="math">B</span>，对母亲未来后代的边际损失为 <span class="math">C</span>。按汉密尔顿广义适合度规则：</p>
+          <p style="font-family:var(--font-mono);font-size:13.5px;background:var(--paper-alt);padding:10px 12px;border-radius:6px;">
+            母亲净收益 ΔW_m = 0.5·B − 0.5·C &gt; 0  ⇔  B / C &gt; 1<br>
+            幼崽净收益 ΔW_o = 1.0·B − r_sib·C &gt; 0  ⇔  B / C &gt; r_sib
+          </p>
+          <p>在 <b>LAB 6A</b> 中，我们取单调递减的收益 <span class="math">B<sub>0</sub>(t) = 100 e<sup>−0.11t</sup></span> 与单调递增的代价 <span class="math">C<sub>0</sub>(t) = M(12 + 2.4t)</span>。对任意参数，令 <span class="math">B/C = 1</span> 与 <span class="math">B/C = r<sub>sib</sub></span> 即可唯一解出断奶双阈值 <span class="math">t<sub>m</sub></span> 与 <span class="math">t<sub>o</sub></span>；因为 <span class="math">B(t)/C(t)</span> 严格递减，只要 <span class="math">r<sub>sib</sub></span> 缩小一半，冲突区必然严格扩张。</p>
+          <p><strong>2. 学界后续修正——乞食全是「骗术」吗？（Godfray, 1991）</strong></p>
+          <p>早期模型把幼崽叫嚷视作欺骗与勒索：幼崽夸大饥饿，母亲则演化出「听而不闻」的抵抗力，陷入军备竞赛。牛津学者查尔斯·戈弗雷（H. C. J. Godfray, 1991）随后用博弈论证明：只要鸣叫本身附带真实的能量损耗或招引捕食者风险，<strong>真正饥肠辘辘的雏鸟比吃饱的雏鸟更愿意支付这份高成本</strong>。因此在均衡状态下，乞食强度能够稳定地传递真实的饥饿程度（诚实信号），同时其均衡叫声仍比「零冲突理想状态」更吵闹——恰好把欺骗勒索与诚实信号统一在同一个代价函数里。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6.3 · 精卵分野与两性相位震荡
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 6.3 · BATTLE OF THE SEXES</p>
+      <h2>从一颗卵子开始的分裂：腼腆、轻浮、忠实与负心汉</h2>
+
+      <p class="source-aware" data-source="Parker, Baker & Smith (1972) 异形配子起源模型；对应《自私的基因》第 9 章开篇">
+        把镜头从母子拉向夫妻。雄性与雌性的最初区别，原本与性格、肌肉或染色体毫无关系，只关乎一个冷冰冰的几何事实：<strong>配子大小</strong>。1972 年，帕克、贝克与史密斯证明，原始海洋里大小相等的配子极不稳定——一旦出现偏小的「投机配子」，省下卵黄专拼数量与速度、专门去寻找富含营养的大配子结合，中等大小的配子就会两头落空。分裂选择把生命硬生生撕成两极：制造巨大、昂贵、携带口粮的配子的一方叫<strong>雌性（卵子）</strong>，批量倾销微小、廉价、只带基因蓝图的配子的一方叫<strong>雄性（精子）</strong>。
+        <span class="source-note-line">出处：G. A. Parker, R. R. Baker &amp; V. G. F. Smith (1972), <i>J. Theor. Biol.</i> 36: 529–553；《自私的基因》第 9 章。</span>
+      </p>
+
+      <p>
+        初始账本一倾斜，育儿博弈就成了伴侣之间的胆小鬼游戏：父母双方都想把抚育重担甩给对方，自己溜出去再找新配偶。道金斯在第 9 章把这场拉锯凝练成一座极其精巧的四策略剧场：养大一个后代给父母双方各带来遗传收益 <code>G = +15</code>；养育总耗费 <code>R = 20</code>（两人分担各付 <code>−10</code>，若雄性跑路则雌性独扛 <code>−20</code>）；如果雌性用漫长的求偶考验筛选伴侣，双方还需额外支付时间损耗 <code>E = −3</code>。
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="道金斯《自私的基因》第 9 章经典四策略设定：G=+15, R=20, E=3">
+        <table class="spec-table">
+          <thead>
+            <tr><th>雌性策略 \ 雄性策略</th><th><span style="color:var(--slate);">忠实型（Faithful，占比 x）</span><br><small style="font-weight:400;color:var(--soft);">愿经受求偶考验，婚后分担一半育儿成本</small></th><th><span style="color:var(--coral);">负心汉（Philanderer，占比 1−x）</span><br><small style="font-weight:400;color:var(--soft);">拒绝漫长等待，交配完立刻脚底抹油</small></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--forest);">腼腆型（Coy，占比 y）</strong><br><small style="color:var(--soft);">坚持漫长求偶考验，不达标绝不交配</small></td>
+              <td>双方共育且付求偶耗时：<br>雌 <code>+2</code>，雄 <code>+2</code></td>
+              <td>负心汉扭头就走，零交配：<br>雌 <code>0</code>，雄 <code>0</code></td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">轻浮型（Fast，占比 1−y）</strong><br><small style="color:var(--soft);">省去求偶耗时，见面立刻交配</small></td>
+              <td>省下考验费又有人帮带娃：<br>雌 <code>+5</code>，雄 <code>+5</code></td>
+              <td>雄性白捡后代，雌性独扛重担：<br>雌 <code>−5</code>，雄 <code>+15</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab6b" data-for-lab="lab-6b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">押注后观察下方两性相位震荡仪</span>
+        </div>
+        <p class="predict-q">
+          在道金斯基准记分（<code>G=15, R=20, E=3</code>）下，腼腆雌性 + 忠实雄性都能稳赚 <code>+2</code>。如果开局设在 45% 忠实雄性 + 65% 腼腆雌性，演化运行上百代后种群会落在哪里？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：忠实与腼腆联手清场，锁定 100% 忠诚家庭">A. 忠实与腼腆联手清场，稳定在 100% 忠诚</button>
+          <button type="button" class="predict-opt" data-choice="B：绕着 (62.5% 忠实, 83.3% 腼腆) 顺时针永不停息地兜圈">B. 绕着 (62.5% 忠实, 83.3% 腼腆) 周期震荡</button>
+          <button type="button" class="predict-opt" data-choice="C：负心汉单次赚 +15 太暴利，最终占领全部雄性">C. 负心汉一次赚 +15，彻底淘汰全部忠实雄性</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确落点是 <b>B（围绕 5/8 = 62.5% 忠实雄性、5/6 ≈ 83.3% 腼腆雌性顺时针兜圈）</b>！为什么停不住？因为一旦忠实雄性过多，省去 <code>−3</code> 求偶费的轻浮雌性就稳拿 <code>+5</code> 压过腼腆的 <code>+2</code>；轻浮雌性一多，负心汉立刻白嫖 <code>+15</code> 崛起；负心汉泛滥后，腼腆雌性靠拒婚止损反杀；腼腆雌性一多，忠实雄性又重回巅峰——周而复始！
+        </div>
+      </div>
+
+      <!-- LAB 6B: Coy/Fast x Faithful/Philanderer Phase Portrait -->
+      <div class="instrument" id="lab-6b" data-lab-id="lab-6b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 6B · BATTLE OF THE SEXES PHASE OSCILLATOR</span>
+            <h3 class="inst-title">两性策略相位震荡仪（Dawkins Ch.9 &amp; Schuster–Sigmund）</h3>
+            <p class="inst-sub">左侧为二维相空间（横轴忠实雄性 x，纵轴腼腆雌性 y，点击画布可任选新起点）；右侧同步追踪两性策略随世代的周期波动。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="两性四策略博弈与 (5/8, 5/6) 相位震荡"
+            data-context="G=15, R=20, E=3 时混合均衡为 x*=(R-G)/(R-G+E)=5/8=62.5% 忠实雄性，y*=R/(2(G-E))=5/6≈83.3% 腼腆雌性；Schuster & Sigmund (1981) 证明连续复制子动力学围绕该点呈顺时针闭合轨道震荡。"
+            data-source-ref="《自私的基因》第 9 章；Schuster & Sigmund (1981), Animal Behaviour 29: 186–192">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 6B 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-6b-preset="dawkins">道金斯基准震荡 (5/8, 5/6)</button>
+          <button type="button" class="preset-btn" data-6b-preset="high_r">高昂育儿成本 (G=20, R=28)</button>
+          <button type="button" class="preset-btn" data-6b-preset="long_e">漫长求偶考验 (E=6)</button>
+          <button type="button" class="preset-btn" data-6b-preset="low_r">低育儿成本 (R=10)</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>子代遗传收益 G</span><output id="o6b-g">+15</output></span>
+              <input type="range" id="s6b-g" min="6" max="30" step="1" value="15">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>总育儿成本 R</span><output id="o6b-r">−20</output></span>
+              <input type="range" id="s6b-r" min="6" max="36" step="1" value="20">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>求偶考验耗损 E</span><output id="o6b-e">−3.0</output></span>
+              <input type="range" id="s6b-e" min="0" max="10" step="0.5" value="3">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-6b-play">▶ 运行震荡</button>
+            <button type="button" class="lab-btn" id="btn-6b-step">单步 +10 代</button>
+            <button type="button" class="lab-btn" id="btn-6b-reset">↺ 重置轨道</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-6b-phase" width="380" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-6b-time" width="460" height="330"></canvas>
+            </div>
+          </div>
+
+          <table class="matrix-mini" aria-label="实时两性双矩阵收益（雌, 雄）">
+            <thead>
+              <tr><th>雌性 \ 雄性（格内：雌, 雄）</th><th>忠实型 Faithful</th><th>负心汉 Philanderer</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>腼腆型 Coy</th>
+                <td id="m6b-cf" class="pos">+2.0 , +2.0</td>
+                <td id="m6b-cp" class="neu">0.0 , 0.0</td>
+              </tr>
+              <tr>
+                <th>轻浮型 Fast</th>
+                <td id="m6b-ff" class="pos">+5.0 , +5.0</td>
+                <td id="m6b-fp" class="neg">−5.0 , +15.0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">均衡忠实雄性 x*</div>
+              <div class="tv" id="t6b-eqx" style="color:var(--sig-bourg);">62.5%</div>
+              <div class="ts" id="t6b-eqx-sub">精确解 5/8</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">均衡腼腆雌性 y*</div>
+              <div class="tv" id="t6b-eqy" style="color:var(--sig-dove);">83.3%</div>
+              <div class="ts" id="t6b-eqy-sub">精确解 5/6</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前相位 (x, y)</div>
+              <div class="tv" id="t6b-now" style="font-size:15.5px;">忠实 45% · 腼腆 65%</div>
+              <div class="ts" id="t6b-now-sub">点击左图可自定义起点</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">系统相态判定</div>
+              <div class="tv" id="t6b-regime" style="font-size:15px;color:var(--sig-retal);">顺时针闭合震荡</div>
+              <div class="ts" id="t6b-regime-sub">G &lt; R &lt; 2(G − E)</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-6b">
+            先点击「运行震荡」看蓝绿双线如何错峰起伏，再依次点「低育儿成本 (R=10)」与「漫长求偶考验 (E=6)」，亲眼看两条边界不等式被击穿后轨道如何坍塌到角落！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-6b">两性策略绕 (5/8, 5/6) 顺时针闭合循环，四策略此消彼长永不静止。</span>
+        </div>
+      </div>
+
+      <p>
+        刚才你在 <b>LAB 6B</b> 里切换的四个预设，实际上把两性生态的三块版图一次看穿了。在基准区（<code>G=15, R=20, E=3</code>），混合均衡点精准落在 <code>x* = 5/8 = 62.5%</code> 忠实雄性与 <code>y* = 5/6 ≈ 83.3%</code> 腼腆雌性。把育儿成本抬升到「高昂育儿成本（<code>G=20, R=28</code>）」时，单亲被抛弃的惨痛缺口从 <code>−5</code> 扩大到 <code>−8</code>，平衡所需的忠实雄性比例立刻右移到 <code>8/11 ≈ 72.7%</code>。
+      </p>
+
+      <p>
+        真正惊艳的是两次「相变崩塌」：点进「低育儿成本（<code>R=10</code>）」，由于单亲妈妈独自养娃依然净赚 <code>+5</code>，花 <code>−3</code> 去考验男人成了白费劲，轨道直奔左下角 <code>(0%, 0%)</code>——全员轻浮配负心汉，雄性彻底甩手；反过来点进「漫长求偶考验（<code>E=6</code>）」，考验本身把忠实婚配的收益拉成负数 <code>−1</code>，连忠实雄性都扛不住而灭绝，轨道滑向左上角 <code>(0%, 100%)</code>——高门槛求偶反噬了唯一肯负责的伴侣，全员陷入拒婚僵局。
+      </p>
+
+      <div class="eq-block source-aware" data-source="道金斯第 9 章两性四策略混合均衡闭式解及存在条件">
+        <button type="button" class="ask-ai-btn"
+          data-topic="两性博弈混合均衡公式 x*=(R-G)/(R-G+E) 与 y*=R/(2(G-E))"
+          data-context="仅当 G < R < 2(G-E) 时存在内部均衡点；代入 G=15, R=20, E=3 得 x*=5/8=62.5%，y*=5/6≈83.3%。"
+          data-source-ref="《自私的基因》第 9 章；Schuster & Sigmund (1981)">? 问 AI</button>
+        <span class="eq-label">两性四策略混合均衡解（当 <span class="math">G &lt; R &lt; 2(G − E)</span> 时存在）</span>
+        <div class="eq-formula">
+          <span><span class="math">x*</span> = <span class="frac"><span class="num math">R − G</span><span class="den math">R − G + E</span></span> = <span class="frac"><span class="num">5</span><span class="den">8</span></span></span>
+          <span style="color:var(--soft);">，</span>
+          <span><span class="math">y*</span> = <span class="frac"><span class="num math">R</span><span class="den">2(<span class="math">G − E</span>)</span></span> = <span class="frac"><span class="num">5</span><span class="den">6</span></span></span>
+        </div>
+        <p class="eq-note">
+          注意一条极具讽刺意味的博弈规律：决定<strong>雄性</strong>均衡比例 <span class="math">x*</span> 的，其实是<strong>雌性</strong>的无差异方程（让腼腆与轻浮打平）；而决定<strong>雌性</strong>均衡比例 <span class="math">y*</span> 的，反过来是<strong>雄性</strong>的无差异方程（让忠实与负心汉打平）！
+        </p>
+        <span class="source-note-line">出处：道金斯《自私的基因》第 9 章基准算例；动力学分析见 Schuster &amp; Sigmund (1981)。</span>
+      </div>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：异形配子分裂、(5/8, 5/6) 严格求解、闭合轨道证明与性选择双机制</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 为什么原始同形配子必然分裂为精子与卵子（Parker, Baker &amp; Smith, 1972）？</strong></p>
+          <p>设个体总配子预算固定为 <span class="math">M</span>，制造单个体积为 <span class="math">m</span> 的配子可得数量 <span class="math">n = M/m</span>，合子成活率 <span class="math">S(m<sub>1</sub> + m<sub>2</sub>)</span> 随合子总营养呈 S 形递增。对中等大小的原始配子而言，产生更小配子的突变体数量剧增，只需与大配子融合就能搭便车享受高成活率；而大配子为了对冲小配子「偷工减料」带来的合子夭折，被迫携带更多卵黄。一旦配子体积分布拉开，中等配子既无数量优势又无营养优势，被分裂选择彻底清除。</p>
+
+          <p><strong>2. <span class="math">(x*, y*) = (5/8, 5/6)</span> 完整代数求解：</strong></p>
+          <p style="font-family:var(--font-mono);font-size:13.5px;background:var(--paper-alt);padding:10px 12px;border-radius:6px;">
+            雌性：E(Coy) = x(G − R/2 − E) = 2x；E(Fast) = x(G − R/2) + (1−x)(G − R) = 10x − 5<br>
+            令 2x = 10x − 5 ⇒ 8x = 5 ⇒ x* = 5/8 = 62.5%<br>
+            雄性：E(Faithful) = y(G − R/2 − E) + (1−y)(G − R/2) = 5 − 3y；E(Philanderer) = 15(1 − y)<br>
+            令 5 − 3y = 15 − 15y ⇒ 12y = 10 ⇒ y* = 5/6 ≈ 83.3%
+          </p>
+
+          <p><strong>3. 为什么是「闭合震荡」而非静止吸引点？（Schuster &amp; Sigmund, 1981 纠错）</strong></p>
+          <p>道金斯在 1976 年初版曾把 <span class="math">(5/8, 5/6)</span> 视作渐近稳定的均衡。舒斯特与西格蒙德（1981）写下连续时间双矩阵复制子方程：<span class="math">dx/dt = x(1−x)[y(G−E) − R/2]</span>，<span class="math">dy/dt = y(1−y)[(R−G) − x(R−G+E)]</span>，分离变量后发现系统拥有严格的守恒量 <span class="math">H(x,y) = (R−G)ln x + E ln(1−x) + (R/2)ln y + (G−R/2−E)ln(1−y)</span>。这意味着轨道既不向中心收敛也不向外发散，而是像行星一样沿等高线永久顺时针公转（道金斯在 1989 修订版尾注中爽快认可了这一修正）。</p>
+
+          <p><strong>4. 雌性筛选的另一条路线——「好基因 / 性感儿子」：</strong></p>
+          <p>除了筛选肯帮忙带娃的「家庭型雄性」，当雄性干脆不参与育儿时，雌性仍会挑剔雄性的华丽尾羽或鸣唱。学界两大核心机制分别解释了这份挑剔：① <strong>费舍尔失控（Fisherian runaway, 1930）</strong>：只要多数雌性偏好长尾，挑长尾雄性的雌性就能生下更受下一代雌性追捧的「性感儿子」，偏好与性状在自我强化中螺旋升级；② <strong>扎哈维累赘原理（Handicap Principle, Zahavi 1975; Grafen 1990）</strong>：沉重显眼的孔雀尾羽是昂贵的生存负担，只有免疫强、觅食猛的顶级雄性才背得动它而活着走到求偶场，因此「累赘」本身成了无法造假的健康质检报告。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6.4 · 协和谬误与未来收益决策台
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 6.4 · THE CONCORDE FALLACY</p>
+      <h2>协和谬误：为什么已经吃过的苦，在演化算账里一文不值？</h2>
+
+      <p class="source-aware" data-source="Dawkins & Carlisle (1976), Nature 262: 131–133；对应《自私的基因》第 9 章对「残酷束缚」的自我纠偏">
+        聊完配子大小，一个极易让人点头的推理紧跟着冒了出来：「雌性前期造卵、怀孕已经投入了那么多心血，沉没成本太高，所以比雄性更舍不得抛弃孩子！」当年连特里弗斯在 1972 年也曾这样措辞。四年后，道金斯与卡莱尔（Dawkins &amp; Carlisle）在《自然》杂志上发表短文，直接给这条直觉贴上了航空史上著名的标签——<strong>协和谬误（Concorde Fallacy）</strong>。
+        <span class="source-note-line">出处：R. Dawkins &amp; T. R. Carlisle (1976), "Parental investment, mate desertion and a fallacy", <i>Nature</i> 262: 131–133。</span>
+      </p>
+
+      <p>
+        英法两国当年研发超音速客机「协和号」，中途明知继续造下去会亏得更惨，却一再以「前面已经砸了数十亿英镑，现在停工就全打水漂」为由硬撑到底。自然选择绝不会犯这种感情用事的糊涂账：<strong>已经花掉的精力、孵过的蛋、熬过的夜已经变成不可撤销的历史</strong>；摆在眼前的两条路——硬扛养完这窝，或者止损重开一窝——无论选哪一条，过去那笔沉没投入都一分钱退不回来。
+      </p>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab6c" data-for-lab="lab-6c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定直觉，再拖动下方「沉没成本」滑杆实测</span>
+        </div>
+        <p class="predict-q">
+          一只亲鸟被伴侣抛弃：硬扛到幼雏离巢还需投入 <b>5.5 周</b>（未来净益 <code>+45</code>），立刻止损重开一窝的未来净益是 <code>+55</code>。如果这只亲鸟此前已经独自辛苦孵了 <b>6 周</b>（而不是 0 周），最优演化决策会改变吗？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：会改变，已熬过 6 周，半途而废的沉没损失太大">A. 会改变，已经辛苦 6 周，放弃亏得太惨</button>
+          <button type="button" class="predict-opt" data-choice="B：完全不变，过去 6 周在两条路里同步抵消，仍该止损重开">B. 完全不变，6 周沉没同步抵消，仍该止损重开</button>
+          <button type="button" class="predict-opt" data-choice="C：一半概率硬扛，只有沉没超过 8 周才算真正亏本">C. 取决于已投入时长有没有超过剩余 5.5 周</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是冷酷的 <b>B（完全不变）</b>！去下方 <b>LAB 6C</b> 来回拖动「已经投入的沉没成本 S」从 <code>0 周</code> 到 <code>8 周</code>：紧盯左图两根柱子底部的灰色沉没段——它们永远同步升降，两根柱顶的高度差 <code>Δ = −10</code> 纹丝不动！右图里那条金色的最优止损线是一条彻底水平直线，证明沉没成本对未来决策的权重严格等于零。
+        </div>
+      </div>
+
+      <!-- LAB 6C: Concorde Fallacy & Abandonment Lab -->
+      <div class="instrument" id="lab-6c" data-lab-id="lab-6c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 6C · CONCORDE FALLACY DECISION BENCH</span>
+            <h3 class="inst-title">协和谬误与未来收益决策台（Dawkins &amp; Carlisle, 1976）</h3>
+            <p class="inst-sub">伴侣刚刚弃巢！左侧对照「硬扛当前窝」与「止损重开」的沉没基底与未来边际收益；右侧对比「边际计算者」与「沉没执念者」的止损边界。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="协和谬误（沉没成本）与亲代弃巢决策"
+            data-context="硬扛终身收益 = (100 - 10F) - 10S，重开终身收益 = N - 10S；两者作差时沉没成本 10S 精确消去，最优策略仅取决于剩余未来投入 F 与重开新收益 N。"
+            data-source-ref="Dawkins & Carlisle (1976), Nature 262: 131–133; 《自私的基因》第 9 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 6C 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-6c-preset="concorde_trap">典型协和陷阱 (S=6周, F=5.5周)</button>
+          <button type="button" class="preset-btn" data-6c-preset="zero_sunk">清零沉没对照 (S=0周, F=5.5周)</button>
+          <button type="button" class="preset-btn" data-6c-preset="almost_fledged">快出巢了：值得硬扛 (F=2.5周)</button>
+          <button type="button" class="preset-btn" data-6c-preset="costly_restart">重开太贵：理性留守 (N=25)</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>已经投入的沉没成本 S</span><output id="o6c-s">6.0 周（−60）</output></span>
+              <input type="range" id="s6c-s" min="0" max="8" step="0.5" value="6">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>离巢仍需未来投入 F</span><output id="o6c-f">5.5 周（−55）</output></span>
+              <input type="range" id="s6c-f" min="1" max="12" step="0.5" value="5.5">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>重开一窝的新收益 N</span><output id="o6c-n">+55 分</output></span>
+              <input type="range" id="s6c-n" min="10" max="90" step="5" value="55">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-6c" width="800" height="310"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">硬扛当前窝未来净益</div>
+              <div class="tv" id="t6c-stay" style="color:var(--sig-hawk);">+45 分</div>
+              <div class="ts" id="t6c-stay-sub">成巢 100 − 剩余投入 55</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">止损重开未来净益</div>
+              <div class="tv" id="t6c-new" style="color:var(--sig-bourg);">+55 分</div>
+              <div class="ts" id="t6c-new-sub">新窝边际净回报 N</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">边际未来计算者</div>
+              <div class="tv" id="t6c-opt" style="font-size:15px;color:var(--sig-dove);">果断止损重开</div>
+              <div class="ts" id="t6c-opt-sub">未来实得 +55 分（最优）</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">沉没成本执念者</div>
+              <div class="tv" id="t6c-fall" style="font-size:15px;color:var(--sig-hawk);">执迷硬扛 · 亏 10 分</div>
+              <div class="ts" id="t6c-fall-sub">落入红色协和陷阱区</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-6c">
+            反复把「已经投入的沉没成本 S」从 0 周拖到 8 周：观察右图里的发光点如何水平滑进红色陷阱区，而左图两条路之间的边际差值始终分毫不差！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-6c">沉没成本在两条未来路线中同步抵消，只有剩余投入与新机会收益决定去留。</span>
+        </div>
+      </div>
+
+      <div class="key-thesis source-aware" data-source="Dawkins & Carlisle (1976) 边际未来收益判准">
+        <button type="button" class="ask-ai-btn"
+          data-topic="为什么雌性依然更常留守？沉没成本 vs 替代成本"
+          data-context="不是因为过去付出了多少，而是因为当前胚胎离独立更近（未来投入 F 更小），且雌性重新制造一枚大卵的替代成本极高（重开收益 N 更低）。"
+          data-source-ref="Dawkins & Carlisle (1976), Nature">? 问 AI</button>
+        <span class="kt-label">核心命题 · 拆穿「残酷束缚」的真正因果</span>
+        <p>前期投入大的母亲往往确实更少弃巢，但这源自面向未来的两笔实账：眼前的幼崽离独立只差最后几步（<span class="math">F</span> 更小），而且她再造一窝新卵的替代门槛远高于雄性（<span class="math">N</span> 更低）。</p>
+        <span class="source-note-line">出处：Dawkins &amp; Carlisle (1976)；对应《自私的基因》第 9 章修正讨论。</span>
+      </div>
+
+      <p>
+        点一下 <b>LAB 6C</b> 的后两个预设就能验证这份精妙区分：切到「快出巢了：值得硬扛（<code>F=2.5 周</code>）」，硬扛的未来净益升到 <code>+75</code> 压过重开的 <code>+55</code>；再切到「重开太贵：理性留守（<code>S=2 周, N=25</code>）」，即便只投入了短短 <code>2 周</code>，只要重造一窝卵的新收益低至 <code>+25</code>，留下来硬扛依然是最优解。演化从来不怀旧，它只盯着前方还有几步路、换一条赛道有多贵。
+      </p>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 6.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例：海马爸爸的育儿袋，与模型的三条红线</h2>
+
+      <article class="grey-case source-aware" data-source="海马科（Syngnathidae）雄性妊娠；三刺鱼体外受精雄性护卵（Dawkins & Carlisle 1976）；水雉与瓣蹼鹬性角色反转">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：为什么海马、三刺鱼和水雉反而是雄性独自带娃？"
+          data-context="在体外受精鱼类中，雌鱼产卵后可先游走把雄鱼留在巢边，且雄鱼对领地内卵群父权确定性极高；海马与水雉则进一步反转了竞争与育儿角色。"
+          data-source-ref="Dawkins & Carlisle (1976); 《自私的基因》第 9 章">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 拆穿「雄性天生不顾家」的刻板决定论</span>
+        <h3>既然精子远比卵子廉价，为什么海马、三刺鱼和许多涉禽反而是「雄性独自带娃」？</h3>
+        <p><strong>现场情形：</strong>在浅海草丛里，雌海马把卵产进雄海马腹部的育儿袋，随后甩尾离开，由雄海马独自承担受精、供氧与分娩；在淡水溪流里，三刺鱼雄鱼筑巢后守着一窝卵扇水赶敌直到孵化；在沼泽湿地，体型更大、羽色更艳丽的水雉雌鸟争夺多块雄鸟领地，交配产卵后奔赴下一位配偶，留雄鸟独自孵蛋带雏。</p>
+        <p><strong>直觉难点：</strong>如果大卵与小精子的几何差距注定把雌性绑在育儿岗上、让雄性沦为负心汉，这么多「超级奶爸」难道直接推翻了第 9 章的模型？</p>
+        <p><strong>判准如何拉扯：</strong>恰恰相反，它们用反方向验证了<strong>未来收益与逃跑时机</strong>才是真正的底层开关。道金斯与卡莱尔曾专门对比体外受精鱼类与体内受精哺乳动物：在体内受精时，雄性交配完就能先跑，雌性还要怀胎数周，逃跑时间差天然偏向雄性；但在体外受精的水域里，雌鱼一排完卵就能立刻溜走，雄鱼必须稍晚一步射精才能确保受精——<strong>此刻被留在原地承担「最后离开者困境」的反而成了雄性</strong>。再加上雄性在自己巢穴或育儿袋里完成受精，不必像陆地雄兽那样担心替别人养娃，<strong>父权确定性几乎达到 100%</strong>；重开一巢的新收益下降与高父权回报联手，把雄性稳稳留在了育儿位上。大卵与小精子只是最初的推力，真正锁定谁带娃的，是受精方式、离场顺序与父权确定性构成的动态账本。</p>
+        <span class="source-note-line">出处：体外受精「先逃跑顺序」假说见 Dawkins &amp; Carlisle (1976) 与《自私的基因》第 9 章；鱼类与涉禽雄性抚育实证见 Clutton-Brock (1991), <i>The Evolution of Parental Care</i>。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>数学前提</strong></td>
+              <td>在基因持股对称性与大群体策略收益固定的条件下，精准解释了断奶拉锯区、两性策略震荡及沉没成本无关性。</td>
+              <td>未把双亲高度互补育儿、群居亲属协助（祖母与帮手）、交配市场性别比波动纳入同一张 2×2 静态矩阵。</td>
+            </tr>
+            <tr>
+              <td><strong>现实动物</strong></td>
+              <td>揭示了全/半同胞冲突差异、体外受精雄性护卵与终端投资等大量经野外实证检验的跨物种统计规律。</td>
+              <td>真实生物具有极强的<strong>行为可塑性</strong>，能随食物丰度、伴侣投入与父权线索实时切换策略，绝非刻死的四张基因标签。</td>
+            </tr>
+            <tr>
+              <td><strong>人类社会</strong></td>
+              <td>帮我们识别家庭博弈里的隐性张力与生活决策里的协和谬误，提醒自己区分「过去沉没」与「未来边际」。</td>
+              <td><strong>绝不等于为性别刻板印象、不忠或逃避育儿辩护</strong>——人类法律、契约、社会规范与共情能力完全能够重写两性激励结构。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 6.6 · 三段联动诊断测验 & 手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 6.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：测一测你有没有看穿家庭账本的隐形算式</h2>
+      <p>四道题直指亲子冲突、两性博弈与协和谬误里最常踩空的直觉坑。作答后点解析按钮，可直接把关键参数带回上方实验台当场验证。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch06-q1" data-answer="C">
+          <p class="quiz-meta">诊断 01 · 全同胞变半同胞，冲突区怎么变</p>
+          <p class="quiz-q">同一物种中，如果雌性改为每胎都与不同雄性交配（未来弟妹由全同胞变为半同胞），根据特里弗斯母子冲突模型，断奶拉锯战会发生什么变化？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>母亲会提前一倍时间断奶，因为她与半同胞幼崽的血缘减半</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>断奶冲突区会明显缩窄，因为幼崽不再在意母亲生育下一胎</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>幼崽自觉断奶的门槛降为一半，母子冲突持续时间大幅拉长</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>母子双方的断奶阈值同步下移，整体冲突窗口宽度保持不变</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易把「幼崽与弟妹血缘减半」错算成「母亲与幼崽血缘减半」，误以为母亲也会跟着调整断奶红线。</span>
+            <span class="ex-step"><b>判准｜</b>不管父亲是谁，母亲与每个亲生子女的亲缘系数恒为 0.5，断奶点仍停在 B/C = 1；但幼崽与异父弟妹的亲缘系数降为 0.25，停争门槛由 B/C = 0.5 跌至 0.25，把冲突期直接拉长一倍以上。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 LAB 6A 切到「半同胞冲突翻倍」，亲眼确认红线交点纹丝不动（第 9.6 周），而金线交点猛推到第 18.0 周。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-6a" data-sim-preset="half_sib">⚡ 带入「半同胞冲突翻倍」回 LAB 6A 验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch06-q2" data-answer="A">
+          <p class="quiz-meta">诊断 02 · 当单亲育儿变得轻松（R &lt; G）</p>
+          <p class="quiz-q">在道金斯的两性博弈基准值（子代收益 G=15，求偶耗时 E=3）中，若食物突然极度充裕、单亲育儿总成本跌到 R=10，长期演化后两性策略格局会怎样？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>轻浮雌性与负心汉雄性占据全图，单亲抚养取代漫长求偶</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>忠实雄性与腼腆雌性稳步扩张，双方共同抚养成为唯一解</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>两性比例继续在内部周期震荡，只是波动幅度比基准略微缩小</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>腼腆雌性比例升至百分之百，所有雄性都被迫停下交配行为</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>直觉容易以为「养娃成本变低了，雄性也会更乐意留下来帮忙」，却忽略了被抛弃的惩罚已经消失。</span>
+            <span class="ex-step"><b>判准｜</b>当 R=10 &lt; G=15 时，轻浮雌性哪怕独自带娃也能净赚 G−R = +5，不仅高于腼腆拒婚的 0，遇忠实型还能赚 +10 碾压腼腆的 +7；雌性全面转向轻浮后，负心汉单次净赚 +15 彻底淘汰忠实型。</span>
+            <span class="ex-step"><b>回看实验｜</b>点击下方按钮带入「低育儿成本 (R=10)」回 LAB 6B，看轨迹如何一路直奔左下角 (0%, 0%)。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-6b" data-sim-preset="low_r">⚡ 带入 R=10 回 LAB 6B 看轨道坍塌至 (0, 0) →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch06-q3" data-answer="D">
+          <p class="quiz-meta">诊断 03 · 为什么 100% 忠诚家庭守不住</p>
+          <p class="quiz-q">在道金斯基准记分（G=15, R=20, E=3）下，腼腆雌性与忠实雄性合作都能稳赚 +2。为什么种群不能永远停留在「100% 腼腆 + 100% 忠实」的田园牧歌？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>忠实雄性需要分担一半育儿成本，单独抚养时收益反超合作</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>腼腆雌性在求偶考验中消耗过大，每次繁殖都会落得负收益</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>负心汉雄性只要延长求偶等待时间，就能骗过所有腼腆雌性</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>一旦雄性几乎全为忠实型，省去求偶耗时的轻浮雌性便会入侵</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>常把崩溃归咎于负心汉率先入侵，其实在 100% 腼腆雌性的世界里，负心汉每次都吃闭门羹（得 0 分），根本赢不过拿 +2 分的忠实雄性！</span>
+            <span class="ex-step"><b>判准｜</b>真正的裂缝来自雌性阵营：当满街都是忠实雄性时，轻浮雌性不用花 −3 搞求偶考察，直接拿走 +5（碾压腼腆的 +2）；等轻浮雌性多到超过 1/6，负心汉才趁虚而入，驱动顺时针大循环。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 LAB 6B 起点放在右上角 (95% 忠实, 92% 腼腆)，亲眼看轨迹先笔直向下（轻浮入侵），再猛拐向左（负心汉收割）！</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-6b" data-sim-preset="q3_utopia">⚡ 从右上角「近乎全忠实全腼腆」起跑验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch06-q4" data-answer="B">
+          <p class="quiz-meta">诊断 04 · 协和谬误与止损判准</p>
+          <p class="quiz-q">一只亲鸟刚独自孵蛋 6 周，伴侣突然抛巢而去。当前离巢还需投入 5.5 周（未来净收益 +45），而立刻止损重开一窝的未来净收益为 +55。演化算账支持哪种判断？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>应当硬扛到底，因为已投入六周心血放弃就会造成巨大浪费</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>应当立刻止损重开，已经花掉的六周不影响未来哪条路更赚</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>应当根据伴侣此前投入的时长决定，以此惩罚先逃跑的一方</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>应当等已投入时长超过剩余时长后再撤退，把均值亏损压低</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>人类大脑对「前面白干了」极度厌恶，下意识把已花掉的 6 周加进硬扛的筹码里，结果为了不浪费过去而继续赔掉未来。</span>
+            <span class="ex-step"><b>判准｜</b>硬扛总账为 (+45 − 60) = −15，重开总账为 (+55 − 60) = −5；沉没成本 −60 在两条路线中同步抵消，止损重开严格多赚 10 分。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮回到 LAB 6C 的「典型协和陷阱」预设，再把沉没滑杆从 6 周拉回 0 周，验证两根柱顶之差始终保持在 10 分。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-6c" data-sim-preset="concorde_trap">⚡ 带入「S=6周, F=5.5周」回 LAB 6C 核验 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 06 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 06 章手记"
+placeholder="① 一个我曾被「已经投入太多」绑架、犯过协和谬误的决定：
+② 如果清零沉没成本、只算剩余投入 F 与新机会净收益 N，答案会变成什么：
+③ 现实里一次看似感情失衡的拉锯，双方各自的收益/代价账本差在哪："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 去年接手一个架构老旧的侧翼项目，已经加班改了 5 周，明知上线还要再耗 6 周且收益平平，却因「前期白熬了」死活不肯叫停。<br>② 把那 5 周划进灰色沉没基底后，改投新需求的未来净回报明显更高，当晚就能果断止损。<br>③ 团队里前后端对是否重构的拉锯，本质是双方评估的未来维护成本 C 与当前交付收益 B 权重不同。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>读完这一章我明白男女天生不一样、亲子也有代沟，以后遇到感情和工作都要理性一点，学会及时止损不要恋爱脑。</p>
+              <p class="ne-why">病在哪：把配子与策略博弈滑成了笼统的性别标签，也没有把「沉没成本 S、剩余成本 F、替代收益 N」真正套进一个具体情境里验算。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch05/">← 上一站：第 05 章 鹰鸽博弈与 ESS</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch07/">下一站：第 07 章 重复囚徒困境 →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于 Trivers (1972, 1974)、Parker, Baker &amp; Smith (1972)、Dawkins &amp; Carlisle (1976)、Schuster &amp; Sigmund (1981)、Godfray (1991) 与理查德·道金斯《自私的基因》第 8–9 章原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

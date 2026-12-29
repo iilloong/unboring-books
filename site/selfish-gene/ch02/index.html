@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 章：不朽的螺旋圈与赛艇选拔 · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 02 站：通过减数分裂重组仪、牛津赛艇选拔模拟器与梅达沃衰老堆积仪，亲手验算为何基因配得上不朽，而个体注定解体与衰老。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch02" data-book-title="自私的基因" data-chapter-title="第 02 章：不朽的螺旋圈与赛艇选拔" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 02 站 · 不朽的螺旋圈</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">不朽的螺旋圈与赛艇选拔</p>
+        <p class="sb-sub">STATION 02 · IMMORTAL COILS</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">2.1</span>减数分裂重组与基因寿命</a></li>
+            <li><a href="#s2"><span class="toc-num">2.2</span>什么才配被称为演化基因</a></li>
+            <li><a href="#s3"><span class="toc-num">2.3</span>牛津赛艇与上位协同选拔</a></li>
+            <li><a href="#s4"><span class="toc-num">2.4</span>梅达沃衰老堆积与选择阴影</a></li>
+            <li><a href="#s5"><span class="toc-num">2.5</span>灰区病例与科学边界</a></li>
+            <li><a href="#s6"><span class="toc-num">2.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--soft);line-height:1.85;display:flex;flex-direction:column;gap:4px;">
+        <a href="../ch01/">← 上一站：第 01 章 原始汤与复制子</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch03/">下一站：第 03 章 生存机器与预测未来 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">02</div>
+      <div class="plate-tag">CHAPTER 02 · 《自私的基因》</div>
+      <h1>身体每代都会散架，什么才配被称为「不朽」？</h1>
+      <p class="en-title">Immortal Coils, Meiosis Shuffling &amp; The Rowing Crew Selection</p>
+      <p class="chapter-lede">
+        有性生殖每一代都会把你的整套基因组大卸八块、重新洗牌——你体内那份独一无二的基因组合在地球上只出现这一次，随后便永远消散。既然个体每代都会彻底解体，自然选择究竟靠什么跨越百万年积累复杂适应？
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">约 <b>15–20</b> 分钟深读</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 2.1 · 减数分裂重组与基因寿命追踪仪
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 2.1 · MEIOSIS &amp; CROSSING-OVER</p>
+      <h2>减数分裂的洗牌刀：为什么个体无法跨代复印</h2>
+
+      <p class="source-aware" data-source="对应原著第 3 章开篇对 DNA、46 条人类染色体、有丝分裂与减数分裂交叉互换的讲解">
+        你身体里绝大多数细胞都保存着同一套厚厚的建筑手册：46 条染色体配成 23 对，由 A、T、C、G 四种碱基串联成总长约 60 亿对碱基的 DNA 双螺旋。皮肤更新、伤口愈合走的是<strong>有丝分裂</strong>，把 46 条染色体原封不动复印一份；可一旦制造精子或卵子，细胞立刻切换成<strong>减数分裂</strong>——不但把染色体砍半成 23 条，更在配对瞬间让父源与母源同源染色体物理缠绕、切开、互换片段。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 3 章；连锁互换与重组图距奠基于 Morgan (1911) 与 Sturtevant (1913)。</span>
+      </p>
+
+      <p>
+        这道名为<strong>交叉互换</strong>的洗牌工序，把「个体是演化单位」的直觉砸得粉碎。就算不考虑互换，23 对染色体随机挑一边进入配子也有超过 838 万种组合；加上每条染色体在每次减数分裂里还会被随机剪开拼接一到两次，你的整条染色体传到孙辈手里，早已面目全非。真正能在一把又一把洗牌刀下逃出生天的，只有那些小到极难被剪刀命中的短小片段。
+      </p>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab2a" data-for-lab="lab-2a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">选定你的直觉后，再启动下方基因寿命追踪仪</span>
+        </div>
+        <p class="predict-q">
+          假设某条染色体每次减数分裂必定发生 1 次随机位置的交叉互换。我们盯住染色体上一块占全长 <b>25%</b> 的大基因簇，和另一块仅占 <b>2%</b> 的短小片段。连洗 <b>50 代</b>之后，你猜两者完好留存的概率相差多大？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：差距约 12 倍（长度差 12.5 倍，存活率按比例差十几倍）">A. 差距约 12 倍（长度差多少，存活率大致差多少）</button>
+          <button type="button" class="predict-opt" data-choice="B：25% 基因簇几乎清零，2% 短片段仍有超过三分之一完好">B. 25% 基因簇跌到百万分之一，2% 片段仍有超三分之一完好</button>
+          <button type="button" class="predict-opt" data-choice="C：两者 50 代后都会被切碎，完好概率几乎都是 0%">C. 洗 50 代谁也躲不过，两者完好率都会逼近 0%</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>指数衰减的悬殊远超直觉，答案是 <b>B</b>！单代断裂率 25% 的基因簇，半衰期只有 <b>2.4 代</b>，50 代后的完好率是 <code>0.75^50 ≈ 0.00006%</code>；而长度 2% 的短片段半衰期跃升至 <b>34.3 代</b>，50 代后仍有 <b>36.4%</b> 的拷贝一字未拆，超过十分之一能完好跨过 100 代！去下方实验台亲手点一遍四个预设验证。
+        </div>
+      </div>
+
+      <!-- LAB 2A: Meiosis Crossing-Over & Longevity Lab -->
+      <div class="instrument" id="lab-2a" data-lab-id="lab-2a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 2A · MEIOSIS CROSSING-OVER &amp; LONGEVITY</span>
+            <h3 class="inst-title">减数分裂重组与基因寿命追踪仪</h3>
+            <p class="inst-sub">上方实时演示父源与母源同源染色体的交叉互换切口；下方绘制被追踪遗传片段跨 50 代保持完好的概率曲线与半衰期。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="减数分裂交叉互换与基因完好存活公式 P(t)=(1-c*L/100)^t"
+            data-context="追踪染色体上占全长 L% 的遗传片段，在每代重组率 c 下单代被切碎概率 r=c*L/100，经历 t 代保持完好的概率为 (1-r)^t，半衰期 t_half = ln(0.5)/ln(1-r)。片段越短，预期寿命呈指数级跃升。"
+            data-source-ref="《自私的基因》第 3 章；G. C. Williams (1966)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 2A 预设情景">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn" data-2a-preset="whole">整条染色体（1 代就散架）</button>
+          <button type="button" class="preset-btn active" data-2a-preset="cluster">大型基因簇（L=25%）</button>
+          <button type="button" class="preset-btn" data-2a-preset="cistron">短小顺反子（L=2%，跨百代不散）</button>
+          <button type="button" class="preset-btn" data-2a-preset="clone">无性克隆（重组率 0%）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>追踪遗传片段长度 L</span><output id="o2a-len">25% 染色体</output></span>
+              <input type="range" id="s2a-len" min="1" max="100" step="1" value="25">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>每代染色体重组概率 c</span><output id="o2a-rate">100%</output></span>
+              <input type="range" id="s2a-rate" min="0" max="100" step="5" value="100">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-2a-play">▶ 播放跨代减数分裂</button>
+            <button type="button" class="lab-btn" id="btn-2a-step">单步 +1 代</button>
+            <button type="button" class="lab-btn" id="btn-2a-reset">↺ 重置到第 0 代</button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-2a" width="800" height="360"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">单代切碎风险 r = c·L</div>
+              <div class="tv" id="t2a-risk" style="color:var(--sig-hawk);">25.0%</div>
+              <div class="ts">每次减数分裂断裂概率</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">片段半衰期 t½</div>
+              <div class="tv" id="t2a-half" style="color:var(--sig-retal);">2.4 代</div>
+              <div class="ts" id="t2a-half-sub">半数拷贝仍完好的代数</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">第 50 代完好概率 P(50)</div>
+              <div class="tv" id="t2a-p50" style="color:var(--sig-dove);">0.00%</div>
+              <div class="ts" id="t2a-p100">第 100 代完好率 0.00%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前单支传代追踪</div>
+              <div class="tv" id="t2a-gen" style="font-size:16px;">第 0 代 · 完好</div>
+              <div class="ts" id="t2a-status">点击播放观察实况切割</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-2a">
+            把「追踪片段长度 L」从 100% 一路往左拖到 2%：盯着上方绿框如何缩成窄带躲开交换剪刀，下方绿色存活曲线又如何从垂直坠落抬升成平缓长坡。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-2a">片段越短越不易被重组刀切中，只有短小基因配在百代尺度上保持不朽。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2.2 · 什么才配被称为演化意义上的「基因」？
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 2.2 · WILLIAMS' EVOLUTIONARY GENE</p>
+      <h2>切不断才算单位：演化论怎样重新定义「基因」</h2>
+
+      <p>
+        刚才你在 <b>LAB 2A</b> 里目睹了两组悬殊读数：整条染色体在单次重组下第 1 代便彻底散架；25% 长度的大基因簇半衰期只有 <code>2.4 代</code>，根本来不及让自然选择分出优劣，就被减数分裂剪成了碎片。一旦长度缩到 <code>2%</code>，半衰期立刻拉长到 <code>34.3 代</code>；而在真实人类染色体上，一个编码蛋白质的区段往往不到整条染色体的万分之一，半衰期动辄跨越上万个世代。
+      </p>
+
+      <p class="source-aware" data-source="G. C. Williams (1966), Adaptation and Natural Selection, p. 25；道金斯《自私的基因》第 3 章">
+        正因如此，演化生物学家乔治·威廉斯在 1966 年抛开分子实验室里的静态切片，给出了一个极具穿透力的功能定义：演化论关心的单位，不取决于碱基的绝对个数，而取决于它能否在重组洗牌的浪潮里<strong>活得足够久</strong>。当一段染色体信息被复制传递的稳定性，远远跑赢它被重组切碎或突变改写的速度，它就站稳了脚跟，成为自然选择真正能抓在手里的筹码。
+        <span class="source-note-line">出处：G. C. Williams (1966), <i>Adaptation and Natural Selection</i>, Princeton Univ. Press, p. 25；《自私的基因》第 3 章。</span>
+      </p>
+
+      <div class="key-thesis source-aware" data-source="道金斯对威廉斯（1966）演化基因定义的经典转述，见《自私的基因》第 3 章">
+        <button type="button" class="ask-ai-btn"
+          data-topic="G. C. 威廉斯的演化基因定义"
+          data-context="演化意义上的基因，是指任何能够持续足够多世代、足以充当自然选择单位的染色体片段。个体像短暂聚集的云朵，基因则是跨越百万年仍在基因库中流转的不朽螺旋圈。"
+          data-source-ref="G. C. Williams (1966); 《自私的基因》第 3 章">? 问 AI</button>
+        <span class="kt-label">核心命题 · 威廉斯的演化基因定义</span>
+        <p>演化意义上的「基因」，是指任何能够持续足够多世代、足以充当自然选择单位的染色体片段。个体像一次次拆洗的牌局，基因才是那张跨代不朽的扑克牌。</p>
+        <span class="source-note-line">出处：对应 G. C. Williams (1966) 定义与道金斯《自私的基因》第 3 章核心论点。</span>
+      </div>
+
+      <div class="eq-block source-aware" data-source="单代切割概率近似下的基因片段完好传代概率与半衰期算式">
+        <button type="button" class="ask-ai-btn"
+          data-topic="基因片段跨代完好率与半衰期公式"
+          data-context="设染色体单代重组率为 c，片段占比为 L/100，则单代切碎概率 r=c*L/100，t 代后仍完好的概率 P(t)=(1-r)^t，半衰期 t_half = ln(0.5)/ln(1-r)。"
+          data-source-ref="《自私的基因》第 3 章；连锁重组概率模型">? 问 AI</button>
+        <span class="eq-label">遗传片段跨代完好存活率与半衰期</span>
+        <div class="eq-formula">
+          <span><span class="math">P</span>(完好传 <span class="math">t</span> 代) = (1 − <span class="math">c</span> · <span class="frac"><span class="num math">L</span><span class="den">100</span></span>)<sup><span class="math">t</span></sup></span>
+          <span style="color:var(--soft);">，</span>
+          <span><span class="math">t</span><sub>1/2</sub> = <span class="frac"><span class="num">ln 0.5</span><span class="den">ln(1 − <span class="math">r</span>)</span></span></span>
+        </div>
+        <p class="eq-note">
+          其中 <span class="math">r = c · L/100</span> 为单代重组切口落入该片段的概率。当 <span class="math">r</span> 从 0.25 降至 0.02，半衰期从 2.4 代跃升至 34.3 代；若 <span class="math">c = 0</span>，片段永不被重组拆散，半衰期趋于无穷大。
+        </p>
+        <span class="source-note-line">出处：基于连锁重组离散概率推导；泊松连续映射补充见下方深度模型。</span>
+      </div>
+
+      <!-- Deep Drawer 1 -->
+      <details class="deep-drawer">
+        <summary>深度模型推导：威廉斯正式定义、顺反子/突变子辨析与泊松互换精确解</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 分子单位与演化单位的边界（Benzer 1957 vs Williams 1966）：</strong>分子遗传学将 DNA 按物理功能拆为三种精细刻度：<strong>顺反子（cistron）</strong>是编码一条多肽链的功能区段；<strong>突变子（muton）</strong>是最小可突变单位（单个碱基对）；<strong>重组子（recon）</strong>是最小可发生交叉互换的单位（相邻碱基对之间）。威廉斯的演化基因并不硬性绑定顺反子：如果一段多基因超基因（supergene，例如染色体倒位区段）几乎从不发生内部重组，且承受强烈选择偏压 <span class="math">s ≫ r</span>，它在演化上就整体充当一个「基因」；反之，若某巨型基因内部存在重组热点，它的不同外显子就会被分别筛选。</p>
+          <p><strong>2. 威廉斯的严格判据：</strong>在《适应与自然选择》原文第 25 页，威廉斯写道，演化基因是任何「其有利或不利的选择偏压达到其内源变化率（重组率 + 突变率）数倍乃至数十倍的遗传信息」。写成无量纲比值即要求 <span class="math">|s| / (r + μ<sub>mut</sub>) ≫ 1</span>。</p>
+          <p><strong>3. 泊松重组过程与霍尔丹映射函数：</strong>在真实减数分裂中，一条遗传图长为 <span class="math">M</span> 摩尔根（Morgan，1 Morgan = 平均每次减数分裂发生 1 次交换）的染色体上，交换点近似服从泊松分布。长度为占比 <span class="math">f = L/100</span> 的连续片段在单次减数分裂中<strong>零切口</strong>的精确概率为 <span class="math">e<sup>−Mf</sup></span>，因此连续 <span class="math">t</span> 代保持完整的概率为 <span class="math">e<sup>−Mft</sup></span>，半衰期 <span class="math">t<sub>1/2</sub> = (ln 2)/(Mf)</span>。当 <span class="math">Mf</span> 较小时，泰勒展开 <span class="math">e<sup>−Mf</sup> ≈ 1 − Mf</span> 与实验台中的离散模型高度一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2.3 · 牛津赛艇队选拔模拟器与上位效应
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 2.3 · THE OXFORD ROWING CREW &amp; EPISTASIS</p>
+      <h2>牛津赛艇选拔：所谓「好基因」，其实是好队友</h2>
+
+      <p class="source-aware" data-source="道金斯《自私的基因》第 3 章牛津八人赛艇选拔比喻，以及英语/德语桨手说明基因上位效应（Epistasis）">
+        既然基因每一代都在身体之间跳来跳去，自然选择怎么给单个基因打分？毕竟，心脏跳动、奔跑速度、免疫防御全都是上万个基因联手干出来的活，从没有哪个基因孤零零地独自造出一只猎豹。道金斯用牛津大学的八人赛艇选拔揭开了谜底：教练手头有 8 名左桨候选人和 8 名右桨候选人，却无法拆开测单人战绩，只好每轮把他们<strong>随机混编成两条八人艇</strong>下水竞速，连比几十场，最后只录取个人胜率最高的那批桨手。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 3 章；单基因在群体背景下的平均边际效应源于 Fisher (1930)。</span>
+      </p>
+
+      <p>
+        真正精彩的反直觉还在后头。假设选拔池里混进一位体能全池第一的顶尖左桨手，唯一的问题是<strong>他只听得懂德语，其余队友全说英语</strong>。每次坐进英语艇里，口令一错位，整条船的节奏当场散架。单论肌肉爆发力，他是无可争议的王牌；放到随机洗牌的胜率榜上，他的命运却取决于整片池子里说哪种语言的人占多数。
+      </p>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab2b" data-for-lab="lab-2b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">选定预测后，再开启下方牛津赛艇选拔台</span>
+        </div>
+        <p class="predict-q">
+          左桨手 <b>L1（德语王牌）</b>个人实力高达 <b>+10</b>，是 16 名候选人里的体能第一。若选拔池里 14 人说英语、只有 2 人说德语，开启「语言默契加成」连赛 60 场，你猜 L1 的最终排名会落在哪？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：稳居前 3 名（个人实力 +10 太硬核，足以弥补沟通摩擦）">A. 稳居前 3 名（+10 的绝对体能足以硬扛沟通摩擦）</button>
+          <button type="button" class="predict-opt" data-choice="B：掉进后半区被淘汰（实力再强，配不上主流背景照样输）">B. 掉进后 8 名淘汰区（与多数队友语言错位，连累整船输）</button>
+          <button type="button" class="predict-opt" data-choice="C：稳居正中间第 8 名（个人优势与语言劣势正好抵消）">C. 卡在正中第 8 名附近（实力加分与语言扣分恰好抵消）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是冷酷的 <b>B</b>！在英语占多数的基因库里，L1 每次登船都会打乱同语默契，净拉低全船航速，胜率往往暴跌到 25% 上下惨遭淘汰；而只要把基因库一键切换成「德语占多数」，<strong>同一位 L1 一丝实力未改</strong>，立刻冲到胜率榜第 1 名！快去下方亲手切换两个预设对照，再试试「单局抽样」看运气怎样掩盖实力。
+        </div>
+      </div>
+
+      <!-- LAB 2B: Dawkins' Rowing Crew Gene-Selection Lab -->
+      <div class="instrument" id="lab-2b" data-lab-id="lab-2b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 2B · OXFORD ROWING CREW SELECTION</span>
+            <h3 class="inst-title">牛津赛艇队选拔模拟器（基因洗牌与上位效应）</h3>
+            <p class="inst-sub">16 名桨手（8 左桨 + 8 右桨）每轮随机拆成 A/B 两条八人艇竞速。左侧为航道实况，右侧为累计个人胜率排行榜（前 8 名入选正式队）。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="道金斯牛津赛艇比喻与基因上位效应（Epistasis）"
+            data-context="16名桨手随机分入两条八人艇多轮竞速，对应有性生殖跨代洗牌。单场胜负充满队友噪音，多轮平均可筛出加性实力强手；但引入英语/德语沟通协同（上位效应）后，同一位德语王牌在英语基因库中被淘汰、在德语基因库中夺冠。"
+            data-source-ref="《自私的基因》第 3 章；Fisher (1930) 等位基因平均效应">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 2B 选拔预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-2b-preset="skill">个体实力选拔（无语言隔阂）</button>
+          <button type="button" class="preset-btn" data-2b-preset="en_dom">英语占多数（德语高手被淘汰）</button>
+          <button type="button" class="preset-btn" data-2b-preset="de_dom">德语占多数（同一高手逆袭夺冠）</button>
+          <button type="button" class="preset-btn" data-2b-preset="one_race">单局抽样（运气掩盖实力）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>德语桨手人数（全池 16 人）</span><output id="o2b-de">2 德 / 14 英</output></span>
+              <input type="range" id="s2b-de" min="1" max="15" step="1" value="2">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>同语默契增益（上位效应强度）</span><output id="o2b-epi">0%（无隔阂）</output></span>
+              <input type="range" id="s2b-epi" min="0" max="100" step="10" value="0">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-2b-60">▶ 跑 60 场随机洗牌选拔</button>
+            <button type="button" class="lab-btn" id="btn-2b-1">单场试划 (+1 场)</button>
+            <button type="button" class="lab-btn" id="btn-2b-reset">↺ 清零战绩</button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-2b" width="800" height="360"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">累计洗牌场次</div>
+              <div class="tv" id="t2b-races">60 场</div>
+              <div class="ts" id="t2b-mode">无语言隔阂 · 纯实力测试</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">德语王牌 L1（体能 +10）</div>
+              <div class="tv" id="t2b-l1" style="color:var(--sig-dove);">—</div>
+              <div class="ts" id="t2b-l1-rank">待统计排名</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">英语王牌 R1（体能 +9）</div>
+              <div class="tv" id="t2b-r1" style="color:var(--sig-bourg);">—</div>
+              <div class="ts" id="t2b-r1-rank">待统计排名</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">选拔格局判词</div>
+              <div class="tv" id="t2b-verdict" style="font-size:15px;">实力主导</div>
+              <div class="ts" id="t2b-sub">前 8 名入选正式队</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-2b">
+            先点击「英语占多数」，盯住右侧榜里的金色标牌「L1 德语王牌」如何跌进红色淘汰区；再一键点「德语占多数」，看基因本身分毫未变，仅凭背景反转就登顶第 1 名！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-2b">好基因从不是孤立标签，而是指在当前基因库背景下平均最能带队取胜的桨手。</span>
+        </div>
+      </div>
+
+      <p class="source-aware" data-source="道金斯《自私的基因》第 3 章「蛋糕配方 vs 建筑蓝图」比喻，以及协同适应基因复合体（co-adapted gene complex）">
+        这场赛艇选拔顺带澄清了大众对「基因决定论」的最大误读：把 DNA 想象成一格对一房的建筑蓝图，以为「高智商基因」单独建出一块大脑皮层、「长腿基因」单独拉长一股骨头。真实的胚胎发育完全像<strong>照着一份蛋糕配方烘焙</strong>——改掉一条发酵温度或糖粉比例，整块蛋糕的松软度、色泽和风味全都会联动改变。基因之所以能演化出高度精密的协同配合，靠的正是每条基因都在同一个背景基因库里接受反复洗牌考验：唯有和多数现有「队友」合拍的等位基因，才能在几百代的平均战绩里胜出。
+        <span class="source-note-line">出处：道金斯《自私的基因》第 3 章蛋糕配方比喻；基因多效性与协同适应概念承袭 Mayr 与 Wright 的群体遗传学传统。</span>
+      </p>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2.4 · 梅达沃衰老堆积仪：为什么演化没消灭衰老？
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 2.4 · MEDAWAR'S THEORY OF AGING</p>
+      <h2>梅达沃衰老堆积：自然选择为什么对晚年失明？</h2>
+
+      <p class="source-aware" data-source="P. B. Medawar (1952), An Unsolved Problem of Biology；道金斯《自私的基因》第 3 章对衰老与致死基因作用时机的分析">
+        如果基因真能借着代代拷贝走向「不朽」，立刻会撞上一个尖锐反问：既然自然选择能精雕细琢出鹰眼和免疫系统，为什么不顺手把修复程序开满，造出一副永不衰老的躯体？毕竟，活得越久，能生的后代岂不越多？
+        <span class="source-note-line">出处：P. B. Medawar (1952), <i>An Unsolved Problem of Biology</i>；《自私的基因》第 3 章。</span>
+      </p>
+
+      <p>
+        1952 年，英国免疫学家彼得·梅达沃用一把冰冷的精算尺解开了这道谜题。哪怕自然界真的造出一只「永不生锈」的野兔，天敌、洪水、闪电和瘟疫依然每天按固定概率收割生命。只要环境存在非零的<strong>外源死亡率</strong>，活到高龄的个体本来就寥寥无几。于是，一个在 15 岁发作的致死基因会断送携带者几乎全部的繁殖机会，两三代就被自然选择扫地出门；可一个推迟到 68 岁才发作的致死基因呢？在它开火之前，绝大多数携带者早已生完孩子、甚至早早葬身狼腹。它躲进了自然选择目光照不到的<strong>选择阴影</strong>，久而久之，无数晚年发作的小故障在基因库里越堆越厚——这堆没人打扫的遗传垃圾，就是衰老。
+      </p>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab2c" data-for-lab="lab-2c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定判断后，再操作下方梅达沃衰老堆积仪</span>
+        </div>
+        <p class="predict-q">
+          把同一种动物放到天敌密布的险境（外源死亡率从每年 <b>2%</b> 飙升到 <b>7%</b>）。对于一个在 <b>42 岁中年发作</b>的致死基因，高天敌环境会让它在 60 代后更容易被清除，还是更容易留存堆积？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：更容易被清除（环境越严酷，自然选择淘汰弱者越狠）">A. 更容易被清除（生存压力越大，自然选择淘汰越狠）</button>
+          <button type="button" class="predict-opt" data-choice="B：更容易留存堆积（近 95% 个体 42 岁前就死了，选择看不见它）">B. 更容易留存堆积（绝大多数个体活不到 42 岁，选择看不见它）</button>
+          <button type="button" class="predict-opt" data-choice="C：毫无变化（致死基因发作年龄固定，与外部天敌无关）">C. 毫无变化（该基因固定在 42 岁发作，不受外部天敌影响）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>颠覆直觉的答案是 <b>B</b>！外源死亡率飙到每年 7% 时，活到 42 岁的幸存者骤降到只剩 <b>5.3%</b>，自然选择对 42 岁致死突变的清扫力度从 14.2% 断崖跌至 <b>3.8%</b>！原本只覆盖晚年的选择阴影大幅前移吞没中年，迫使物种演化出更早成熟、更早衰老的生命周期。快到下方一键切换「中年发病」与「高天敌环境」亲眼验证！
+        </div>
+      </div>
+
+      <!-- LAB 2C: Medawar Aging Lab -->
+      <div class="instrument" id="lab-2c" data-lab-id="lab-2c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 2C · MEDAWAR MUTATION-ACCUMULATION LAB</span>
+            <h3 class="inst-title">梅达沃衰老堆积仪：选择阴影与致死基因演化</h3>
+            <p class="inst-sub">左侧绘制 0–90 岁外源存活率 l(a)、剩余繁殖选择力度 s(a) 与右侧「选择阴影区」；右侧追踪该致死突变在 60 代中的基因频率轨迹（初始 15% + 持续微突变）。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="梅达沃衰老突变堆积理论与选择阴影"
+            data-context="在恒定外源死亡率 μ 下，存活曲线 l(a)=exp(-μa)，某年龄发作致死突变的清扫力度 s(a) 等于该年龄之后的剩余预期繁殖权重占比。发病越晚或天敌越多，s(a) 越趋近于 0，有害突变借持续微突变堆积成衰老。"
+            data-source-ref="Medawar (1952); Hamilton (1966); 《自私的基因》第 3 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 2C 衰老场景预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn" data-2c-preset="young">青春期发病（15 岁，迅速清除）</button>
+          <button type="button" class="preset-btn active" data-2c-preset="mid">中年发病（42 岁，缓慢衰减）</button>
+          <button type="button" class="preset-btn" data-2c-preset="old">晚年发病（68 岁，几乎免疫选择）</button>
+          <button type="button" class="preset-btn" data-2c-preset="predator">高天敌环境（早熟早衰）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>致死基因发病年龄 a</span><output id="o2c-onset">42 岁</output></span>
+              <input type="range" id="s2c-onset" min="5" max="85" step="1" value="42">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>环境外源死亡率 μ</span><output id="o2c-mort">2.0% / 年</output></span>
+              <input type="range" id="s2c-mort" min="0.5" max="8.0" step="0.5" value="2.0">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-2c-play">▶ 重放 60 代频率演化</button>
+            <button type="button" class="lab-btn" id="btn-2c-reset">↺ 显示完整 60 代轨迹</button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-2c" width="800" height="330"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">活到发病年龄比例 l(a)</div>
+              <div class="tv" id="t2c-surv" style="color:var(--sig-bourg);">43.2%</div>
+              <div class="ts">躲过天敌与意外的幸存者</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">选择清扫力度 s(a)</div>
+              <div class="tv" id="t2c-sel" style="color:var(--sig-dove);">14.2%</div>
+              <div class="ts">发病后损失的繁殖权重</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">第 60 代致病基因频率</div>
+              <div class="tv" id="t2c-q60" style="color:var(--sig-retal);">1.4%</div>
+              <div class="ts" id="t2c-eq">初始 15.0% · 微突变流入 0.2%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">演化结局判定</div>
+              <div class="tv" id="t2c-verdict" style="font-size:15px;">缓慢压制</div>
+              <div class="ts" id="t2c-zone">处于选择衰减坡道</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-2c">
+            拖动「发病年龄」从 15 岁滑到 68 岁，观察右侧曲线如何从 3 代清零变成一路攀升；再把年龄定在 42 岁，拉高「外源死亡率 μ」，亲眼看红色选择阴影向左吞噬中年！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-2c">凡在繁殖高峰后才发作的致死基因，几乎躲过了自然选择的眼睛，久而久之堆成衰老。</span>
+        </div>
+      </div>
+
+      <p class="source-aware" data-source="S. N. Austad (1993) 萨佩洛岛负鼠野外对比；M. R. Rose (1984) 果蝇延迟繁殖人工选择实验">
+        这套推论已在野外和实验室里得到双重硬核验证。生物学家史蒂文·奥斯塔德对比了美国大陆与离岸无天敌小岛上的弗吉尼亚负鼠：在几乎没有捕食者的萨佩洛岛上，负鼠的衰老速度显著放缓、雌鼠生育窗口拉长、肌腱胶原老化推迟；迈克尔·罗斯在实验室里连续数十代只保留「高龄产卵果蝇」的后代，人为把选择阴影往后推，结果硬生生把果蝇的平均寿命翻了一倍。衰老并非机械零件不可抗拒的宿命，它反映的是自然选择在不同年龄段投入的维修预算。
+        <span class="source-note-line">出处：S. N. Austad (1993), <i>J. Zoology</i> 229: 695–708；M. R. Rose (1984), <i>Evolution</i> 38: 1004–1010。</span>
+      </p>
+
+      <!-- Deep Drawer 2 -->
+      <details class="deep-drawer">
+        <summary>深度模型推导：费雪繁殖价值 v(a)、汉密尔顿选择梯度与威廉斯拮抗多效性</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 费雪繁殖价值与汉密尔顿衰退定理（Fisher 1930; Hamilton 1966）：</strong>在稳定种群增长率 <span class="math">r = 0</span> 情形下，已经活到年龄 <span class="math">a</span> 的个体，其未来预期后代数称为费雪繁殖价值 <span class="math">v(a) = [1 / l(a)] · ∑<sub>x≥a</sub> l(x) m(x)</span>。对一条在 <span class="math">a</span> 岁造成死亡的突变而言，全种群里只有 <span class="math">l(a)</span> 比例的携带者能活到发病，因此该突变承受的自然选择梯度为：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span><span class="math">s(a)</span> = <span class="math">l(a) · v(a)</span> = <span class="frac"><span class="num">∑<sub>x ≥ a</sub> <span class="math">l(x) m(x)</span></span><span class="den">∑<sub>x ≥ 0</sub> <span class="math">l(x) m(x)</span></span></span></span>
+            </div>
+          </div>
+          <p>由于每一项 <span class="math">l(x) m(x) ≥ 0</span>，分子必然随 <span class="math">a</span> <strong>单调不增</strong>：在性成熟前恒为 100%，一旦进入繁殖期便不可逆转地滑向 0。在持续自发突变率 <span class="math">ν</span> 下，单倍/显性致病基因的突变—选择平衡频率近似为 <span class="math">q* ≈ min(1, ν / s(a))</span>，当 <span class="math">s(a)</span> 跌破 <span class="math">ν</span> 时，有害等位基因就会在阴影区肆意堆积。</p>
+          <p><strong>2. 拮抗多效性（Antagonistic Pleiotropy, Williams 1957）：</strong>梅达沃解释了自然选择如何<strong>被动放任</strong>晚年病灶，而威廉斯在 1957 年补上了更凶猛的一刀：如果同一个基因在年轻时带来繁殖收益 <span class="math">+b</span>（例如更高性激素或更强早期免疫），代价是在晚年诱发癌症或动脉硬化 <span class="math">−d</span>，只要 <span class="math">b · s<sub>early</sub> &gt; d · s<sub>late</sub></span>，自然选择就会<strong>主动把这条「透支晚年换青春」的基因推向全种群固定</strong>。人类身上的许多老年退行性疾病，恰恰是青春期高繁殖收益的副产品。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 2.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例与科学边界：基因视角的适用范围</h2>
+
+      <article class="grey-case source-aware" data-source="道金斯《自私的基因》第 3 章与《延伸的表现型》对无性克隆、孤雌生殖蚜虫与同卵双胞胎的讨论">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：同卵双胞胎与孤雌生殖蚜虫的基因/个体边界"
+          data-context="在无性繁殖（如春夏孤雌蚜虫）中重组率 c=0%，整套基因组永不拆散，按威廉斯定义整套基因组就是一个巨型演化基因，基因视角与个体视角重合；同卵双胞胎仅在当代克隆共享，一旦有性生育仍被减数分裂拆散。"
+          data-source-ref="《自私的基因》第 3 章；Williams (1966)">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 当洗牌机停转</span>
+        <h3>同卵双胞胎与无性繁殖的蚜虫：当整套基因组不再被洗牌时，「基因」和「个体」的界线会重合吗？</h3>
+        <p><strong>现场情形：</strong>春夏两季的豌豆蚜虫根本不交配，雌蚜直接通过孤雌生殖产下与自己基因 100% 相同的克隆女儿；人类偶尔也会诞下共享同一颗受精卵的同卵双胞胎。</p>
+        <p><strong>直觉难点：</strong>既然我们说「个体每代都会散架，只有短小基因配称复制子」，那在蚜虫的克隆季里，整只蚜虫的完整基因组原样传给了下一代——此时「基因」和「个体」是不是合二为一了？</p>
+        <p><strong>判准如何拉扯：</strong>回头去 <b>LAB 2A</b> 点击「无性克隆（重组率 0%）」预设就能看清答案。只要重组率 <code>c = 0%</code>，整套基因组不再被剪刀拆散，按照威廉斯的定义，<strong>整条无性克隆基因组在形式上确实变成了一个「巨型基因」</strong>，基因选择与个体选择在此刻完全重合；可代价是好突变与坏突变被永久捆绑，无法通过洗牌甩掉坏队友，这也是绝大多数蚜虫到了秋天仍会切回有性繁殖的原因。至于人类的同卵双胞胎，两人只在<strong>当代</strong>构成一对二元克隆，一旦各自结婚生子，减数分裂的剪刀立刻照常落下，把那份重合的基因型再次拆散。</p>
+        <span class="source-note-line">出处：对应《自私的基因》第 3 章关于无性生殖与基因定义边界的论述；克隆干扰与穆勒棘轮见 Muller (1964)。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>遗传单位与重组</strong></td>
+              <td>在有性物种中，交叉互换拆散个体基因型，唯有够短、半衰期够长的染色体片段能跨代承受自然选择。</td>
+              <td>切勿把演化基因硬性等同于固定碱基长度；连锁倒位形成的超基因可整块受选，而无性克隆系整套基因组会暂时合为一体。</td>
+            </tr>
+            <tr>
+              <td><strong>表观遗传与多效性</strong></td>
+              <td>单个基因的适应度取决于它在基因库中的平均协同效果，发育过程遵循多基因联动的「蛋糕配方」逻辑。</td>
+              <td>别忽略<strong>发育约束</strong>、<strong>多效性</strong>与<strong>表观遗传调控</strong>——甲基化与染色质修饰可灵活调节表达，但多数哺乳动物生殖系会重编程，不会取代 DNA 的长期遗传主体地位。</td>
+            </tr>
+            <tr>
+              <td><strong>衰老与决定论红线</strong></td>
+              <td>梅达沃与威廉斯说明衰老源于自然选择随年龄衰减与早晚权衡，解释了高天敌生态位为何演化出早熟早衰。</td>
+              <td><strong>「不朽的基因」绝非宿命论或基因决定论</strong>——医学干预、营养改善与社会制度能大幅改写人类实际寿命，基因不具备任何主观意图或道德指令。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2.6 · 四道联动诊断练习 & 三行手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 2.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：检验你是否看懂了洗牌、赛艇与选择阴影</h2>
+      <p>四道题全部瞄准阅读第 02 站时最容易踩中的直觉误区。选完后可点击解析中的按钮，直接把对照参数带回上方实验台复现。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch02-q1" data-answer="C">
+          <p class="quiz-meta">诊断 01 · 为什么整条染色体算不上不朽</p>
+          <p class="quiz-q">减数分裂每次都会在同源染色体上随机切割并互换片段。根据 G. C. 威廉斯的演化基因定义，为什么只有较短的染色体片段配作自然选择的稳定单位？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>较短的染色体片段只控制单一身体器官，所以不会受到其他基因的干扰</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>整条染色体在细胞分裂时容易丢失碱基，短片段的化学键天然更牢固些</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>片段越短被交换切口命中的概率越低，能在足够多代里保持完整受选拔</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>自然选择只能识别长度小于十个碱基的序列，更长的区段会被直接跳过</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易误以为短片段是因为化学结构更坚固，或者陷入「一个短基因单控一个器官」的蓝图错觉。</span>
+            <span class="ex-step"><b>判准｜</b>重组切口随机落在大段 DNA 上，单代断裂概率 <code>r = c·L/100</code> 与长度成正比，导致完好存活率 <code>(1−r)^t</code> 随长度呈指数级暴跌；唯有够短的片段能跨越多代保持完整。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 <b>LAB 2A</b> 切到「短小顺反子（L=2%）」，对比 L=25% 仅 2.4 代的半衰期，亲眼看存活曲线如何跨越百代。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-2a" data-sim-preset="cistron">⚡ 带入「短小顺反子 L=2%」回 LAB 2A 对比寿命 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch02-q2" data-answer="A">
+          <p class="quiz-meta">诊断 02 · 实力第一的德语王牌为什么会被淘汰</p>
+          <p class="quiz-q">在道金斯的牛津赛艇选拔比喻里，体能全池第一的德语桨手 L1 在英语占多数时惨遭淘汰，放进德语占多数的池子却夺得第一。这揭示了基因选择的哪条规律？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>基因优劣取决于它在当前基因库背景中的平均协同效果，脱离语境无绝对好坏</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>外语桨手在陌生环境里体能下降严重，说明单个基因的碱基序列会随同伴改写</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>教练每轮直接保留整条获胜赛艇不再拆散，所以少数派桨手永远进不了主力船</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>自然选择偏爱同物种内语言完全一致的群体，目的是让整个赛艇队总速度最大化</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>常把「好基因」当成脱离背景的绝对评分，或滑向「为了整支队伍利益最大化」的群体选择解释。</span>
+            <span class="ex-step"><b>判准｜</b>这是典型的<strong>基因上位效应</strong>：L1 的碱基序列与个人实力丝毫未变，改变的只是同船队友的语言分布；自然选择衡量的是基因在既有基因库背景下的平均边际贡献。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 <b>LAB 2B</b> 切到「德语占多数」，再对比「英语占多数」，观察同一位 L1 如何在排行榜两极瞬间反转。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-2b" data-sim-preset="de_dom">⚡ 切换「德语占多数」回 LAB 2B 看 L1 逆袭夺冠 →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch02-q3" data-answer="D">
+          <p class="quiz-meta">诊断 03 · 为什么一场比赛分不出谁是好桨手</p>
+          <p class="quiz-q">若牛津赛艇教练只跑 1 场随机分船的比赛，就把赢船上的 8 个人全部录用，往往会把弱桨手选进主力、把强桨手淘汰。自然选择靠什么克服这种噪音？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>自然选择能够先扫描每条染色体的完整蓝图，直接剔除所有携带弱基因的个体</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>强基因在减数分裂时会主动排斥弱基因，确保自己每代都只和顶尖队友组同一船</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>弱桨手在单场比赛中虽然能侥幸搭顺风车，但下一代必然发生突变自动转为强手</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>同一基因的无数拷贝跨代随机搭档不同背景，长期统计让真实边际优势浮出水面</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>误以为自然选择具备「透视蓝图」的能力，或以为强基因能主动挑选优秀同伙上船。</span>
+            <span class="ex-step"><b>判准｜</b>单具身体只是一次抽样，难免有弱基因搭强队友顺风车；唯有靠有性生殖在成千上万具身体和世代间反复洗牌，随机队友的噪音才互相抵消，留下统计意义上的真实边际增益。</span>
+            <span class="ex-step"><b>回看实验｜</b>点击下方按钮进入 <b>LAB 2B</b> 的「单局抽样」预设，亲眼看弱手拿 100%、王牌拿 0% 的假象，再点「跑 60 场」看真相归位。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-2b" data-sim-preset="one_race">⚡ 切换「单局抽样」回 LAB 2B 观察运气掩盖实力 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch02-q4" data-answer="B">
+          <p class="quiz-meta">诊断 04 · 为什么高天敌环境反而演化出更早衰老</p>
+          <p class="quiz-q">按照彼得·梅达沃的衰老演化理论，把同一物种分到两座岛屿：甲岛天敌密布、外源死亡率极高，乙岛几乎没有天敌。经过漫长演化，两岛种群的衰老速度会怎样分化？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>甲岛高天敌会提前淘汰所有体质偏弱的个体，因此甲岛存活者演化出更慢的衰老</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>甲岛极少个体能活到中晚年，中年致病突变躲入选择阴影堆积，甲岛衰老得更快</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>乙岛缺少天敌压迫导致种群过度拥挤，演化为了腾出资源会主动加速乙岛的衰老</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>两岛生物细胞里的分子磨损速率受物理定律锁死，外源天敌变化不影响衰老快慢</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>直觉容易把「天敌多」想象成「残酷体能特训，留下的都是长寿硬汉」，或套用「老家伙主动死掉给年轻人腾地方」的群体选择老套路。</span>
+            <span class="ex-step"><b>判准｜</b>高外源死亡率让存活曲线 <code>l(a) = e^(−μa)</code> 提前坠落，绝大多数个体在进入中年之前便已被天敌收割；于是中晚年致病突变几乎不扣繁殖分，顺势堆积并加速衰老。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 <b>LAB 2C</b> 切到「高天敌环境」，看 42 岁发作的致病基因频率如何比低天敌环境高出近四倍。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-2c" data-sim-preset="predator">⚡ 带入「高天敌环境」回 LAB 2C 观察选择阴影前移 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 02 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 02 章手记"
+placeholder="① 一个离开既有「基因库/团队语境」就从王牌变累赘的真实例子：
+② 哪个评价体系因为「只看单局抽样」而严重误判了真实实力：
+③ 哪个系统里的长期隐患，像梅达沃衰老一样躲在考核周期之外越堆越厚："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 某大厂空降的高效架构师习惯极简文档和强代码评审，落进靠口头同步的草创团队后处处摩擦被劝退——像英语船里的德语王牌。<br>② 销售季度单次大单夺冠，很可能是碰上了老客户续约顺风车，需要跨四个季度轮换片区平均才能看清边际能力。<br>③ 技术债务只在系统上线三年后集中爆发，而工程师绩效半年一考，于是故障像晚年突变一样躲进考核阴影里越积越厚。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>我学到了基因是自私但不朽的，团队合作比个人英雄主义更重要，而且人终有一死，要珍惜青春年华。</p>
+              <p class="ne-why">病在哪：把机制压缩成了鸡汤口号，既没指明「语境反转如何改写边际贡献」，也没指出「统计噪音」或「选择阴影」具体落在哪里。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch01/">← 上一站：第 01 章 原始汤与复制子</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch03/">下一站：第 03 章 生存机器与预测未来 →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于 G. C. Williams (1966)、P. B. Medawar (1952)、W. D. Hamilton (1966) 与理查德·道金斯《自私的基因》第 3 章原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

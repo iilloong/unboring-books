@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 章：生存机器与预测未来 · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 03 章：通过控制时延竞技场、脑内沙盘模拟树与萤火虫闪光骗局仿真台，看清迟钝的基因如何把控制权外包给大脑、学习与想象力。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch03" data-book-title="自私的基因" data-chapter-title="第 03 章：生存机器与预测未来" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 03 站 · 生存机器与预测</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">生存机器与预测未来</p>
+        <p class="sb-sub">STATION 03 · GENE MACHINE &amp; SIMULATION</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">3.1</span>基因的迟钝与控制权外包</a></li>
+            <li><a href="#s2"><span class="toc-num">3.2</span>负反馈、棋手与试错学习</a></li>
+            <li><a href="#s3"><span class="toc-num">3.3</span>脑内沙盘与大脑代谢账单</a></li>
+            <li><a href="#s4"><span class="toc-num">3.4</span>通讯还是操纵？萤火虫骗局</a></li>
+            <li><a href="#s5"><span class="toc-num">3.5</span>灰区病例与科学边界</a></li>
+            <li><a href="#s6"><span class="toc-num">3.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--soft);line-height:1.75;display:flex;flex-direction:column;gap:4px;">
+        <a href="../ch02/">← 上一站：第 02 章 不朽的螺旋圈</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch04/">下一站：第 04 章 亲缘系数与汉密尔顿法则 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">03</div>
+      <div class="plate-tag">CHAPTER 03 · 《自私的基因》</div>
+      <h1>基因反应慢如蜗牛，身体凭什么躲开扑来的猎豹？</h1>
+      <p class="en-title">The Gene Machine, Feedback Control &amp; Internal Simulation</p>
+      <p class="chapter-lede">
+        基因只会指挥细胞合成蛋白质，再等上一整代才能收到自然选择的成绩单——面对 0.2 秒内扑到眼前的猎豹，它连半条反应指令都来不及发出。盲目的分子编码究竟怎样一步步交出方向盘，把实时决策外包给了神经系统、试错学习与脑内想象？
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">约 <b>15–20</b> 分钟深读</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 3.1 · 基因的迟钝与控制时延阶梯
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 3.1 · TIME-LAG &amp; DELEGATION</p>
+      <h2>基因的迟钝：为什么不能由 DNA 亲自踩刹车？</h2>
+
+      <p class="source-aware" data-source="对应道金斯《自私的基因》第 4 章「基因机器」开篇对时间尺度延迟的剖析">
+        如果把基因比作幕后老板，它其实是一位反应极其迟缓的遥控指挥官。DNA 根本没有手脚去拉动肌肉纤维；它唯一能做的化学动作，是调节细胞内蛋白质的合成速率与折叠顺序。转录一条蛋白链要几分钟，搭好一套胚胎神经回路要几周甚至数年，而自然选择修改基因频率的结算周期，更是以<strong>一整代生死</strong>为单位。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 4 章 "The gene machine"。</span>
+      </p>
+
+      <p>
+        可草原上的猎食者绝不肯等你合成新蛋白。猎豹起跳到咬断羚羊喉管只需 0.2 秒，雨燕在半空截住折返的飞虫只需几十分之一秒。想要在毫秒级危机里活下来，基因唯一的出路，是在胚胎期先造出一套以电化学脉冲高速运转的<strong>执行代理——神经元、感官与大脑</strong>，然后放手让这台生存机器自己接管方向盘。
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="道金斯第 4 章控制演化阶梯：反射弧、负反馈调速器与强化学习机">
+        <table class="spec-table">
+          <thead>
+            <tr><th>控制层级</th><th>基因写进了什么</th><th>大脑/神经耗能</th><th>擅长局势与致命软肋</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--coral);">硬编码直线反射</strong></td>
+              <td>固定巡航路线与固定方向偏好，零在线修改。</td>
+              <td>极低</td>
+              <td>静态环境里最省热量；食物一移动或规律一变就频频扑空。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--forest);">瓦特负反馈追踪</strong></td>
+              <td>实时测量与目标线索的偏差并持续纠偏，避开已知毒源。</td>
+              <td>中等</td>
+              <td>食物不断漂移时精准追击；但「追谁避谁」的设定点仍被基因写死。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">奖惩试错学习机</strong></td>
+              <td>只写好内部快感与痛苦标尺，把外部线索含义留给大脑自己摸索。</td>
+              <td>较高</td>
+              <td>规则翻转时靠试错迅速改换目标；若环境纹丝不动反被大脑账单拖累。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab3a" data-for-lab="lab-3a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">锁定你的猜测，再去下方实验台切换剧情</span>
+        </div>
+        <p class="predict-q">
+          在下面的二维竞争场里，三种代理同场觅食：青、紫两种光斑中只有一种含能量，另一种含剧毒。如果环境突然发生<b>「规律反转」</b>，原本营养的青色光斑变成毒药、紫色变成食物，你猜 300 个周期后谁的净能量排第一？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：硬编码反射（大脑耗能最低，省吃俭用稳赢）">A. 硬编码反射（零大脑开销，长期省能必胜）</button>
+          <button type="button" class="predict-opt" data-choice="B：瓦特负反馈（追踪精度最高，自动改追紫色）">B. 瓦特负反馈（实时纠偏最快，立刻转追紫色）</button>
+          <button type="button" class="predict-opt" data-choice="C：奖惩试错学习机（尝一次毒后翻转内部估值反超）">C. 奖惩试错学习机（先踩一次坑，随即反超称王）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是 <b>C</b>！请马上在下方点「规律反转：学习机逆袭」亲眼看清细节：规律翻转瞬间，高精度追踪青斑的<b>瓦特负反馈</b>反而变成了精准撞毒的机器，绿线断崖下跌；而<b>学习机</b>凭着基因写入的内部「吃毒痛、吃粮爽」标尺，把内部估值从青斑倒向紫斑，黄线一路反超。
+        </div>
+      </div>
+
+      <!-- LAB 3A: Control Architecture Arena -->
+      <div class="instrument" id="lab-3a" data-lab-id="lab-3a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 3A · CONTROL ARCHITECTURE ARENA</span>
+            <h3 class="inst-title">控制时延阶梯：硬编码 vs 负反馈 vs 试错学习</h3>
+            <p class="inst-sub">左侧三台代理同场争夺移动光斑（带 + 环为营养 +14，带 × 刺为剧毒 −16）；右侧同步绘制三者扣除大脑基础耗能后的累计净能量。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="控制时延阶梯：硬编码、瓦特负反馈与强化学习"
+            data-context="硬编码反射耗能最低但在漂移/反转环境失效；瓦特负反馈实时修正朝向误差但在目标价值翻转时误食毒物；强化学习机只靠基因给定的内部奖惩效用更新 Q(c)←Q(c)+α(r−Q(c))，能适应规律反转却须支付神经维护与探索成本。"
+            data-source-ref="《自私的基因》第 4 章；Wiener (1948)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 3A 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn" data-3a-preset="stable">稳定环境：硬编码最省能耗</button>
+          <button type="button" class="preset-btn active" data-3a-preset="drift">食物漂移：负反馈接管</button>
+          <button type="button" class="preset-btn" data-3a-preset="flip">规律反转：学习机逆袭</button>
+          <button type="button" class="preset-btn" data-3a-preset="chaos">剧烈混沌环境</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>环境变动频率（漂移与反转）</span><output id="o3a-env">35 · 光斑漂移</output></span>
+              <input type="range" id="s3a-env" min="0" max="100" step="5" value="35">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>学习探索率 ε（试错胆量）</span><output id="o3a-eps">15%</output></span>
+              <input type="range" id="s3a-eps" min="5" max="50" step="5" value="15">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-3a-play">▶ 开始仿真</button>
+            <button type="button" class="lab-btn" id="btn-3a-step">单步 +20 周期</button>
+            <button type="button" class="lab-btn" id="btn-3a-reset">↺ 重置竞技场</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-3a-arena" width="400" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-3a-chart" width="440" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">当前仿真周期</div>
+              <div class="tv" id="t3a-tick">第 90 周期</div>
+              <div class="ts" id="t3a-rule">当前营养源：青色光斑</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">净能量领先者</div>
+              <div class="tv" id="t3a-leader" style="color:var(--sig-dove);font-size:16px;">瓦特负反馈</div>
+              <div class="ts" id="t3a-scores">硬 +0 / 负 +0 / 学 +0</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">负反馈 vs 硬编码差值</div>
+              <div class="tv" id="t3a-fb-gap">+0.0</div>
+              <div class="ts">环境漂移带来的纠偏红利</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">学习机内部估值 Q</div>
+              <div class="tv" id="t3a-rl-q" style="color:var(--sig-retal);font-size:15.5px;">青 +0 / 紫 −0</div>
+              <div class="ts" id="t3a-rl-acc">命中率 —</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-3a">
+            先切到「稳定环境」看红线（硬编码）为何靠省电反超；再切到「规律反转」盯着第 90、180 周期的反转线，看黄线如何在绿线崩盘后逆袭！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-3a">环境越稳定，越省能耗的硬编码占优；规律一旦反转，唯有奖惩学习机能逆袭。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3.2 · 瓦特负反馈、象棋程序员与试错学习
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 3.2 · FEEDBACK &amp; REINFORCEMENT</p>
+      <h2>从瓦特调速器到下棋程序：没有灵魂，也能看起来「有目的」</h2>
+
+      <p>
+        回看刚才在 <b>LAB 3A</b> 里切换前两个预设的读数：环境静止时，红线硬编码反射凭极低基础能耗一路领跑；可只要把「环境变动频率」拉过 <code>30</code> 让食物漂移起来，绿线<b>瓦特负反馈</b>立刻反超。它在画布上甩出一道实时追踪锁定线，仿佛长了一双急着觅食的眼睛，其实里面没有半点主观意图。
+      </p>
+
+      <p class="source-aware" data-source="道金斯《自私的基因》第 4 章借用詹姆斯·瓦特（James Watt, 1788）蒸汽机离心调速器说明物理系统的合目的性">
+        道金斯用 18 世纪詹姆斯·瓦特发明的<strong>蒸汽机离心调速器</strong>戳破了这种幻觉：一对随转轴旋转的金属球，转速太快就被离心力甩高，顺手关小进气阀让机器降速；转速太慢就垂下来，重新开大阀门加速。两颗铁球既不懂物理也不想保命，却靠一条闭环负反馈把转速钉死在目标区间。生物体内维持体温、瞳孔缩放乃至猎手追击猎物，底层全都是把「实测状态减去设定点」的误差送回肌肉纠偏的物理机器。
+        <span class="source-note-line">出处：James Watt (1788) 离心调速器；Norbert Wiener (1948)《控制论》；引自《自私的基因》第 4 章。</span>
+      </p>
+
+      <p>
+        然而你在「规律反转」里已经看见负反馈的死穴：<strong>设定点写死在硬件里</strong>。如果原本甘甜的果子换季变毒，或者栖息地搬来从未见过的新天敌，负反馈只会带着极高的执行效率一路撞向毒药。面对无法提前写进 DNA 的千变万化，基因采取了软件工程里最聪明的一步：<strong>放弃逐条写死操作手册，改为只写一套奖惩评分器</strong>。
+      </p>
+
+      <div class="key-thesis source-aware" data-source="道金斯第 4 章核心类比：基因如同国际象棋程序设计者，大脑如同临场博弈的棋机">
+        <button type="button" class="ask-ai-btn"
+          data-topic="基因像象棋程序员，大脑像临场执子的计算机"
+          data-context="棋局总数庞大到无法逐条预设，程序员只能写下估值准则（王最贵、后重于车、控制中心），开局后由棋机独立决策。基因同理：只给出甜/痛/饱等内部奖惩函数，把具体觅食与避险策略交给大脑自主学会。"
+          data-source-ref="《自私的基因》第 4 章">? 问 AI</button>
+        <span class="kt-label">核心命题 · 程序员与临场棋手</span>
+        <p>基因不替生存机器走好每一步棋；它像编写国际象棋程序的工程师，只写好「什么是好局面、什么是坏局面」的估值准则，开赛后便由大脑独立执子——甚至下出连设计者自己都算不到的招法。</p>
+        <span class="source-note-line">出处：对应《自私的基因》第 4 章国际象棋程序类比；早期棋机参照 Greenblatt 的 MacHack 等程序。</span>
+      </div>
+
+      <p>
+        回到 <b>LAB 3A</b>，把「学习探索率 ε」拖到 <code>5%</code> 再拖到 <code>45%</code>，你还会发现学习本身的两难：探索太保守，规律反转后迟迟不肯再尝紫斑，错过翻盘时机；探索太激进，好不容易学明白青斑是食物，还隔三岔五跑去咬一口毒斑，白白交学费。如果环境变动快到连学习都来不及收敛，也就是「剧烈混沌环境」预设，所有预测机制都会同时失灵——演化只在环境存在可提取规律的区间里为大脑买单。
+      </p>
+
+      <!-- Deep Drawer 1: Andromeda + Chess Delegation -->
+      <details class="deep-drawer">
+        <summary>深度模型与工程类比：仙女座遥控困境、组合爆炸与强化学习更新式</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 仙女座指令延迟与深空探测器：</strong>道金斯设想把一台计算机发射到距地球极远的外星执行任务。假如光信号往返一次需要数十分钟甚至数年，地面工程师根本不可能在镜头拍到悬崖时才遥控「向左转」——等指令传到，探测器早摔成了碎片。唯一的工程方案是把自主传感器与决策芯片装进机身。基因面临的正是同样的物理限制：蛋白质合成与跨代自然选择就是那条动辄数天至数年的超长延迟链路。</p>
+          <p><strong>2. 国际象棋的组合爆炸：</strong>香农（Claude Shannon, 1950）估算国际象棋合法棋局路径数量级约达 <span class="math">10<sup>120</sup></span>，远超可观测宇宙的原子总数；而人类基因组碱基对不过约 <span class="math">3 × 10<sup>9</sup></span>，可编码蛋白的基因仅两万余个。靠静态「如果遇到场景 X 就执行动作 Y」的查表法，基因组连千分之一的环境变数都装不下。</p>
+          <p><strong>3. 奖惩学习机的时序差分规则：</strong>在 <b>LAB 3A</b> 中，学习机对青、紫两类线索分别维护期望价值 <span class="math">Q(A)</span> 与 <span class="math">Q(B)</span>。每次接触线索 <span class="math">c</span> 并获得基因标尺给出的真实回报 <span class="math">r ∈ {+14, −16}</span> 后，按预测误差即时修正：</p>
+          <p style="font-family:var(--font-mono);font-size:13.5px;background:var(--paper-alt);padding:10px 12px;border-radius:6px;">
+            Q(c) ← Q(c) + α · [ r − Q(c) ]
+          </p>
+          <p>当规律反转、<span class="math">r</span> 从 <span class="math">+14</span> 骤变为 <span class="math">−16</span> 时，巨大的负预测误差 <span class="math">[r − Q(c)]</span> 会在短短两三次碰壁内把旧偏好打翻。基因无需知道青色还是紫色有毒，只需保证「摄入毒素产生剧烈负信号、摄入热量产生正信号」就足以驱动大脑自发翻盘。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3.3 · 脑内沙盘模拟器与代谢代价
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 3.3 · INTERNAL SIMULATION &amp; BRAIN COST</p>
+      <h2>在想象里替自己试错：脑内沙盘为何既有红利也有天花板？</h2>
+
+      <p>
+        试错学习已经比死板反射聪明得多，却藏着一道绕不开的鬼门关：<strong>有些错误只给你试一次</strong>。咬错一口微毒浆果，拉完肚子还能更新记忆；但试探「从悬崖跳下去痛不痛」或「迎面撞上巡逻捕食者会怎样」，答案揭晓的瞬间，学习者就已经没命把经验写进神经突触了。
+      </p>
+
+      <p class="source-aware" data-source="道金斯第 4 章「模拟」节；Kenneth Craik (1943) 内部模型假说；Karl Popper (1972)「让假说替我们去死」">
+        大脑给出的终极外挂叫做<strong>内部模拟</strong>：既然亲身试错太贵，干脆在颅骨里搭一座外部世界的缩微沙盘。迈出真实脚步之前，神经回路先把「往左绕」「直冲」「原地等一拍」几条备选路线在脑海里快速预演几步。撞上陷阱或迎头撞见巡逻捕食者的分支，在想象里当场标红毙掉，只有筛出的安全路径才下发给四肢执行。哲学家波普尔把这种飞跃总结成一句狠话：<strong>让我们的假说替我们去死</strong>。道金斯甚至大胆推测，当这座内部沙盘精细到不得不把「正在做推演的自己」也画进模型里时，主观意识便由此萌芽。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 4 章；Kenneth Craik (1943), <i>The Nature of Explanation</i>；Karl Popper (1972), <i>Objective Knowledge</i>。</span>
+      </p>
+
+      <p>
+        但既然脑内推演如此神奇，为什么地球上绝大多数物种并没有长出人类这么庞大的脑袋？答案不在想象力，在能量账单上。人脑仅占体重约 <code>2%</code>，却一口吞掉静息状态下约 <code>20%</code> 的总代谢热量。把推演深度 <i>d</i> 与大脑持续燃烧的代谢账单摆到同一张天平上，就能算出演化真正批准的推演深度：
+      </p>
+
+      <div class="eq-block source-aware" data-source="推演深度与脑代谢开销的适应度权衡模型；大脑高代谢背景见 Aiello & Wheeler (1995), Laughlin et al. (1998)">
+        <button type="button" class="ask-ai-btn"
+          data-topic="脑内推演净适应度公式 W(d) = V·P_surv(d) − k_brain·d"
+          data-context="推演深度 d 越高，躲开陷阱与巡逻天敌的存活概率 P_surv(d) 越高但边际递减；大脑代谢账单 k_brain·d 持续攀升，净能量 W(d) 在边际存活增量跌破 k_brain 处见顶，解释了为何并非所有动物都演化出大容积脑。"
+          data-source-ref="《自私的基因》第 4 章；Aiello & Wheeler (1995)">? 问 AI</button>
+        <span class="eq-label">前瞻推演的净适应度权衡式</span>
+        <div class="eq-formula">
+          <span class="math">W(d)</span> =
+          <span class="math">V · P</span><sub>surv</sub>(<span class="math">d</span>)
+          − <span class="math">k</span><sub>brain</sub> · <span class="math">d</span>
+        </div>
+        <p class="eq-note">
+          其中 <span class="math">V</span> 为抵达食物的能量收益，<span class="math">P</span><sub>surv</sub>(<span class="math">d</span>) 为推演深度 <span class="math">d</span> 下的存活抵达率，<span class="math">k</span><sub>brain</sub> 为每加深一步脑内树状预演所需支付的神经代谢系数。
+        </p>
+        <span class="source-note-line">出处：人脑约 2% 体重消耗 ~20% 静息代谢见 Aiello &amp; Wheeler (1995), <i>Current Anthropology</i>；神经信息代谢成本见 Laughlin et al. (1998), <i>Nature Neuroscience</i>。</span>
+      </div>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab3b" data-for-lab="lab-3b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">押注后再进脑内沙盘拖动推演深度与脑耗</span>
+        </div>
+        <p class="predict-q">
+          在食物稀缺、大脑代谢系数抬高到 <b>k<sub>brain</sub> = 16</b> 的严酷环境里，把脑内推演深度从 <b>d = 2 步</b> 继续强行拉满到 <b>d = 5 步</b>，你猜存活率和净剩余能量会怎么变？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：存活率与净能量一起创出新高，想得越远永远越赚">A. 存活率与净能量同步创新高，算得越远越赚</button>
+          <button type="button" class="predict-opt" data-choice="B：存活率只微弱上升，但净能量反而暴跌输给浅层思考">B. 存活率略微抬高，净能量却被脑耗拖垮暴跌</button>
+          <button type="button" class="predict-opt" data-choice="C：存活率骤降为零，大脑算力过载反而更容易踩陷阱">C. 存活率骤降，思考太多反而更容易一头撞坑</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确是 <b>B</b>！点下方「高能耗过度思考」预设立刻能看到那条弯折的金色曲线：从 <code>d = 2</code> 拉到 <code>d = 5</code>，存活率仅从约八成小幅蹭到九成多，多花的脑代谢成本却高达 <code>48</code> 点能量，把辛苦躲过捕食者换来的净收益吃得所剩无几。演化从不颁「最聪明奖」，只颁「净剩能量最高奖」。
+        </div>
+      </div>
+
+      <!-- LAB 3B: Internal Simulation Tree Sandbox -->
+      <div class="instrument" id="lab-3b" data-lab-id="lab-3b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 3B · INTERNAL SIMULATION TREE SANDBOX</span>
+            <h3 class="inst-title">脑内沙盘模拟器：在想象里替自己试错</h3>
+            <p class="inst-sub">左侧可见生物体迈步前在脑海展开的虚线推演树（红虚线 × = 死在想象里的坏方案，绿金虚线 = 筛出的活路）；右侧实时对照全深度存活率与净剩余能量曲线。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="脑内模拟树状推演与最优化深度 d*"
+            data-context="在含固定陷阱与巡逻捕食者的网格中，深度 d=0 盲冲频频丧命；d=2~3 提前预判两三步后的天敌轨迹大幅提高 P_surv(d)；但当大脑代谢系数 k_brain 较高时，d=5 的边际避险收益小于 k_brain，净适应度 W(d) 反而下滑。"
+            data-source-ref="《自私的基因》第 4 章；Popper (1972)；Aiello & Wheeler (1995)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 3B 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn" data-3b-preset="blind">无推演盲冲 (d=0)</button>
+          <button type="button" class="preset-btn active" data-3b-preset="sweetspot">适度推演黄金点 (d=3)</button>
+          <button type="button" class="preset-btn" data-3b-preset="overthink">高能耗过度思考 (d=5)</button>
+          <button type="button" class="preset-btn" data-3b-preset="maze">陷阱密布迷宫</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>脑内推演步数深度 d</span><output id="o3b-depth">3 步树状预演</output></span>
+              <input type="range" id="s3b-depth" min="0" max="5" step="1" value="3">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>大脑代谢能耗系数 k<sub>brain</sub></span><output id="o3b-cost">8 / 步</output></span>
+              <input type="range" id="s3b-cost" min="2" max="18" step="1" value="8">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-3b-play">▶ 播放单轮推演</button>
+            <button type="button" class="lab-btn" id="btn-3b-step">单步推进</button>
+            <button type="button" class="lab-btn" id="btn-3b-batch">⚡ 重算全深度统计</button>
+            <button type="button" class="lab-btn" id="btn-3b-reset">↺ 换一张地形</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-3b-grid" width="410" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-3b-curve" width="430" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">当前推演深度 d</div>
+              <div class="tv" id="t3b-depth" style="color:var(--sig-bourg);">d = 3</div>
+              <div class="ts" id="t3b-branches">单步预演分支 — 条</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">存活抵达率 P<sub>surv</sub>(d)</div>
+              <div class="tv" id="t3b-surv" style="color:var(--sig-dove);">—</div>
+              <div class="ts" id="t3b-status">沙盘就绪</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">大脑代谢账单 k·d</div>
+              <div class="tv" id="t3b-cost" style="color:var(--sig-hawk);">−24.0</div>
+              <div class="ts">目标食物收益 V = +100</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">净剩余适应度 W(d)</div>
+              <div class="tv" id="t3b-net" style="color:var(--sig-retal);">—</div>
+              <div class="ts" id="t3b-opt">当前地形最优深度 —</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-3b">
+            先点击「播放单轮推演」，看左图生物体如何用红色虚线 × 在脑内避开巡逻捕食者；再把「推演深度」滑到 0 和 5，对照右图金色净收益曲线的拐点！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-3b">脑内沙盘让坏方案死在想象里，但大脑能耗把最优推演深度锁在中间黄金点。</span>
+        </div>
+      </div>
+
+      <!-- Deep Drawer 2: Marginal optimality of brain depth -->
+      <details class="deep-drawer">
+        <summary>深度模型推导：为什么边际递减律决定「够用就好」的大脑尺寸？</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 离散边际条件：</strong>把推演深度从 <span class="math">d − 1</span> 提升到 <span class="math">d</span>，净适应度的增量是 <span class="math">ΔW(d) = V · [P<sub>surv</sub>(d) − P<sub>surv</sub>(d − 1)] − k<sub>brain</sub></span>。自然选择只会在增量严格为正时继续加码脑容量：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span><span class="math">V · ΔP</span><sub>surv</sub>(<span class="math">d</span>) &gt; <span class="math">k</span><sub>brain</sub></span>
+            </div>
+          </div>
+          <p><strong>2. 为何 <span class="math">ΔP</span><sub>surv</sub>(<span class="math">d</span>) 必然递减？</strong>两重物理瓶颈同时生效：第一，局域陷阱与近身捕食者在 1–3 步内已被大部分规避，剩余可提升空间自然收窄；第二，外部世界存在随机扰动（捕食者偶尔变向、风向与猎物偶发逃逸），推演步数越远，沙盘预测误差按指数级累积，第 5 步的算力投入往往算不准 5 步后真实的世界。</p>
+          <p><strong>3. 生态位分化：</strong>对一只只靠滤食浮游生物维生的贝类而言，环境几乎无需复杂预演（<span class="math">ΔP ≈ 0</span>），长出高级大脑纯属亏本自杀；反过来，对高变数、多天敌或需要揣摩同类心思的社会性灵长类，高收益 <span class="math">V</span> 与高避险增量才撑起了高昂的脑代谢账单。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3.4 · 通讯还是操纵？萤火虫闪光骗局
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 3.4 · COMMUNICATION AS MANIPULATION</p>
+      <h2>通讯还是操纵？夏夜萤火虫的致命闪光骗局</h2>
+
+      <p class="source-aware" data-source="道金斯《自私的基因》第 4 章通讯节；James E. Lloyd (1965, 1975) 对 Photuris 拟态捕食萤火虫的经典田野研究">
+        当你把目光从单个大脑转向两台相遇的生存机器，经典教科书常把鸟鸣、蜜蜂摇摆舞和萤火虫闪光浪漫地称作「分享信息」。道金斯却泼下一盆冷水：从基因视角看，声波、光脉冲与气味分子本质上是<strong>远程神经操纵术</strong>——发送者把物理信号射入另一具身体的感官，借对方的神经回路与肌肉，替自己的基因办差。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 4 章；蜜蜂摇摆舞见 Karl von Frisch (1967)；捕食萤火虫实证见 James E. Lloyd (1965, 1975), <i>Science</i>。</span>
+      </p>
+
+      <p>
+        北美洲夏夜草地上演着这幕理论最惊悚的实证。每种 <i>Photinus</i> 萤火虫都有专属求偶摩斯电码：雄虫在半空按固定节拍闪烁，草叶上的雌虫以精确延迟回闪，雄虫便顺着光点俯冲交配。但另一种体型更大的捕食性萤火虫 <i>Photuris</i> 的雌虫，竟学会了盗用多种 <i>Photinus</i> 雌虫的回闪密码——雄虫怀着繁衍基因的美梦俯冲下来，迎接它的却是锋利的大颚与一顿杀身之祸。
+      </p>
+
+      <p>
+        既然夜空里混着真配偶也混着夺命骗子，雄虫的大脑到底该不该相信眼前这束回闪？这完全是一道可以精确验算的期望收益不等式：
+      </p>
+
+      <div class="eq-block source-aware" data-source="信号信任阈值与怀疑派演化条件；对应 Krebs & Dawkins (1978, 1984) 操纵-抗推销博弈框架">
+        <button type="button" class="ask-ai-btn"
+          data-topic="信号信任阈值 p_honest·B > (1 − p_honest)·C_trap"
+          data-context="当诚实配偶比例 p_honest 带来的期望交配收益大于落入捕食陷阱的期望代价时，盲目信任信号才净赚；临界诚实比例为 p*_honest = C_trap/(B + C_trap)，受骗代价越大，极少量骗子就足以击穿盲信并催生怀疑派。"
+          data-source-ref="《自私的基因》第 4 章；Krebs & Dawkins (1978, 1984)">? 问 AI</button>
+        <span class="eq-label">信号盲信成立的临界不等式</span>
+        <div class="eq-formula">
+          <span class="math">p</span><sub>honest</sub> · <span class="math">B</span>
+          &gt; (1 − <span class="math">p</span><sub>honest</sub>) · <span class="math">C</span><sub>trap</sub>
+          <span style="color:var(--soft);font-size:0.86em;">⇔</span>
+          <span class="math">p*</span><sub>honest</sub> =
+          <span class="frac"><span class="num"><span class="math">C</span><sub>trap</sub></span><span class="den"><span class="math">B</span> + <span class="math">C</span><sub>trap</sub></span></span>
+        </div>
+        <p class="eq-note">
+          记单次交配净收益为 <span class="math">B</span>，落入捕食骗局丧命的代价为 <span class="math">C</span><sub>trap</sub>，诚实信号占比为 <span class="math">p</span><sub>honest</sub>（骗子占比 <span class="math">q = 1 − p</span><sub>honest</sub>）。当受骗代价远高于单次交配收益时，哪怕草地上只有一小撮骗子，盲信的期望收益也会迅速转负。
+        </p>
+        <span class="source-note-line">出处：对应 Dawkins &amp; Krebs (1978) 与 Krebs &amp; Dawkins (1984) 关于信号操纵与接收者抗推销筛选的决策模型。</span>
+      </div>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab3c" data-for-lab="lab-3c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定你的直觉，再去夜空实验台检验军备竞赛</span>
+        </div>
+        <p class="predict-q">
+          假设求偶成功赚 <b>B = +20</b>，被捕食萤火虫吃掉亏 <b>C<sub>trap</sub> = −80</b>，怀疑派多花 <b>6 分</b>盘旋验真能识破 85% 的骗子。如果草地上 <b>80% 都是诚实雌虫</b>、只有 20% 是拟态骗子，你猜长期演化会发生什么？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：八成都是真配偶，盲信派省下验真成本稳稳获胜">A. 八成都是真配偶，盲信派省下验真成本稳赢</button>
+          <button type="button" class="predict-opt" data-choice="B：盲信已跌到零收益边缘，怀疑派爆发反杀骗子">B. 盲信跌到零收益边缘，怀疑派爆发压制骗子</button>
+          <button type="button" class="predict-opt" data-choice="C：捕食骗子很快吃光所有雄虫，信号彻底灭绝">C. 骗子很快吃光所有雄虫，求偶闪光彻底灭绝</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是 <b>B</b>！代入公式一算便知：<code>0.8 × 20 − 0.2 × 80 = 0</code>，盲信已经一分不赚；而怀疑派付出 <code>−6</code> 盘旋成本把被吃风险砍掉 85%，净收益高达 <code>+7.6</code>！随后怀疑派在种群里迅速扩散，让捕食骗子频频扑空回落——骗子与怀疑派就此陷入永不停歇的跨代拉锯。
+        </div>
+      </div>
+
+      <!-- LAB 3C: Firefly Signal Deception & Skepticism Lab -->
+      <div class="instrument" id="lab-3c" data-lab-id="lab-3c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 3C · SIGNAL DECEPTION &amp; SKEPTICISM LAB</span>
+            <h3 class="inst-title">通讯还是操纵？萤火虫闪光骗局仿真台</h3>
+            <p class="inst-sub">左侧模拟夏夜草地：绿闪为诚实 Photinus、红刺闪为拟态 Photuris；蓝点盲信雄虫见光直扑，金环怀疑雄虫先盘旋验真。右侧同步追踪跨代军备竞赛与即时收益阈值。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="Photuris 拟态骗局与操纵-怀疑协同演化"
+            data-context="在 B=20 下，盲信阈值 p*_honest=C_trap/(B+C_trap)；当骗子占比 q 越过怀疑门槛 c_check/(α·C_trap) 时，怀疑派反超盲信派并压制骗子扩张，形成发送者欺骗与接收者抗推销的红皇后循环。"
+            data-source-ref="Lloyd (1965, 1975); Krebs & Dawkins (1978, 1984); 《自私的基因》第 4 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 3C 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn" data-3c-preset="honest">诚实求偶信号</button>
+          <button type="button" class="preset-btn active" data-3c-preset="photuris">捕食萤火虫入侵</button>
+          <button type="button" class="preset-btn" data-3c-preset="highcost">高代价催生高度怀疑</button>
+          <button type="button" class="preset-btn" data-3c-preset="armsrace">高辨识成本的军备竞赛</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>当前拟态骗子占比 q</span><output id="o3c-mimic">32%</output></span>
+              <input type="range" id="s3c-mimic" min="0" max="75" step="1" value="32">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>受骗丧命代价 C<sub>trap</sub></span><output id="o3c-cost">−80</output></span>
+              <input type="range" id="s3c-cost" min="20" max="140" step="10" value="80">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>盘旋验真成本 c<sub>check</sub></span><output id="o3c-check">−6</output></span>
+              <input type="range" id="s3c-check" min="1" max="24" step="1" value="6">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-3c-play">▶ 启动跨代军备竞赛</button>
+            <button type="button" class="lab-btn" id="btn-3c-step">推进 +10 代</button>
+            <button type="button" class="lab-btn warn" id="btn-3c-inject">⚡ 投放 15% 拟态骗子</button>
+            <button type="button" class="lab-btn" id="btn-3c-reset">↺ 重置夜空</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-3c-night" width="390" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-3c-chart" width="450" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">诚实信号占比 p<sub>honest</sub></div>
+              <div class="tv" id="t3c-honest" style="color:var(--sig-dove);">68%</div>
+              <div class="ts" id="t3c-gen">第 0 代 · B = +20</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">盲信临界线 p*<sub>honest</sub></div>
+              <div class="tv" id="t3c-thresh" style="color:var(--sig-retal);">80.0%</div>
+              <div class="ts" id="t3c-qmax">容忍骗子上限 20.0%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">盲信 vs 怀疑净收益</div>
+              <div class="tv" id="t3c-payoff" style="font-size:15.5px;">−12.0 / +3.8</div>
+              <div class="ts">怀疑派验真识破率 85%</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">通讯生态裁定</div>
+              <div class="tv" id="t3c-state" style="font-size:15.5px;">怀疑派接管</div>
+              <div class="ts" id="t3c-qcheck">怀疑启动门槛 q &gt; 8.8%</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-3c">
+            点击「启动跨代军备竞赛」，看右上红线（骗子）与金线（怀疑派）如何追逐震荡；再切到「高代价催生高度怀疑」，体验 80% 诚实信号却让盲信亏到 −8.0 的反直觉悬崖！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-3c">受骗代价越高，哪怕极少数拟态骗子也能击穿盲信，迫使接收者演化出怀疑。</span>
+        </div>
+      </div>
+
+      <!-- Deep Drawer 3: Krebs & Dawkins 1978/1984 -->
+      <details class="deep-drawer">
+        <summary>深度模型与学界推进：克雷布斯–道金斯的「操纵与读心」理论（1978 / 1984）</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 从「信息传递」到「操纵 vs 抗推销」：</strong>道金斯与牛津行为生态学家约翰·克雷布斯在 1978 年和 1984 年两篇里程碑综述中指出，动物通讯演化出两种截然不同的形态，完全取决于发送者与接收者的基因利益是否一致：</p>
+          <p><strong>① 利益冲突时的夸大与催眠（Manipulation）：</strong>当发送者想诱骗接收者做一件对接收者不利的事（如 <i>Photuris</i> 诱杀雄虫、杜鹃雏鸟用夸张的鲜红大嘴与高频乞食声榨干养父母体力），信号会演化得响亮、重复、夸张，直击接收者神经系统的感官偏好；相应地，接收者演化出越来越高的「抗推销阈值」——即 <b>LAB 3C</b> 里的怀疑派。</p>
+          <p><strong>② 利益高度一致时的「低语共谋」（Conspiratorial Whispers）：</strong>当双方共享极高比例的基因利益（例如同巢蜜蜂姐妹或共同育雏的亲鸟），发送者没必要大喊大叫去操纵对方，接收者也渴望提前「读心」配合，于是信号反而变得轻柔、节能、极度精微——蜜蜂摇摆舞之所以诚实高效，根基不在物种大爱，而在蜂群极高的亲缘系数（下一站我们将用汉密尔顿法则精算这笔账）。</p>
+          <p><strong>2. 怀疑派入侵的精确门槛：</strong>在 <b>LAB 3C</b> 中，设怀疑派识破率为 <span class="math">α = 0.85</span>，验真成本为 <span class="math">c</span><sub>check</sub>。比较 <span class="math">E(怀疑) &gt; E(盲信)</span>，可得怀疑派压倒盲信派的严格分界线：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span><span class="math">q</span> &gt; <span class="math">q</span><sub>check</sub> = <span class="frac"><span class="num"><span class="math">c</span><sub>check</sub></span><span class="den"><span class="math">α · C</span><sub>trap</sub></span></span></span>
+            </div>
+          </div>
+          <p>这也解释了「高辨识成本的军备竞赛」预设为何出现更宽的震荡：当验真成本 <span class="math">c</span><sub>check</sub> 升高，怀疑门槛 <span class="math">q</span><sub>check</sub> 随之抬高，必须等到骗子泛滥到更危险的浓度，怀疑派才划得来接管夜空。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 3.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例：代理反叛主人与本章的科学红线</h2>
+
+      <article class="grey-case source-aware" data-source="道金斯《自私的基因》第 4 章结尾与第 11 章关于人类反叛基因暴政的讨论；当代进化错配与代理偏移现象">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：人类为何能吃零卡代糖并主动避孕？"
+          data-context="基因无法直接把「提高三代后等位基因频率」写成神经电信号，只能通过嗜甜与性快感等近端代理奖赏间接操纵大脑；一旦大脑拥有高阶模拟与技术文化，就学会拆开快感与繁殖的绑定，实现代理反叛。"
+          data-source-ref="《自私的基因》第 4 章、第 11 章">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 当执行代理反叛幕后主人</span>
+        <h3>基因写下了「嗜糖与追求快感」的奖赏函数，为什么现代人却能一边吃代糖一边主动避孕？</h3>
+        <p><strong>现场情形：</strong>在食物匮乏的远古环境里，「甜味 = 高热量」和「性快感 = 高生育」几乎严丝合缝。可走进今天的便利店，人类喝着零卡无糖可乐骗过舌尖上的甜味受体，又熟练使用避孕工具享受亲密关系却故意不留下后代——基因耗费亿万年布下的激励机制，在现代人手里被拆解得一干二净。</p>
+        <p><strong>直觉难点：</strong>如果身体真是基因造出来替它繁殖拷贝的「生存机器」，人类成规模地喝代糖、主动丁克，难道推翻了自私基因框架吗？</p>
+        <p><strong>判准如何拉扯：</strong>回头对照 <b>3.2 节</b>的象棋外包逻辑，这件事恰恰验证了控制权外包的必然代价。基因受限于反应速度与信息容量，根本不可能把「最大化后代拷贝数」直接刻成操作指令，只能埋下几个粗糙的近端代理指标——舌头尝到糖分子就释放多巴胺，交配行为就触发强烈愉悦。一旦大脑的<b>脑内沙盘推演</b>与文化技术强大到一定程度，执行代理反过来摸清了主人的记分漏洞：<strong>只要精准激活奖赏回路，同时绕开原本绑定的热量负担或生育代价，就能把基因设计的诱饵变成自己的纯粹享受</strong>。道金斯在全书最著名的宣言里正是以此收尾：我们作为基因造出的机器，却拥有凭远见与文化反叛自私复制子的能力。</p>
+        <span class="source-note-line">出处：代理奖赏偏移与「反叛自私复制子」论述对应理查德·道金斯《自私的基因》第 4 章与第 11 章结尾。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>基因「编程」比喻</strong></td>
+              <td>精准解释了 DNA 为何以发育规则、反馈回路与奖赏倾向间接影响行为，而非毫秒级遥控肌肉。</td>
+              <td><strong>绝不等于硬件宿命论</strong>——基因提供的是学习与发育的起点，并非锁死个体命运的不可改写剧本。</td>
+            </tr>
+            <tr>
+              <td><strong>模拟与意识假说</strong></td>
+              <td>用「让坏方案死在想象里」给出了内部世界模型与前瞻推演的清晰演化收益，并点出脑代谢天花板。</td>
+              <td>道金斯本人明确将「模拟终极演化出主观意识」定性为启发式猜想；当代神经科学对意识机制尚无定论。</td>
+            </tr>
+            <tr>
+              <td><strong>进化心理学外推</strong></td>
+              <td>近端奖赏信号在环境剧变时确实可能发生错配，如远古嗜甜偏好撞上现代工业精制糖供应。</td>
+              <td>警惕「事后讲故事」式泛滥外推——不能见着任何当代审美或社会习俗，就无实证地宣称「远古草原刻好了专属基因模块」。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3.6 · 三段联动诊断测验 & 手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 3.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：测一测你有没有看穿控制权外包的账本</h2>
+      <p>四道题专门针对本章最易踩空的直觉误区。选定答案后，可点击解析里的按钮把对应参数一键带回上方实验台复核。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch03-q1" data-answer="B">
+          <p class="quiz-meta">诊断 01 · 负反馈的盲区与学习机的逆袭</p>
+          <p class="quiz-q">当环境发生「规律反转」（原本营养的青色光斑变毒，原本有毒的紫色光斑变营养）时，为什么追踪精度很高的瓦特负反馈机依然会输给奖惩试错学习机？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>负反馈追踪的神经反应速度太慢，赶不上光斑移动的节奏</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>负反馈只修正追踪误差，无法自己改写基因写死的目标值</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>负反馈维持神经系统的基础耗能最高，很快就会耗光体力</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>负反馈无法感应光斑颜色变化，只能在原地随机盲目打转</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易把「能实时跟踪移动目标」误当成「懂得随机应变」，忘记负反馈只是在忠实执行既定目标。</span>
+            <span class="ex-step"><b>判准｜</b>瓦特调速器只能不断缩小「现状与设定点」的差距，却不能重设「谁是食物」；唯有奖惩学习机靠内部痛/爽效用动态重写线索估值 Q(c)。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮切入 LAB 3A 的「规律反转」剧情，盯住第 90 周期反转瞬间：绿线精准追青斑吃毒断崖下挫，黄线很快调头收割紫斑。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-3a" data-sim-preset="flip">⚡ 带入「规律反转」剧情回 LAB 3A 复核 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch03-q2" data-answer="D">
+          <p class="quiz-meta">诊断 02 · 脑内沙盘模拟的真正红利</p>
+          <p class="quiz-q">既然「奖惩试错学习」已经能让动物适应新环境，自然选择为什么还要耗费高昂代价，演化出更复杂的「脑内沙盘推演」？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>因为试错学习只能靠跨代突变更新，无法在单个个体的一生里调整</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>因为脑内模拟几乎不花额外代谢热量，比普通试错更节省身体能量</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>因为脑内模拟能记住所有食物坐标，让觅食速度提升到远超捕食者</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>因为真实世界里很多失误一碰即死，沙盘能让坏方案先死在想象里</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>常把脑内推演想成一种更省电或更高速的记忆工具，忽略它真正绕开的是「不可逆死亡风险」。</span>
+            <span class="ex-step"><b>判准｜</b>现实强化学习必须亲身挨一次惩罚才能更新策略；遇到坠崖或巡逻天敌这类致命坑，个体活不到第二次。内部模拟把致命试错转移到了低成本的神经预演里。</span>
+            <span class="ex-step"><b>回看实验｜</b>回到 LAB 3B 启动「适度推演黄金点」，看左图那几条带红 × 的虚线轨迹——每一条都是替生物体挡下一命的想象试错。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-3b" data-sim-preset="sweetspot">⚡ 回 LAB 3B 看「坏方案死在想象里」 →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch03-q3" data-answer="A">
+          <p class="quiz-meta">诊断 03 · 为什么并非人人长出巨型大脑</p>
+          <p class="quiz-q">在净适应度公式 W(d) = V·P<sub>surv</sub>(d) − k<sub>brain</sub>·d 中，推演深度 d 越大存活率越高，为何许多物种仍停留在很浅的推演深度？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>加深推演的存活增量逐渐递减，最终抵不上大脑持续增加的代谢开销</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>推演步数超过三步会干扰运动反射，反而让存活率随深度增加而下降</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>基因编码长度存在严格物理上限，难以装下超过两步的神经连接蓝图</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>深层推演高度依赖复杂群体语言，独居动物大多难以构建空间方向感</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易陷入「演化就是从低级笨脑一路进化到高级大聪明」的线性进步观，忘了大脑是极其烧钱的奢侈器官。</span>
+            <span class="ex-step"><b>判准｜</b>存活率提升呈边际递减，一旦多算一步换来的存活收益 V·ΔP<sub>surv</sub>(d) 跌破大脑代谢成本 k<sub>brain</sub>，净能量 W(d) 便开始掉头向下。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮切到 LAB 3B 的「高能耗过度思考」预设，看右图绿线（存活率）仍在缓升，金线（净能量）却在 d=5 狠狠摔了下来。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-3b" data-sim-preset="overthink">⚡ 带入「高能耗过度思考」回 LAB 3B 验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch03-q4" data-answer="C">
+          <p class="quiz-meta">诊断 04 · 萤火虫闪光骗局与怀疑阈值</p>
+          <p class="quiz-q">假设求偶成功净收益 B = 20，误入捕食萤火虫 <i>Photuris</i> 陷阱丧命的代价 C<sub>trap</sub> = 120。当草地上拟态骗子占到 20% 时，盲信闪光的雄虫会发生什么？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>因为诚实配偶仍高达八成，盲信雄虫每轮依然能稳定收获正期望收益</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>只要骗子比例还没超过一半，盲信策略就能凭借省下成本压过怀疑派</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>此时诚实比例已跌破临界线，盲信期望转负，会催生验真怀疑派扩张</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>捕食萤火虫会因猎物太多而迅速饱食，求偶闪光频道很快恢复全诚实</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>直觉常盯住「80% 都是真的，大概率没事」，忘了把单次受骗的致命代价乘进期望算式。</span>
+            <span class="ex-step"><b>判准｜</b>临界诚实比例 p*<sub>honest</sub> = 120 / (20 + 120) ≈ 85.7%。当诚实占比只有 80% 时，盲信期望 E = 0.8×20 − 0.2×120 = −8.0，反而净亏；怀疑派花小额成本盘旋验真，立刻反超接管种群。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 C<sub>trap</sub> = 120、骗子 20% 带入 LAB 3C，看右下收益图里蓝线如何跌穿零轴、金线高高领跑。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-3c" data-sim-preset="highcost">⚡ 带入 C_trap=120、骗子 20% 回 LAB 3C 验算 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 03 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 03 章手记"
+placeholder="① 一个因为环境变化太快、不得不把决策权外包给现场代理的系统：
+② 这里代理用的「近端奖赏指标」是什么，有没有和真正目标错位：
+③ 如果出现极高代价的骗局，接收方会演化出什么验真成本："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 短视频推荐算法不可能由人工逐条审核分发，只能把分发权外包给即时反馈系统。<br>② 它的近端奖赏指标是「停留时长与完播率」，结果常与用户「真正想学到东西」的长期目标错位。<br>③ 当标题党与合成假新闻把受骗代价推高后，用户会演化出「先看评论区再看正文」的怀疑验真习惯。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>这一章告诉我人类拥有宝贵的想象力和独立意识，我们要多动脑思考未来，不要被本能冲动和外界谎言蒙蔽。</p>
+              <p class="ne-why">病在哪：又退回了抽象鸡汤，既没拆解「控制延迟—外包代理—近端奖赏错位」的机制链条，也没算出思考代价与验真门槛。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch02/">← 上一站：第 02 章 不朽的螺旋圈</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch04/">下一站：第 04 章 亲缘系数与汉密尔顿法则 →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于理查德·道金斯《自私的基因》第 4 章、Wiener (1948)、Popper (1972)、Lloyd (1965, 1975)、Krebs &amp; Dawkins (1978, 1984) 与 Aiello &amp; Wheeler (1995) 原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>

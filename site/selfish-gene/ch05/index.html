@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 章：鹰鸽博弈与演化稳定策略（ESS） · 自私的基因</title>
+<meta name="description" content="《自私的基因》第 05 章：通过单局交点仪、五策略生态模拟与消耗战锦标赛，亲手验证自然界为何既有克制也有自私。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../lib/naturalist.css">
+</head>
+<body data-book="selfish-gene" data-chapter="ch05" data-book-title="自私的基因" data-chapter-title="第 05 章：进犯行为与演化稳定策略（ESS）" data-depth="intuition">
+
+<div class="read-progress" aria-hidden="true"><i id="read-bar"></i></div>
+
+<!-- ==================== Sticky Top Utility Bar ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-crumb">
+      <span class="brand-seal" aria-hidden="true">基</span>
+      <div class="brand-text">
+        <a href="../../">书架</a>
+        <span class="sep">/</span>
+        <a href="../">自私的基因</a>
+        <span class="sep">/</span>
+        <span class="cur">第 05 站 · 鹰鸽博弈与 ESS</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="depth-switch" role="group" aria-label="切换阅读深度">
+        <button type="button" data-depth-choice="intuition" aria-pressed="true">直觉版</button>
+        <button type="button" data-depth-choice="deep" aria-pressed="false">深度模型版</button>
+      </div>
+      <button type="button" class="tool-btn" id="ub-source-btn" aria-pressed="false">📎 显示出处</button>
+      <button type="button" class="tool-btn" id="ub-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ==================== Sticky Sidebar TOC ==================== -->
+  <aside class="sidebar" aria-label="本章导航">
+    <div class="sidebar-inner">
+      <div>
+        <p class="sb-title">进犯行为与演化稳定策略</p>
+        <p class="sb-sub">STATION 05 · HAWK–DOVE &amp; ESS</p>
+      </div>
+
+      <details class="toc-details" id="toc-details" open>
+        <summary>展开本章目录 ▾</summary>
+        <nav aria-label="章节大纲">
+          <ul class="toc-list" id="toc-list">
+            <li><a href="#s1"><span class="toc-num">5.1</span>克制的谜题与单局交点仪</a></li>
+            <li><a href="#s2"><span class="toc-num">5.2</span>为什么「和平共谋」必被掀翻</a></li>
+            <li><a href="#s3"><span class="toc-num">5.3</span>报复者、欺凌者与领地公约</a></li>
+            <li><a href="#s4"><span class="toc-num">5.4</span>无武器消耗战的出价陷阱</a></li>
+            <li><a href="#s5"><span class="toc-num">5.5</span>灰区病例与科学边界</a></li>
+            <li><a href="#s6"><span class="toc-num">5.6</span>联动诊断练习与手记</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <div class="mastery-box">
+        <div class="mastery-head">
+          <div>本章诊断掌握度</div>
+          <span id="mastery-count">0 / 4</span>
+        </div>
+        <div class="mastery-bar"><i id="mastery-fill"></i></div>
+        <div class="mastery-sub">
+          <span id="labs-tried-count">已实操实验 0 / 3</span>
+          <span>记录留在本机</span>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--soft);line-height:1.75;display:flex;flex-direction:column;gap:4px;">
+        <a href="../ch04/">← 上一站：第 04 章 亲缘系数与汉密尔顿法则</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch06/">下一站：第 06 章 世代之争与两性博弈 →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main Article ==================== -->
+  <main class="article">
+    <!-- Chapter Hero -->
+    <header class="chapter-hero">
+      <div class="chapter-watermark" aria-hidden="true">05</div>
+      <div class="plate-tag">CHAPTER 05 · 《自私的基因》</div>
+      <h1>为什么猛兽打架很少下死手？</h1>
+      <p class="en-title">Aggression, Hawk–Dove Contests &amp; Evolutionarily Stable Strategies (ESS)</p>
+      <p class="chapter-lede">
+        两头马鹿争夺配偶，先隔空嘶吼，再平行踱步，真顶上角也点到为止；两条响尾蛇同性争斗，把致命毒牙收起来，只用身体互相压制。早年动物学家把这称作「为了物种延续的骑士风度」——可如果某只个体生来就不讲武德、专挑守规矩的同类下狠手，骑士风度撑得过十代吗？
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-chip"><b>3</b> 座实时仿真仪</span>
+        <span class="meta-chip"><b>4</b> 道实验联动诊断题</span>
+        <span class="meta-chip"><b>双层切换</b> 直觉 / 深度模型</span>
+        <span class="meta-chip">约 <b>15–20</b> 分钟深读</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SECTION 5.1 · 收益矩阵与单局交点仪
+    ================================================================= -->
+    <section class="section-block" id="s1">
+      <p class="sec-kicker">SECTION 5.1 · PAYOFF ARITHMETIC</p>
+      <h2>克制的谜题：用记分牌替代「物种利益」</h2>
+
+      <p class="source-aware" data-source="对应原著第 5 章开篇对群体选择（Wynne-Edwards, 1962）的批评，以及马鹿、响尾蛇仪式化打斗案例">
+        面对动物界的点到为止，直觉很容易给出一个温馨解释：「如果同类每次都拼到你死我活，整个物种就会灭绝，所以自然选择让它们学会了克制。」这个说法听起来顺耳，却漏掉了一个致命的算术漏洞：<strong>自然选择不给「物种」发奖杯，它只统计每一代谁留下更多拷贝。</strong>一旦温和的群体里冒出一个不守规矩的突变体，靠抢劫温和者生下双倍后代，几代之后，所谓物种的整体利益就会被基因层面的个体账本撕得粉碎。
+        <span class="source-note-line">出处：理查德·道金斯《自私的基因》第 5 章；马鹿仪式化争斗实证见 Clutton-Brock &amp; Albon (1979)。</span>
+      </p>
+
+      <p>
+        要看懂克制究竟怎么在冷酷竞争里站住脚，英国生物学家约翰·梅纳德·史密斯（John Maynard Smith）把动物冲突简化成一张只有两种策略的桌面账本：
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="Maynard Smith & Price (1973), Nature 246: 15–18；道金斯经典记分 V=50, C=100, T=10">
+        <table class="spec-table">
+          <thead>
+            <tr><th>策略</th><th>遇到对手时的固定程序</th><th>遇到鹰派结果</th><th>遇到鸽派结果</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--coral);">鹰派（Hawk）</strong></td>
+              <td>见面就全力死战，直到自己重伤倒下或对手逃跑。</td>
+              <td>各有一半胜负：赢拿 <code>+V</code>，输吃重伤 <code>−C</code>，期望 <code>(V−C)/2</code></td>
+              <td>不战而胜，直接独吞 <code>+V</code></td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--forest);">鸽派（Dove）</strong></td>
+              <td>只靠姿态威吓对峙；一旦对方动真格升级暴力，立刻无伤撤退。</td>
+              <td>立刻逃跑，零收益零伤亡：<code>0</code></td>
+              <td>双方拖延消耗时间 <code>−T</code>，各有一半胜算，期望 <code>V/2 − T</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Predict Card 1 -->
+      <div class="predict-card" data-pid="p-lab5a" data-for-lab="lab-5a">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 01</span>
+          <span class="predict-status">选定你的直觉后，再拖动下方实验台</span>
+        </div>
+        <p class="predict-q">
+          在道金斯经典设定下（赢资源 <b>+50</b>、重伤 <b>−100</b>、鸽派对峙耗时 <b>−10</b>）：全鸽群体每人平均赚 <b>+15</b>，鹰打鹰平均亏 <b>−25</b>。你猜长期演化稳定后，这个种群里鹰派大约占多少？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：几乎 0%（鹰打鹰亏太多，会被淘汰）">A. 几乎 0%（打一架亏 −25，鹰活不下去）</button>
+          <button type="button" class="predict-opt" data-choice="B：大约 58%（过半是鹰，全员均益反跌到 +6.25）">B. 大约 58%（过半是鹰，但大家赚得更少）</button>
+          <button type="button" class="predict-opt" data-choice="C：100%（好斗者总能欺负老实人）">C. 100%（老实人迟早被抢光）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确落点是 <b>B（7/12 ≈ 58.3%）</b>。在下方交点仪里拖动当前鹰派比例 <i>p</i>：只要鹰派少于 58.3%，红线（鹰）始终压在绿线（鸽）上方；超过 58.3%，鹰之间互相重伤拉低均值，绿线反超。现在试着把 <i>C</i> 拉小到 40，看看交点会去哪。
+        </div>
+      </div>
+
+      <!-- LAB 5A: Payoff Matrix & Intersection Instrument -->
+      <div class="instrument" id="lab-5a" data-lab-id="lab-5a">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 5A · PAYOFF INTERSECTION</span>
+            <h3 class="inst-title">单局收益解剖与均衡交点仪</h3>
+            <p class="inst-sub">调节资源价值 V、重伤代价 C、对峙时间损耗 T 与当前鹰派比例 p，观察红绿期望收益线的交汇与种群推力方向。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="鹰鸽博弈收益交点 p*=(V+2T)/(C+2T)"
+            data-context="E(H)=p(V-C)/2+(1-p)V，E(D)=(1-p)(V/2-T)，当 C>V 时混合均衡 p*=(V+2T)/(C+2T)，V=50,C=100,T=10 时 p*=7/12≈58.3%，均益 +6.25 低于全鸽 +15"
+            data-source-ref="《自私的基因》第 5 章；Maynard Smith & Price (1973)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 5A 剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-5a-preset="dawkins">道金斯经典 (V=50, C=100, T=10)</button>
+          <button type="button" class="preset-btn" data-5a-preset="costly">惨烈内卷 (V=30, C=150, T=10)</button>
+          <button type="button" class="preset-btn" data-5a-preset="allhawk">奖赏压过伤痛 (V=80, C=40, T=10)</button>
+          <button type="button" class="preset-btn" data-5a-preset="textbook">零时间损耗 (T=0, p*=V/C)</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>资源收益 V</span><output id="o5a-v">+50</output></span>
+              <input type="range" id="s5a-v" min="10" max="120" step="5" value="50">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>重伤代价 C</span><output id="o5a-c">−100</output></span>
+              <input type="range" id="s5a-c" min="20" max="200" step="5" value="100">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>鸽派对峙损耗 T</span><output id="o5a-t">−10</output></span>
+              <input type="range" id="s5a-t" min="0" max="40" step="2" value="10">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>观察当前鹰派占比 p</span><output id="o5a-p">58%</output></span>
+              <input type="range" id="s5a-p" min="0" max="100" step="1" value="58">
+            </label>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-5a" width="800" height="330"></canvas>
+          </div>
+
+          <table class="matrix-mini" aria-label="实时 2x2 收益矩阵">
+            <thead>
+              <tr><th>我的策略 \ 对手</th><th>对手出 鹰派（H）</th><th>对手出 鸽派（D）</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>我出 鹰派（H）</th>
+                <td id="m5a-hh" class="neg">−25.0</td>
+                <td id="m5a-hd" class="pos">+50.0</td>
+              </tr>
+              <tr>
+                <th>我出 鸽派（D）</th>
+                <td id="m5a-dh" class="neu">0.0</td>
+                <td id="m5a-dd" class="pos">+15.0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">均衡鹰派比例 p*</div>
+              <div class="tv" id="t5a-pstar" style="color:var(--sig-retal);">58.3%</div>
+              <div class="ts" id="t5a-regime">稳定混合均衡 (7/12)</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前 p 下鹰派期望</div>
+              <div class="tv" id="t5a-eh" style="color:var(--sig-hawk);">+6.5</div>
+              <div class="ts">遇鹰受伤，遇鸽独吞</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">当前 p 下鸽派期望</div>
+              <div class="tv" id="t5a-ed" style="color:var(--sig-dove);">+6.3</div>
+              <div class="ts">遇鹰保命，遇鸽平分</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">均衡平均收益 vs 全鸽</div>
+              <div class="tv" id="t5a-avg">+6.25</div>
+              <div class="ts" id="t5a-gap">低于全鸽共谋 +15.0</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-5a">
+            试着把「当前鹰派占比 p」拖到 20%，再拖到 85%：看清纵轴上红绿两条线的差值如何决定下一代谁扩张。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-5a">只要重伤代价高于奖赏，鹰与鸽就会相互牵制，锁死在一条谁也占不到便宜的折中比例。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5.2 · ESS 与和平共谋为何崩盘
+    ================================================================= -->
+    <section class="section-block" id="s2">
+      <p class="sec-kicker">SECTION 5.2 · EVOLUTIONARILY STABLE STRATEGY</p>
+      <h2>为什么全员和平赚 +15，演化却锁死在 +6.25？</h2>
+
+      <p>
+        刚才你在 <b>LAB 5A</b> 里看到的那个数字反差，正是全章最冷酷也最有力的一课：如果种群里每一只个体都签一份停战协议、齐心协力当鸽派，大家每轮都能稳拿 <code>+15.0</code>；但在自然选择的实际均衡点 <code>p* = 7/12 ≈ 58.3%</code> 上，鹰派和鸽派的期望收益都被硬生生压到了 <code>+6.25</code>——比全员和平少了一半还不止。
+      </p>
+
+      <p>
+        把滑杆 <i>p</i> 拉到 <code>0%</code> 的瞬间就能看清原因：在全员鸽派的世界里，每只鸽派拿到 <code>+15</code>，可只要基因突变蹦出<strong>唯一一只鹰派</strong>，它每次出门撞见的几乎全是退让的鸽派，单局收益直接飙到 <code>+50</code>。这只叛徒的后代呈指数级铺开；直到鹰派多到经常互相撞头、把鹰派自己的期望收益拉低到和鸽派持平，扩张才停下来。反过来，如果你把 <i>p</i> 推到 <code>90%</code>，满街都是亡命徒，鸽派虽然赢不了资源，但靠着「保命得 0 分」就能吊打平均亏 <code>−17.5</code> 的鹰派。
+      </p>
+
+      <div class="key-thesis source-aware" data-source="Maynard Smith & Price (1973) 对 ESS 的经典定义；道金斯第 5 章核心论点">
+        <button type="button" class="ask-ai-btn"
+          data-topic="演化稳定策略（ESS）与群体最优的背离"
+          data-context="ESS 指一旦被种群绝大多数成员采纳，就无法被任何稀有突变策略入侵的策略。它追求的是「不可入侵的局部均衡」，而非群体平均收益最大化。"
+          data-source-ref="《自私的基因》第 5 章">? 问 AI</button>
+        <span class="kt-label">核心命题 · 演化稳定策略（ESS）</span>
+        <p>自然选择选出的策略未必让群体过得最好，只保证一件事：当大多数成员都采用它时，任何稀有的背叛突变体都占不到便宜。</p>
+        <span class="source-note-line">出处：对应《自私的基因》第 5 章对 ESS（Evolutionarily Stable Strategy）的界定；中文为教程精炼转述。</span>
+      </div>
+
+      <p>
+        如果你把 <b>LAB 5A</b> 里的「鸽派对峙损耗 <i>T</i>」继续拉大到 <code>30</code>（超过 <i>V/2</i> = 25），甚至会出现一个更荒诞的画面：均衡平均收益跌成负数。全员都在亏本内耗，却依然没人能靠单方面变鸽脱身——因为你一变温和，身边的鹰派立刻把你当午餐。而当你把 <i>V</i> 拉大到超过 <i>C</i>（点击「奖赏压过伤痛」预设），两条线干脆不再相交，红线全程凌驾于绿线之上，<strong>纯鹰派成为唯一稳定解</strong>：当头奖足够大，克制在演化上就彻底消失了。
+      </p>
+
+      <div class="eq-block source-aware" data-source="鹰鸽混合均衡闭式解，含对峙时间损耗 T">
+        <button type="button" class="ask-ai-btn"
+          data-topic="鹰鸽混合均衡公式 p*=(V+2T)/(C+2T)"
+          data-context="令 E(H|p)=E(D|p) 解得 p*=(V+2T)/(C+2T)；当 T=0 时退化为经典教材形式 p*=V/C"
+          data-source-ref="《自私的基因》第 5 章附录算式">? 问 AI</button>
+        <span class="eq-label">鹰鸽博弈混合均衡闭式解（当 C &gt; V 时）</span>
+        <div class="eq-formula">
+          <span class="math">p*</span> =
+          <span class="frac"><span class="num math">V + 2T</span><span class="den math">C + 2T</span></span>
+          <span style="color:var(--soft);font-size:0.85em;">（当 <span class="math">T = 0</span> 时简化为 <span class="math">p* = V / C</span>）</span>
+        </div>
+        <p class="eq-note">
+          代入道金斯基准（<span class="math">V = 50, C = 100, T = 10</span>）：<span class="math">p* = 70 / 120 = 7/12 ≈ 58.33%</span>。这一均衡既可以是种群内 58.3% 纯鹰 + 41.7% 纯鸽的多态共存，也可以是每个个体在每场冲突中以 58.3% 概率随机出鹰的混合策略。
+        </p>
+        <span class="source-note-line">出处：Maynard Smith &amp; Price (1973)；道金斯《自私的基因》第 5 章基准记分算例。</span>
+      </div>
+
+      <!-- Dual-Depth Collapsible Proof -->
+      <details class="deep-drawer">
+        <summary>深度模型推导：ESS 严格双条件与复制子动力学稳定性证明</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. ESS 的正式双条件（Maynard Smith, 1973）：</strong>记策略 <span class="math">I</span> 对阵 <span class="math">J</span> 的期望收益为 <span class="math">E(I, J)</span>。假设种群中 <span class="math">1 − ε</span> 比例为原住民 <span class="math">I</span>，极小比例 <span class="math">ε</span> 为突变体 <span class="math">J</span>。突变体无法入侵，当且仅当对任意 <span class="math">J ≠ I</span>，满足：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span>① <span class="math">E(I, I) &gt; E(J, I)</span></span>
+              <span style="color:var(--soft);">或</span>
+              <span>② <span class="math">E(I, I) = E(J, I)</span> 且 <span class="math">E(I, J) &gt; E(J, J)</span></span>
+            </div>
+          </div>
+          <p>条件①说明原住民在面对多数派时直接得分更高；条件②处理「打平手」的边界：若突变体遇上原住民打平，原住民在遇上突变体时必须能赢过突变体自相残杀的收益，否则突变体会顺着二次项扩张。</p>
+          <p><strong>2. 复制子方程（Replicator Equation）为何全局收敛于 <span class="math">p*</span>：</strong>在连续时间下，鹰派比例 <span class="math">p</span> 的演化速度为 <span class="math">dp/dt = p(1−p)[E(H) − E(D)]</span>。展开括号内的优势差：</p>
+          <p style="font-family:var(--font-mono);font-size:13.5px;background:var(--paper-alt);padding:10px 12px;border-radius:6px;">
+            E(H) − E(D) = (V/2 + T) − p·(C/2 + T)
+          </p>
+          <p>由于 <span class="math">C/2 + T &gt; 0</span>，优势差严格随 <span class="math">p</span> 单调递减：当 <span class="math">p &lt; p*</span> 时导数为正（鹰扩张），当 <span class="math">p &gt; p*</span> 时导数为负（鹰收缩），因此内点 <span class="math">p*</span> 在整个开区间 <span class="math">(0, 1)</span> 上全局渐近稳定。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5.3 · 五策略生态仿真台：报复者、欺凌者与领地公约
+    ================================================================= -->
+    <section class="section-block" id="s3">
+      <p class="sec-kicker">SECTION 5.3 · ECOSYSTEM SIMULATION</p>
+      <h2>报复者、欺凌者与领地公约：秩序怎样从自私中长出？</h2>
+
+      <p>
+        如果世界只有死战的鹰和盲退的鸽，动物界注定陷在 <code>+6.25</code> 的内耗泥潭里。真实生物显然有更多条件反射。道金斯和梅纳德·史密斯把另外三种更聪明的「条件策略」放进了同一片草原：
+      </p>
+
+      <div class="tbl-wrap source-aware" data-source="Maynard Smith & Price (1973); Maynard Smith & Parker (1976); Dawkins (1976, 1989) Ch.5">
+        <table class="spec-table">
+          <thead>
+            <tr><th>新策略</th><th>行为规则</th><th>核心优势与隐患</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--amber);">报复者（Retaliator）</strong></td>
+              <td>先礼后兵：开局像鸽派一样示威；若对方动手升级暴力，立刻反击成鹰派。</td>
+              <td>能把纯鹰派拖入重伤泥潭，又能一击戳穿欺凌者；但与纯鸽派相处完全一样，埋下中性漂变隐患。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#7c3aed;">欺凌者（Bully）</strong></td>
+              <td>欺软怕硬：开局凶狠出鹰；一旦发现对方真敢还手，立刻秒变鸽派溜走。</td>
+              <td>在鸽派横行的早期像火箭一样收割；可一旦碰上鹰派或报复者，立刻颗粒无收。</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--slate);">领地主 / 资产阶级（Bourgeois）</strong></td>
+              <td>看身份办事：如果自己是先占领地的主人就当鹰，如果自己是后来入侵者就当鸽。</td>
+              <td>彻底打破对称僵局：两位领地主相遇时，主人出鹰、入侵者自动退让——<strong>零流血，且省下对峙时间损耗 T</strong>，均益跃升至 <code>+25.0</code>！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Predict Card 2 -->
+      <div class="predict-card" data-pid="p-lab5b" data-for-lab="lab-5b">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 02</span>
+          <span class="predict-status">押注后再启动下方生态仿真台</span>
+        </div>
+        <p class="predict-q">
+          在鹰派与鸽派互相撕咬的种群里（均益 <b>+6.25</b>），放进 20% 懂得「先来后到、主人硬刚而入侵者退让」的<b>领地主（Bourgeois）</b>。你猜 100 代后种群平均收益会怎样？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：领地主因为一半时间当鸽子，会被纯鹰派吃掉">A. 领地主一半时间退让，迟早被纯鹰派淘汰</button>
+          <button type="button" class="predict-opt" data-choice="B：领地主统一全图，平均收益升至 +15 与全鸽持平">B. 领地主统一全图，均益停在与全鸽相同的 +15</button>
+          <button type="button" class="predict-opt" data-choice="C：领地主统一全图，平均收益飙至 +25（超越全鸽！）">C. 领地主统一全图，均益飙到 +25（居然反超全鸽！）</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>答案是反直觉的 <b>C（+25.0）</b>！为什么能比「全员和平」还高出 10 分？因为两只鸽派相遇还要浪费 <code>−10</code> 的虚张声势时间，而两只领地主靠「谁先占位谁拿走」瞬间分出胜负，把流血代价 <i>C</i> 和内耗时间 <i>T</i> 一并归零。快去下方点「领地公约破局」预设亲眼看一看，再点「投放 5% 鹰派突变体」试试能不能拆台！
+        </div>
+      </div>
+
+      <!-- LAB 5B: Live 2D Spatial Arena + Replicator Trajectory -->
+      <div class="instrument" id="lab-5b" data-lab-id="lab-5b">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 5B · 5-STRATEGY ECOSYSTEM ARENA</span>
+            <h3 class="inst-title">多策略生态动力学与突变入侵仿真台</h3>
+            <p class="inst-sub">左侧实时模拟 72 个个体的领地遭遇与冲突（红弧=重伤搏斗，绿环=温和对峙，蓝盾=领地退让）；右侧同步追踪 120 代策略占比与种群平均收益。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="报复者、欺凌者与领地主（Bourgeois）策略演化"
+            data-context="在鹰鸽博弈中加入报复者(R)、欺凌者(B)与领地主(Bg)。对称四策略下 R 击败 B 使均益升至 +15；不对称领地主 Bg 与自身相遇零伤亡零耗时，均益达 +25，在 C>V 时严格抵御鹰派与鸽派入侵。"
+            data-source-ref="《自私的基因》第 5 章；Maynard Smith & Parker (1976)">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 5B 生态剧情预设">
+          <span class="preset-label">一键剧情：</span>
+          <button type="button" class="preset-btn active" data-5b-preset="hd_base">经典鹰鸽平衡 (H+D)</button>
+          <button type="button" class="preset-btn" data-5b-preset="hd_costly">惨烈内卷 (V=30, C=150)</button>
+          <button type="button" class="preset-btn" data-5b-preset="retal_rise">对称四强：报复者反杀 (H+D+R+B)</button>
+          <button type="button" class="preset-btn" data-5b-preset="bourgeois_win">领地公约破局 (H+D+领地主)</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="strat-toggles" role="group" aria-label="参与仿真的策略">
+            <label class="strat-chip"><input type="checkbox" id="chk-H" checked><span class="strat-dot" style="background:var(--sig-hawk);"></span>鹰派 H</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-D" checked><span class="strat-dot" style="background:var(--sig-dove);"></span>鸽派 D</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-R"><span class="strat-dot" style="background:var(--sig-retal);"></span>报复者 R</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-B"><span class="strat-dot" style="background:var(--sig-bully);"></span>欺凌者 B</label>
+            <label class="strat-chip"><input type="checkbox" id="chk-Bg"><span class="strat-dot" style="background:var(--sig-bourg);"></span>领地主 Bg</label>
+          </div>
+
+          <div class="controls-grid" style="margin-bottom:12px;">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>资源收益 V</span><output id="o5b-v">+50</output></span>
+              <input type="range" id="s5b-v" min="10" max="120" step="5" value="50">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>重伤代价 C</span><output id="o5b-c">−100</output></span>
+              <input type="range" id="s5b-c" min="20" max="200" step="5" value="100">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>对峙损耗 T</span><output id="o5b-t">−10</output></span>
+              <input type="range" id="s5b-t" min="0" max="40" step="2" value="10">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-5b-play">▶ 开始演化</button>
+            <button type="button" class="lab-btn" id="btn-5b-step">单步 +5 代</button>
+            <button type="button" class="lab-btn warn" id="btn-5b-mut-h">⚡ 投放 5% 鹰派突变体</button>
+            <button type="button" class="lab-btn" id="btn-5b-mut-d">🕊 投放 5% 鸽派突变体</button>
+            <button type="button" class="lab-btn" id="btn-5b-reset">↺ 重置种群</button>
+          </div>
+
+          <div class="canvas-dual">
+            <div class="canvas-stage">
+              <canvas id="cv-5b-arena" width="380" height="330"></canvas>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="cv-5b-chart" width="460" height="330"></canvas>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">当前演化代数</div>
+              <div class="tv" id="t5b-gen">第 0 代</div>
+              <div class="ts" id="t5b-status">点击「开始演化」运行</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">种群主导策略</div>
+              <div class="tv" id="t5b-dom" style="font-size:15.5px;">鹰 50% / 鸽 50%</div>
+              <div class="ts" id="t5b-sub">实时占比</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">种群平均收益</div>
+              <div class="tv" id="t5b-avg" style="color:var(--sig-retal);">+10.0</div>
+              <div class="ts" id="t5b-ref">参考：全鸽 +15.0</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">本代重伤冲突率</div>
+              <div class="tv" id="t5b-fight" style="color:var(--sig-hawk);">25.0%</div>
+              <div class="ts">流血对决占比</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-5b">
+            先运行「经典鹰鸽平衡」，记住底部均益曲线停在 +6.25；再切换到「领地公约破局」并点击「投放 5% 鹰派突变体」，看纯鹰派能不能掀翻领地公约。
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-5b">一旦引入「先来后到」的不对称标签，冲突与耗时同步清零，秩序无需裁判便自行稳固。</span>
+        </div>
+      </div>
+
+      <p>
+        切到「对称四强：报复者反杀」后，如果你盯着前 15 代看，会捕捉到一个精彩的反转：<strong>欺凌者（紫线）开局冲得最快</strong>，因为它专挑占四分之一的鸽派白嫖 <code>+50</code>。可等鸽派被它欺负得差不多了，场上剩下全是会还手的鹰派与报复者，欺凌者瞬间断粮暴跌；随后报复者靠着彼此和平 <code>+15</code>、联手重创鹰派 <code>−25</code>，一路把平均收益推回了 <code>+15.0</code>。
+      </p>
+
+      <p class="source-aware" data-source="N. B. Davies (1978) 斑点林蝶领地阳光斑块实验；Burgess (1976) 墨西哥社会蜘蛛反常退让案例">
+        但真正彻底改写战局的，是<strong>不对称公约（领地主）</strong>。两只体格完全相同的动物争一块草坪，只要双方都默认「先站在这里的人拼命，后来的转身就走」，流血就凭空消失了。牛津动物学家尼古拉斯·戴维斯（Nicholas Davies）曾在林间测试斑点林蝶争夺阳光斑块：几乎每次都是先占光斑的原主人一飞冲天赶走闯入者。为了证明赢靠的是「所有权标签」而非体力，戴维斯偷偷把两只雄蝶分别放进同一个光斑里，让双方都以为自己是原主人——结果平时 3 秒结束的仪式瞬间变成长达数十秒的激烈纠缠。
+        <span class="source-note-line">出处：N. B. Davies (1978), "Territorial defence in the speckled wood butterfly", <i>Animal Behaviour</i>；引自《自私的基因》第 5 章。</span>
+      </p>
+
+      <details class="deep-drawer">
+        <summary>深度模型与科学纠错史：道金斯 1989 修订版对「报复者」的坦诚更正 &amp; 反资产阶级悖论</summary>
+        <div class="deep-drawer-body">
+          <p><strong>1. 「报复者」真的是严格 ESS 吗？（1976 → 1989 修正）</strong></p>
+          <p>道金斯在 1976 年初版里曾宣布报复者是严格 ESS。但数学家 E. C. Zeeman（1981）随后在动力系统分析中指出了一个精细漏洞：在一个全是报复者的种群里，如果混入一只纯鸽派，鸽派与报复者相遇时双方都只示威不打架，得分完全相等（<span class="math">E(D, R) = E(R, R) = V/2 − T</span>），且鸽派遇鸽派也得 <span class="math">V/2 − T</span>，无法满足 ESS 的第二条严格不等式！这意味着鸽派可以靠随机漂变悄然渗透；一旦鸽派比例超过临界线，鹰派就会卷土重来。你可以回到 <b>LAB 5B</b> 的「报复者反杀」稳态下，连续点击「投放 5% 鸽派突变体」再「投放 5% 鹰派突变体」亲手复现这一裂缝。道金斯在 1989 年修订版尾注中坦然采纳了这一修正。</p>
+          <p><strong>2. 「反资产阶级（Anti-Bourgeois）」也能稳定——公约本身无关正义</strong></p>
+          <p>如果我们把领地主规则完全倒过来——「原主人见闯入者立刻逃跑，闯入者拼命打」——在数学上它<strong>同样是严格 ESS</strong>（互不流血、均益照样是 <span class="math">V/2 = +25</span>）！这说明演化选出「先来后到」，核心原因是它提供了低成本打破对称的任意信号，而非自然界天然认可产权正义。现实中甚至真有类似案例：墨西哥社会蜘蛛（<i>Oecobius civitas</i>）被观察到原住民遇闯入者往往直接弃网搬走。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5.4 · 无武器消耗战
+    ================================================================= -->
+    <section class="section-block" id="s4">
+      <p class="sec-kicker">SECTION 5.4 · WAR OF ATTRITION</p>
+      <h2>如果没有爪牙，只比谁更能熬呢？</h2>
+
+      <p>
+        许多物种（如海鸥对视、昆虫争夺树液）并不具备一击毙命的武器，冲突演变成一场纯拼耐力的<strong>消耗战（War of Attrition）</strong>：谁先受不了时间与能量流失而撤退，另一方就拿走价值 <i>V</i> 的资源；双方都必须为僵持到结束那一刻的时间买单。
+      </p>
+
+      <!-- Predict Card 3 -->
+      <div class="predict-card" data-pid="p-lab5c" data-for-lab="lab-5c">
+        <div class="predict-head">
+          <span class="predict-tag">先猜后验 · 押注 03</span>
+          <span class="predict-status">选定猜测，再进消耗战锦标赛亲自出价</span>
+        </div>
+        <p class="predict-q">
+          假设抢到地盘值 <b>40 秒</b>体力成本（每秒消耗 1 分）。如果种群里所有个体都约定「最多坚持到 25 秒就体面撤退」，这套固定耐力方案能稳定吗？
+        </p>
+        <div class="predict-opts">
+          <button type="button" class="predict-opt" data-choice="A：能稳定，25 秒小于 40 秒，赢了稳赚不赔">A. 能稳定，只要死磕上限低于 40 秒就不会亏本</button>
+          <button type="button" class="predict-opt" data-choice="B：不能稳定，只要有人多熬 1 秒就能场场通吃">B. 不能稳定，有人多熬 1 秒就能场场拿走 +15</button>
+          <button type="button" class="predict-opt" data-choice="C：把上限改成正好 40 秒，就没人占得了便宜">C. 25 秒不行，但把全员上限改成 40 秒就能稳住</button>
+        </div>
+        <div class="predict-reveal">
+          <b>实验对照：</b>正确是 <b>B</b>。任何低于 40 秒的固定时长，都会被「多坚持 1 秒」的突变体收割；而如果全员把上限抬到 40 秒以上，两强相遇互相耗到亏本，又会被「0 秒秒退保本」的突变体反杀。唯一稳定的解，竟是一套<strong>彻底不可预测的指数随机分布</strong>！快到下方亲自下场打 300 轮验证。
+        </div>
+      </div>
+
+      <!-- LAB 5C: War of Attrition Tournament -->
+      <div class="instrument" id="lab-5c" data-lab-id="lab-5c">
+        <div class="inst-head">
+          <div>
+            <span class="inst-badge">LAB 5C · WAR OF ATTRITION TOURNAMENT</span>
+            <h3 class="inst-title">消耗战出价锦标赛（Maynard Smith, 1974）</h3>
+            <p class="inst-sub">资源价值 V = 40 秒体力。选定你的坚持出价时间，分别对抗「固定耐力种群」与「指数随机 ESS 种群」，亲手跑完 300 场对决。</p>
+          </div>
+          <button type="button" class="ask-ai-btn"
+            data-topic="消耗战（War of Attrition）与指数混合 ESS"
+            data-context="在消耗战中，任一固定等待时长 x<V 会被 x+ε 入侵，x≥V 会被秒退者 0 入侵；唯一混合 ESS 为指数分布 f(t)=(1/V)exp(-t/V)，对抗该分布时任何固定出价的期望净收益恒为 0。"
+            data-source-ref="Maynard Smith (1974), J. Theor. Biol.; 《自私的基因》第 5 章">? 问 AI</button>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="LAB 5C 对手种群选择">
+          <span class="preset-label">对手种群：</span>
+          <button type="button" class="preset-btn active" data-5c-opp="ess">指数随机 ESS 种群（不可预测）</button>
+          <button type="button" class="preset-btn" data-5c-opp="fixed25">固定守约种群（全员熬 25 秒）</button>
+          <button type="button" class="preset-btn" data-5c-opp="fixed50">倔强死磕种群（全员熬 50 秒）</button>
+        </div>
+
+        <div class="inst-body">
+          <div class="controls-grid">
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>你的固定坚持出价 x</span><output id="o5c-bid">30 秒</output></span>
+              <input type="range" id="s5c-bid" min="0" max="120" step="1" value="30">
+            </label>
+            <label class="ctrl-item">
+              <span class="ctrl-top"><span>资源价值 V（体力等效秒数）</span><output id="o5c-v">40 秒</output></span>
+              <input type="range" id="s5c-v" min="20" max="80" step="5" value="40">
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="lab-btn primary" id="btn-5c-run">▶ 跑 300 场锦标赛</button>
+            <button type="button" class="lab-btn" id="btn-5c-zero">试 0 秒秒退</button>
+            <button type="button" class="lab-btn" id="btn-5c-plus1">试 26 秒精准偷鸡</button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="cv-5c" width="800" height="300"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tk">理论期望单局净收益</div>
+              <div class="tv" id="t5c-theory" style="color:var(--sig-retal);">0.00</div>
+              <div class="ts" id="t5c-theory-note">对抗 ESS 恒等于 0</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">300 场实测单局均益</div>
+              <div class="tv" id="t5c-emp">—</div>
+              <div class="ts">含有限样本随机波动</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">你的胜率</div>
+              <div class="tv" id="t5c-win" style="color:var(--sig-dove);">—</div>
+              <div class="ts" id="t5c-cost">平均每局耗损 —</div>
+            </div>
+            <div class="tele-card">
+              <div class="tk">策略裁定</div>
+              <div class="tv" id="t5c-verdict" style="font-size:15px;">待运行</div>
+              <div class="ts">能否入侵当前种群</div>
+            </div>
+          </div>
+
+          <div class="coach-callout" id="coach-5c">
+            先把对手切到「全员熬 25 秒」，点「试 26 秒精准偷鸡」看你怎么场场净赚 +15；再切回「指数随机 ESS 种群」，不管你把出价拖到 0 秒、40 秒还是 110 秒，看理论期望为什么牢牢钉死在 0.00！
+          </div>
+        </div>
+
+        <div class="obs-verdict">
+          <span class="ov-tag">观察结论</span>
+          <span id="verdict-5c">在消耗战里，任何一眼能看穿的固定底线都是漏洞；只有扑克脸般的随机退场率才无法被利用。</span>
+        </div>
+      </div>
+
+      <details class="deep-drawer">
+        <summary>深度模型推导：为什么指数分布 f(t) = (1/V)·e^(−t/V) 让任何出价的期望收益恒等于零？</summary>
+        <div class="deep-drawer-body">
+          <p>设对手的等待时长 <span class="math">T</span> 服从概率密度 <span class="math">f(t) = (1/V) e<sup>−t/V</sup></span>（平均坚持时间恰好等于 <span class="math">V</span>）。如果你出固定时长 <span class="math">x</span>，只有两类结局：① 对手先退（<span class="math">t &lt; x</span>），你拿到 <span class="math">V − t</span>；② 对手更倔（<span class="math">t &gt; x</span>），你在 <span class="math">x</span> 时刻退场，亏损 <span class="math">−x</span>。积分求期望：</p>
+          <div class="eq-block" style="margin:12px 0;">
+            <div class="eq-formula" style="font-size:15.5px;">
+              <span><span class="math">E(x, ESS)</span> = ∫<sub>0</sub><sup>x</sup> (<span class="math">V − t</span>)<span class="frac"><span class="num">1</span><span class="den math">V</span></span><span class="math">e<sup>−t/V</sup> dt</span> − <span class="math">x·e<sup>−x/V</sup></span> = (<span class="math">x·e<sup>−x/V</sup></span>) − (<span class="math">x·e<sup>−x/V</sup></span>) ≡ <b>0</b></span>
+            </div>
+          </div>
+          <p>指数分布独有的「无记忆性」在这里起到了决定性作用：无论已经僵持了 5 秒还是 50 秒，对手在下一瞬间突然放弃的条件概率始终不变。正因如此，脸上露出疲态或提前暴露底线在演化上是致命的——这恰恰解释了动物为何在僵持中死守扑克脸，直到决定逃跑的那一秒才瞬间转身。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5.5 · 灰区病例与科学边界
+    ================================================================= -->
+    <section class="section-block" id="s5">
+      <p class="sec-kicker">SECTION 5.5 · GREY CASE &amp; BOUNDARIES</p>
+      <h2>灰区病例：什么时候克制彻底崩塌？模型边界在哪里？</h2>
+
+      <article class="grey-case source-aware" data-source="非洲狮夺群杀婴（Packer & Pusey, 1983）；象海豹血战；道金斯《自私的基因》第 5 章对不对称资源价值的讨论">
+        <button type="button" class="ask-ai-btn"
+          data-topic="灰区病例：为什么雄狮和象海豹会真的往死里打？"
+          data-context="当资源 V 等于毕生繁殖机会（赢者通吃后宫，输者终生无后）时，V/C 比值剧烈抬升，鹰鸽模型本身反而预言「纯鹰死战」取代仪式化克制。"
+          data-source-ref="Packer & Pusey (1983); 《自私的基因》第 5 章">? 问 AI</button>
+        <span class="gc-badge">灰区病例 · 克制失灵的残酷现场</span>
+        <h3>马鹿点到为止，为什么雄狮夺权却会咬死对手、甚至杀死幼崽？</h3>
+        <p><strong>现场情形：</strong>在坦桑尼亚塞伦盖蒂平原，两只流浪雄狮挑战原狮群雄狮时，绝无所谓「响尾蛇式绅士摔跤」——双方会直接撕咬要害，战败者往往重伤致死；新王上位后，甚至会咬死前任留下的哺乳期幼崽，促使母狮提前发情。</p>
+        <p><strong>直觉难点：</strong>既然我们刚证明了自然界会演化出鹰鸽折中与领地主公约，雄狮和象海豹的惨烈血战难道推翻了 ESS 模型吗？</p>
+        <p><strong>判准如何拉扯：</strong>回头检查 <b>LAB 5A</b> 的核心不等式 <code>V &gt; C</code>。对于马鹿或林蝶，输掉今天这一块阳光斑块或这一季交配权，明天还有机会，所以单次奖赏 <i>V</i> 远小于重伤丧命的代价 <i>C</i>，演化把它们锁在克制与公约里。但对于象海豹或流浪雄狮，如果这辈子拿不下狮群，基因拷贝数几乎归零——<strong>此刻单次胜利的价值 <i>V</i> 约等于整条命的繁殖价值，甚至压过了受伤代价 <i>C</i></strong>。ESS 从未承诺自然界永远和平；它冷静地指出：<strong>和平只是一张由代价/收益比签发的临时通行证。</strong></p>
+        <span class="source-note-line">出处：非洲狮繁殖竞争与杀婴实证见 Packer &amp; Pusey (1983), <i>American Naturalist</i>；模型推理对应《自私的基因》第 5 章。</span>
+      </article>
+
+      <div class="tbl-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>审视维度</th><th>这一章站得住脚的结论</th><th>千万别跨过的误用红线</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>数学前提</strong></td>
+              <td>在无限大群体、随机配对、策略可遗传的前提下，ESS 精准刻画局部不可入侵均衡。</td>
+              <td>小群体随机漂变、个体空间聚集、重复相遇记忆（第 07 站）或血缘关系（第 04 站）都会改写收益矩阵。</td>
+            </tr>
+            <tr>
+              <td><strong>现实动物</strong></td>
+              <td>真实争斗往往夹杂体型、体力、饥饿度等<strong>相关性不对称</strong>，领地主规则常与真实战力评估交织。</td>
+              <td>不要把实验室里的 <code>+50 / −100</code> 当成动物大脑内置的精确计分器，它只是演化筛选出的行为统计等价物。</td>
+            </tr>
+            <tr>
+              <td><strong>人类社会</strong></td>
+              <td>解释了「无中央执法者时，先来后到、排队、产权惯例」为何极易自发形成并自我维系。</td>
+              <td><strong>绝不等于为暴力、欺凌或丛林法则辩护</strong>——发现一条重力定律，不代表我们必须把人从楼顶推下去。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 5.6 · 三段联动诊断测验 & 手记
+    ================================================================= -->
+    <section class="section-block" id="s6">
+      <p class="sec-kicker">SECTION 5.6 · INTERACTIVE DIAGNOSTICS</p>
+      <h2>故障诊断：测一测你有没有真的换上基因视角</h2>
+      <p>四道题全部来自初学者最常踩的演化直觉坑。作答后可点击解析里的按钮，直接把反例参数带回上方实验台当场验算。</p>
+
+      <div class="quiz-list">
+        <!-- Q1 (Answer: B) -->
+        <article class="quiz-card" data-qid="ch05-q1" data-answer="B">
+          <p class="quiz-meta">诊断 01 · 和平共谋为什么守不住</p>
+          <p class="quiz-q">在道金斯基准记分（V=50, C=100, T=10）下，全鸽种群平均每人赚 +15，而鹰鸽混合均衡每人只赚 +6.25。为什么全鸽种群依然会被瓦解？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>鸽派之间对峙消耗时间过多，导致长期平均净收益沦为负数</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>单只鹰派入侵时无需受伤便独吞资源，其收益远超周围鸽派</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>自然选择总是直接淘汰温和个体，无论伤痛代价究竟有多高</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>群体规模扩大后信号无法传递，鸽派只能被迫改用暴力竞争</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>人脑习惯站在「全队总分最高」的上帝视角思考，误以为 +15 &gt; +6.25 就足以锁住和平。</span>
+            <span class="ex-step"><b>判准｜</b>自然选择看的是「单个突变体在当前群体里的相对优势」：在全鸽群体中，单只鹰派几乎不遇同类，能以 +50 碾压周边 +15 的鸽派。</span>
+            <span class="ex-step"><b>回看实验｜</b>去 LAB 5B 的经典鹰鸽仿真中观察：即便鹰派初始很少，红线也会一路爬升直到 58.3%，硬把全员均益从 +15 拽低到 +6.25。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-5b" data-sim-preset="q1_invade">⚡ 带入「95% 鸽 + 5% 鹰入侵」回 LAB 5B 验证 →</button>
+          </div>
+        </article>
+
+        <!-- Q2 (Answer: C) -->
+        <article class="quiz-card" data-qid="ch05-q2" data-answer="C">
+          <p class="quiz-meta">诊断 02 · 当头奖大过重伤代价</p>
+          <p class="quiz-q">假设环境剧变，争夺一次核心领地的繁殖奖赏飙升到 V = 80，而战败重伤代价只有 C = 40（T 仍为 10）。长期演化后，这个种群的鹰鸽格局会变成怎样？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>鹰鸽比例维持不变，只是双方每局获得的绝对分值同步抬高</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>鸽派因为避免受伤而逐步扩张，最终把鹰派挤出整个种群</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>纯鹰策略成为唯一演化稳定解，鸽派在任何比例下均被淘汰</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>系统进入永不收敛的周期震荡，鹰派与鸽派每隔十代轮流称霸</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易记成「自然界永远存在鹰鸽并存的平衡」，忘记混合均衡有一个前提条件 C &gt; V。</span>
+            <span class="ex-step"><b>判准｜</b>当 V = 80, C = 40 时，哪怕鹰派互相死磕也有 E(H,H) = (80−40)/2 = +20 &gt; 0 = E(D,H)；鹰派在 p ∈ [0, 1] 每一处都严格占优。</span>
+            <span class="ex-step"><b>回看实验｜</b>点下方按钮把 V=80, C=40 带入 LAB 5A，你会看到红绿两线的交点彻底消失，全区间箭头一致指向 100% 鹰派。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-5a" data-sim-preset="allhawk">⚡ 带入 V=80, C=40 回 LAB 5A 看交点消失 →</button>
+          </div>
+        </article>
+
+        <!-- Q3 (Answer: A) -->
+        <article class="quiz-card" data-qid="ch05-q3" data-answer="A">
+          <p class="quiz-meta">诊断 03 · 领地公约为何能反超「全员和平」</p>
+          <p class="quiz-q">在基准设定（V=50, C=100, T=10）下，为什么纯「领地主（资产阶级）」种群的平均收益能达到 +25，甚至高出全鸽和平种群的 +15？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>领地主既避开了流血重伤，又省去了鸽派对峙的时间损耗</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>领地主拥有更强的身体素质，因此单挑时总能轻松压制鹰派</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>自然界演化出了尊重产权的道德律，从而自动惩罚外来入侵者</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>领地主在遇到任何对手时都主动退让，靠零伤亡熬过漫长世代</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>常把「领地主」理解成某种道德觉醒或体格增强，忽略了它在单挑能力上和普通鹰、鸽毫无差别。</span>
+            <span class="ex-step"><b>判准｜</b>两位领地主相遇时，角色天然不对称（一方原住民出鹰，一方入侵者出鸽），直接免掉了重伤 C 与漫长僵持 T，各以 50% 概率净得 V，均值 V/2 = +25。</span>
+            <span class="ex-step"><b>回看实验｜</b>回到 LAB 5B 启动「领地公约破局」预设，观察蓝线统治全图后，下方均益曲线如何越过 +15 金色虚线一路冲到 +25。</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-5b" data-sim-preset="bourgeois_win">⚡ 回 LAB 5B 启动「领地公约破局」实测 →</button>
+          </div>
+        </article>
+
+        <!-- Q4 (Answer: D) -->
+        <article class="quiz-card" data-qid="ch05-q4" data-answer="D">
+          <p class="quiz-meta">诊断 04 · 消耗战为何不容固定底线</p>
+          <p class="quiz-q">在只拼耐力的消耗战（资源价值 V=40）中，为什么任何「所有人都固定坚持正好 X 秒」的策略都不可能成为演化稳定策略？</p>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt" data-opt="A"><span class="opt-key">A</span><span>动物大脑缺乏精确计时器官，无法在争斗中记住固定等待时长</span></button>
+            <button type="button" class="quiz-opt" data-opt="B"><span class="opt-key">B</span><span>固定出价会导致双方能量同时耗尽，使整个物种在几代内灭绝</span></button>
+            <button type="button" class="quiz-opt" data-opt="C"><span class="opt-key">C</span><span>只要所有个体把固定时长定为收益一半，任何突变体都无法入侵</span></button>
+            <button type="button" class="quiz-opt" data-opt="D"><span class="opt-key">D</span><span>固定时长若小于收益会被多等一秒者通吃，过大则输给秒退者</span></button>
+          </div>
+          <div class="quiz-explain">
+            <span class="ex-step"><b>直觉坑｜</b>容易从生理限制去猜「动物记不住时间」，或者误以为折中定在 V/2 就能平衡。</span>
+            <span class="ex-step"><b>判准｜</b>这是纯博弈逻辑：只要所有人固定在 X &lt; V，多熬 ε 秒的突变体只需付出 X 就能场场独吞 V（净赚 V−X &gt; 0）；一旦 X ≥ V，互相僵持变亏本，0 秒秒退者以 0 分胜出。</span>
+            <span class="ex-step"><b>回看实验｜</b>点击下方按钮进入 LAB 5C，系统自动把对手设为「全员熬 25 秒」并帮你出价「26 秒」，亲眼看 300 场怎么场场收割 +15！</span>
+            <button type="button" class="jump-sim-btn" data-target-lab="lab-5c" data-sim-preset="q4_exploit">⚡ 带入「26 秒偷鸡 25 秒种群」回 LAB 5C 验证 →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Three-line Reflection Memo -->
+      <div class="memo-box">
+        <div class="memo-head">
+          <h3>把这把尺子带回日常：第 05 站三行手记</h3>
+          <span class="memo-status" id="memo-status">自动保存在本机</span>
+        </div>
+        <textarea id="chapter-memo" rows="4" aria-label="第 05 章手记"
+placeholder="① 一个看似靠道德、实则靠代价/收益撑住的规矩：
+② 如果把代价 C 降一半，谁会先当叛徒：
+③ 这里靠什么不对称标签避免硬碰硬："></textarea>
+        <details class="note-example">
+          <summary>查看一条合格范例 · 常见病文对照</summary>
+          <div class="ne-grid">
+            <div class="ne-good">
+              <b>合格范例</b>
+              <p>① 公司会议室没人明抢，靠的是「谁先在日历约好归谁」这个领地主标签。<br>② 如果爽约或强占没有任何声誉代价，急着开会的高管就会像鹰派一样直接推门抢房。<br>③ 只要预约记录公开可见，先占标签就能零摩擦平息 90% 的冲突。</p>
+            </div>
+            <div class="ne-bad">
+              <b>常见病文</b>
+              <p>我明白了自然界很残酷，做人既不能太老实当鸽派，也不能太冲动当鹰派，要学会审时度势、灵活变通。</p>
+              <p class="ne-why">病在哪：滑成了放之四海而皆准的处世金句，既没有指认具体的代价/收益结构，也没有找到真正打破僵局的不对称信号。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="book-footer">
+      <div class="foot-nav">
+        <a href="../ch04/">← 上一站：第 04 章 亲缘系数与汉密尔顿法则</a>
+        <a href="../">← 返回全书总览</a>
+        <a href="../ch06/">下一站：第 06 章 世代之争与两性博弈 →</a>
+      </div>
+      <p style="margin:0;">
+        本章模型与算例基于 Maynard Smith &amp; Price (1973)、Maynard Smith (1974)、Maynard Smith &amp; Parker (1976) 与理查德·道金斯《自私的基因》第 5 章原创整理，不含原著正文。
+      </p>
+    </footer>
+  </main>
+</div>
+
+<script src="../lib/unboring-runtime.js"></script>
+<script src="labs.js"></script>
+</body>
+</html>
