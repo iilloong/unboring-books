@@ -4,184 +4,680 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unboring Books · 交互式网页书架</title>
-<meta name="description" content="把硬核好书做成可以亲手调参、推演与验证的交互式网页书架：含《Deeplearning 深度学习笔记》《自私的基因》与《提问的智慧》。">
+<meta name="description" content="把容易看困的硬核好书做成可以亲手调参、观察变化与随堂验证的交互书架：含《Deeplearning 深度学习笔记》《自私的基因》与《提问的智慧》。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Unboring Books · 交互式网页书架">
-<meta property="og:description" content="把硬核知识书做成能亲手调参、推演与验算的交互书，打开即读。">
+<meta property="og:description" content="把硬核好书做成能亲手调参、推演与验算的交互书，打开即读。">
 <meta property="og:url" content="https://iilloong.github.io/unboring-books/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem("unboring-books-v1");
+    var t = raw ? (JSON.parse(raw).prefs || {}).theme : null;
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
 <style>
 :root {
-  --bg: #f6f2ea;
-  --paper: #fdfbf7;
-  --ink: #19202b;
-  --ink-2: #3d4859;
-  --soft: #667387;
-  --border: #e3dbcd;
+  --paper: #f6f2e8;
+  --paper-alt: #ede7d9;
+  --paper-grid: rgba(31, 92, 71, 0.045);
+  --surface: #fdfbf6;
+  --surface-raised: #ffffff;
+  --ink: #19212a;
+  --ink-2: #3a4654;
+  --soft: #647180;
+  --border: #dfd7c6;
+  --border-strong: #c6bba5;
+
   --blue: #1d4ed8;
-  --blue-soft: #eff4ff;
-  --emerald: #047857;
-  --emerald-soft: #ecfdf5;
-  --amber: #d97706;
-  --dark-card: #0d1117;
-  --dark-border: #26303d;
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei UI", serif;
-  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --blue-soft: #eef4ff;
+  --blue-bd: #c2d6ff;
+
+  --forest: #1f5c47;
+  --forest-bright: #2a7a5e;
+  --forest-soft: #e9f3ee;
+  --forest-bd: #b6d6c6;
+
+  --amber: #a85b10;
+  --amber-bright: #d97706;
+  --amber-soft: #fdf5e7;
+  --amber-bd: #ebd0a3;
+
+  --teal: #0f766e;
+  --teal-soft: #e6f7f5;
+  --teal-bd: #99e2d8;
+
+  /* Specimen / Instrument dark plate (high contrast in both modes) */
+  --plate-bg: #101715;
+  --plate-panel: #16201c;
+  --plate-border: #25342e;
+  --plate-ink: #e8efe9;
+  --plate-soft: #94a79d;
+
+  --topbar-bg: rgba(246, 242, 232, 0.86);
+  --shadow-sm: 0 1px 3px rgba(25, 33, 42, 0.05);
+  --shadow-md: 0 12px 30px rgba(25, 33, 42, 0.06), 0 2px 6px rgba(25, 33, 42, 0.03);
+  --shadow-hover: 0 18px 40px rgba(25, 33, 42, 0.1), 0 4px 10px rgba(25, 33, 42, 0.04);
+
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", "SFMono-Regular", monospace;
+  color-scheme: light;
 }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+[data-theme="dark"] {
+  --paper: #101513;
+  --paper-alt: #161d1a;
+  --paper-grid: rgba(87, 199, 155, 0.04);
+  --surface: #171f1c;
+  --surface-raised: #1d2723;
+  --ink: #e7eee9;
+  --ink-2: #bdc9c1;
+  --soft: #899a90;
+  --border: #28352f;
+  --border-strong: #3a4c43;
+
+  --blue: #6fa3ff;
+  --blue-soft: rgba(111, 163, 255, 0.12);
+  --blue-bd: rgba(111, 163, 255, 0.34);
+
+  --forest: #57c79b;
+  --forest-bright: #75dcb3;
+  --forest-soft: rgba(87, 199, 155, 0.12);
+  --forest-bd: rgba(87, 199, 155, 0.34);
+
+  --amber: #f0b357;
+  --amber-bright: #f7c374;
+  --amber-soft: rgba(240, 179, 87, 0.12);
+  --amber-bd: rgba(240, 179, 87, 0.34);
+
+  --teal: #38d9c0;
+  --teal-soft: rgba(56, 217, 192, 0.12);
+  --teal-bd: rgba(56, 217, 192, 0.32);
+
+  --plate-bg: #0b100e;
+  --plate-panel: #111916;
+  --plate-border: #24332d;
+
+  --topbar-bg: rgba(16, 21, 19, 0.86);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.48);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--paper); }
 body {
-  background:
-    radial-gradient(960px 420px at 14% -8%, rgba(29, 78, 216, 0.07), transparent 60%),
-    radial-gradient(840px 420px at 88% 0%, rgba(217, 119, 6, 0.07), transparent 62%),
-    var(--bg);
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(960px 420px at 10% -6%, rgba(31, 92, 71, 0.08), transparent 60%),
+    radial-gradient(820px 400px at 90% 2%, rgba(217, 119, 6, 0.07), transparent 60%),
+    linear-gradient(to right, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-grid) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
   color: var(--ink);
-  font-family: var(--font-sans);
-  line-height: 1.65;
+  font: 400 15.5px/1.7 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-.wrap {
-  max-width: 1120px;
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* ==================== Sticky Topbar ==================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1140px;
   margin: 0 auto;
-  padding: clamp(28px, 5vw, 56px) clamp(18px, 3vw, 32px) 64px;
+  padding: 10px clamp(16px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.shelf-hero {
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: clamp(24px, 4vw, 40px);
-  box-shadow: 0 12px 32px rgba(25, 32, 43, 0.05);
-  margin-bottom: 32px;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--forest);
+  color: #fdfbf6;
+  font: 700 15px/1 var(--font-serif);
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+[data-theme="dark"] .brand-mark { color: #0c1310; }
+
+.brand-name {
+  font: 700 15px/1.2 var(--font-serif);
+  letter-spacing: 0.01em;
+}
+
+.brand-sub {
+  font: 500 12px/1.2 var(--font-mono);
+  color: var(--soft);
+  margin-left: 4px;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-link,
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font: 500 13px/1.25 var(--font-sans);
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.nav-link:hover,
+.tool-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.tool-btn {
+  background: var(--surface);
+  border-color: var(--border);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+@media (max-width: 620px) {
+  .brand-sub,
+  .nav-hide-sm { display: none; }
+}
+
+/* ==================== Main Container ==================== */
+.wrap {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 44px) clamp(16px, 3vw, 32px) 64px;
+}
+
+/* ==================== Hero Editorial + Mini Lab ==================== */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(22px, 3.6vw, 40px);
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 920px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 600 12.5px/1.2 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 600 12px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--blue);
-  background: var(--blue-soft);
+  color: var(--forest);
+  background: var(--forest-soft);
+  border: 1px solid var(--forest-bd);
   padding: 5px 11px;
   border-radius: 999px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
-.shelf-hero h1 {
-  font: 700 clamp(28px, 4.2vw, 42px)/1.2 var(--font-serif);
-  margin: 0 0 10px;
-  letter-spacing: -0.01em;
+.eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--forest);
 }
 
-.shelf-hero p {
-  margin: 0;
+.hero-copy h1 {
+  font: 700 clamp(30px, 4.4vw, 46px)/1.18 var(--font-serif);
+  margin: 0 0 14px;
+  letter-spacing: -0.015em;
+}
+
+.hero-copy h1 .accent-line {
+  color: var(--forest);
+}
+
+.hero-lede {
+  margin: 0 0 22px;
   color: var(--ink-2);
-  font-size: 16.5px;
-  max-width: 52rem;
+  font-size: 16px;
+  line-height: 1.75;
+  max-width: 38rem;
 }
 
-.stats-row {
+.hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
-.stat-chip {
-  font: 500 13px/1.3 var(--font-mono);
-  color: var(--ink-2);
-  background: #f3eee4;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 12px;
-}
-
-.stat-chip b { color: var(--ink); }
-
-.section-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0 0 16px;
+.metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  max-width: 34rem;
 }
 
-.section-label h2 {
-  font: 700 20px/1.3 var(--font-serif);
-  margin: 0;
+@media (max-width: 480px) {
+  .metrics-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
 }
 
-.section-label span {
-  font: 500 13px/1.3 var(--font-mono);
+.metric-item strong {
+  display: block;
+  font: 700 22px/1.15 var(--font-mono);
+  color: var(--ink);
+}
+
+.metric-item span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
   color: var(--soft);
 }
 
+/* ==================== Hero Interactive Mini-Sampler ==================== */
+.sampler-card {
+  background: var(--plate-bg);
+  color: var(--plate-ink);
+  border: 1px solid var(--plate-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(12, 18, 16, 0.18);
+}
+
+.sampler-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--plate-panel);
+  border-bottom: 1px solid var(--plate-border);
+  flex-wrap: wrap;
+}
+
+.sampler-title {
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--plate-soft);
+  text-transform: uppercase;
+}
+
+.sampler-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: #0b100e;
+  border: 1px solid var(--plate-border);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.sampler-tab {
+  border: 0;
+  background: transparent;
+  color: var(--plate-soft);
+  font: 600 12px/1.2 var(--font-sans);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sampler-tab:hover { color: var(--plate-ink); }
+.sampler-tab[aria-selected="true"] {
+  background: #23332c;
+  color: #fdfbf6;
+}
+
+.sampler-stage {
+  padding: 14px 16px 12px;
+}
+
+.sampler-panel { display: none; }
+.sampler-panel.is-active { display: block; }
+
+.sampler-viz {
+  background: #0b110f;
+  border: 1px solid #1f2d27;
+  border-radius: 11px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.sampler-viz svg {
+  display: block;
+  width: 100%;
+  height: 156px;
+}
+
+.sampler-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.sampler-ctrl label {
+  font: 500 12.5px/1.3 var(--font-mono);
+  color: var(--plate-soft);
+  white-space: nowrap;
+}
+
+.sampler-ctrl label b {
+  color: #f2b349;
+  font-weight: 700;
+}
+
+.sampler-ctrl input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  accent-color: #52d1a0;
+  cursor: pointer;
+}
+
+.sampler-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #c8d6ce;
+  flex-wrap: wrap;
+}
+
+.sampler-go {
+  font: 600 12.5px/1.2 var(--font-sans);
+  color: #52d1a0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sampler-go:hover { text-decoration: underline; }
+
+/* Smart Questions mini compare inside sampler */
+.sq-mini {
+  display: grid;
+  gap: 8px;
+  min-height: 156px;
+  align-content: center;
+  padding: 6px 4px;
+}
+.sq-pill-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sq-mode-btn {
+  border: 1px solid #2b3a34;
+  background: #141c19;
+  color: #a6b7ae;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font: 600 12px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.sq-mode-btn.is-on {
+  background: rgba(240, 165, 0, 0.16);
+  border-color: rgba(240, 165, 0, 0.55);
+  color: #f4b740;
+}
+.sq-box {
+  border-radius: 9px;
+  padding: 11px 12px;
+  font: 500 12.5px/1.55 var(--font-mono);
+  border: 1px solid #2b3a34;
+  background: #12181c;
+}
+.sq-box.bad {
+  border-color: rgba(248, 81, 73, 0.4);
+  background: rgba(248, 81, 73, 0.08);
+  color: #fca5a5;
+}
+.sq-box.good {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.08);
+  color: #8bece0;
+}
+.sq-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 500 11.5px/1.3 var(--font-mono);
+  color: var(--plate-soft);
+}
+
+/* ==================== Resume Reading Banner ==================== */
+.resume-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--forest-bd);
+  border-left: 4px solid var(--forest);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.resume-banner.is-visible { display: flex; }
+
+.resume-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.resume-kicker {
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.05em;
+  color: var(--forest);
+  text-transform: uppercase;
+}
+
+.resume-title {
+  font: 700 16px/1.35 var(--font-serif);
+  color: var(--ink);
+}
+
+.resume-stats {
+  font: 500 12.5px/1.3 var(--font-mono);
+  color: var(--soft);
+}
+
+.resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==================== Section Header & Filters ==================== */
+.shelf-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  scroll-margin-top: 72px;
+}
+
+.shelf-bar h2 {
+  font: 700 22px/1.25 var(--font-serif);
+  margin: 0 0 3px;
+}
+
+.shelf-bar .sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+
+.filter-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.filter-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1.2 var(--font-sans);
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.filter-btn:hover { color: var(--ink); }
+.filter-btn[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-btn .cnt {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--soft);
+  margin-left: 4px;
+}
+
+/* ==================== Bookshelf Grid & Cards ==================== */
 .shelf-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 22px;
 }
 
 .book-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--border);
-  background: var(--paper);
-  box-shadow: 0 10px 28px rgba(25, 32, 43, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .book-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 38px rgba(25, 32, 43, 0.09);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-strong);
 }
 
-.book-card.featured { grid-column: span 6; }
-.book-card.naturalist {
-  grid-column: span 6;
-  border-color: #cfc5b0;
-  background: #fdfbf6;
-}
-.book-card.secondary {
+.book-card.is-hidden { display: none; }
+
+.book-card.dl-card { grid-column: span 6; }
+.book-card.sg-card { grid-column: span 6; }
+.book-card.sq-card {
   grid-column: span 12;
-  background: var(--dark-card);
-  border-color: var(--dark-border);
-  color: #e6edf3;
   flex-direction: row;
 }
-.book-card.secondary .cover-art {
+
+/* Subtle top spine accent */
+.book-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 2;
+}
+.book-card.dl-card::before { background: linear-gradient(90deg, #1d4ed8, #059669); }
+.book-card.sg-card::before { background: linear-gradient(90deg, #1f5c47, #d97706); }
+.book-card.sq-card::before { background: linear-gradient(90deg, #f0a500, #2dd4bf); }
+
+.book-card.sq-card .cover-art {
   width: 42%;
-  min-width: 300px;
+  min-width: 310px;
   height: auto;
-  min-height: 220px;
+  min-height: 230px;
   border-bottom: none;
-  border-right: 1px solid var(--dark-border);
+  border-right: 1px solid var(--border);
 }
 
-@media (max-width: 900px) {
-  .book-card.featured,
-  .book-card.naturalist,
-  .book-card.secondary { grid-column: span 12; }
-  .book-card.secondary { flex-direction: column; }
-  .book-card.secondary .cover-art {
+@media (max-width: 920px) {
+  .book-card.dl-card,
+  .book-card.sg-card,
+  .book-card.sq-card { grid-column: span 12; }
+  .book-card.sq-card { flex-direction: column; }
+  .book-card.sq-card .cover-art {
     width: 100%;
     min-width: 0;
     height: 196px;
     border-right: none;
-    border-bottom: 1px solid var(--dark-border);
+    border-bottom: 1px solid var(--border);
   }
 }
 
 .cover-art {
   position: relative;
-  height: 196px;
+  height: 198px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,32 +686,67 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.book-card.featured .cover-art {
-  background: linear-gradient(135deg, #f8f5ee 0%, #edf3ff 55%, #f4f9f6 100%);
+.cover-plate-tag {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  pointer-events: none;
 }
 
-.book-card.naturalist .cover-art {
-  background: radial-gradient(circle at 22% 18%, rgba(82, 209, 160, 0.14), transparent 52%),
-              radial-gradient(circle at 82% 82%, rgba(242, 179, 73, 0.12), transparent 50%),
-              #111815;
-  border-bottom-color: #25342d;
+.book-card.dl-card .cover-art {
+  background: linear-gradient(135deg, #f8f5ee 0%, #eaf1ff 55%, #eff9f4 100%);
+}
+[data-theme="dark"] .book-card.dl-card .cover-art {
+  background: radial-gradient(circle at 20% 20%, rgba(111, 163, 255, 0.14), transparent 55%),
+              radial-gradient(circle at 82% 80%, rgba(87, 199, 155, 0.12), transparent 52%),
+              #101722;
+}
+.book-card.dl-card .cover-plate-tag {
+  background: rgba(29, 78, 216, 0.1);
+  color: var(--blue);
+  border: 1px solid var(--blue-bd);
 }
 
-.book-card.secondary .cover-art {
+.book-card.sg-card .cover-art {
+  background: radial-gradient(circle at 22% 18%, rgba(82, 209, 160, 0.16), transparent 52%),
+              radial-gradient(circle at 82% 82%, rgba(242, 179, 73, 0.14), transparent 50%),
+              #101715;
+}
+.book-card.sg-card .cover-plate-tag {
+  background: rgba(82, 209, 160, 0.12);
+  color: #6ee0b3;
+  border: 1px solid rgba(82, 209, 160, 0.3);
+}
+
+.book-card.sq-card .cover-art {
   background: radial-gradient(circle at 20% 20%, rgba(240, 165, 0, 0.14), transparent 55%),
-              radial-gradient(circle at 82% 80%, rgba(45, 212, 191, 0.14), transparent 52%),
-              #080c12;
-  border-bottom-color: var(--dark-border);
+              radial-gradient(circle at 84% 82%, rgba(45, 212, 191, 0.14), transparent 52%),
+              #0b1017;
+}
+.book-card.sq-card .cover-plate-tag {
+  background: rgba(240, 165, 0, 0.13);
+  color: #f4b740;
+  border: 1px solid rgba(240, 165, 0, 0.35);
 }
 
 .cover-art svg {
   width: 100%;
   height: 100%;
-  max-width: 480px;
+  max-width: 460px;
+  transition: transform 0.32s ease;
+}
+
+.book-card:hover .cover-art svg {
+  transform: scale(1.02);
 }
 
 .card-body {
-  padding: 22px 24px 24px;
+  padding: 20px 22px 22px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -224,91 +755,139 @@ body {
 .badge-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 7px;
+  margin-bottom: 11px;
+  align-items: center;
 }
 
 .badge {
-  font: 600 12px/1.2 var(--font-mono);
+  font: 600 11.5px/1.2 var(--font-mono);
   padding: 4px 9px;
   border-radius: 999px;
 }
 
-.badge.ready { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
-.badge.kind { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
-.badge.forest { background: #e9f3ee; color: #1f5c47; border: 1px solid #b6d6c6; }
-.badge.amber-soft { background: #fdf5e7; color: #a85b10; border: 1px solid #ebd0a3; }
-.badge.dark-amber { background: rgba(240, 165, 0, 0.14); color: #f0a500; border: 1px solid rgba(240, 165, 0, 0.35); }
-.badge.dark-teal { background: rgba(45, 212, 191, 0.12); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.3); }
+.badge.ready { background: var(--forest-soft); color: var(--forest); border: 1px solid var(--forest-bd); }
+.badge.kind { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-bd); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-bd); }
+.badge.teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-bd); }
 
 .card-body h3 {
-  font: 700 23px/1.28 var(--font-serif);
+  font: 700 22px/1.28 var(--font-serif);
   margin: 0 0 6px;
 }
 
 .card-sub {
-  font: 500 13px/1.4 var(--font-mono);
+  font: 500 12.5px/1.45 var(--font-mono);
   color: var(--soft);
-  margin: 0 0 12px;
+  margin: 0 0 11px;
 }
-
-.book-card.secondary .card-sub { color: #8b949e; }
 
 .card-desc {
-  font-size: 15px;
+  font-size: 14.8px;
+  line-height: 1.7;
   color: var(--ink-2);
-  margin: 0 0 16px;
+  margin: 0 0 15px;
 }
 
-.book-card.secondary .card-desc { color: #b7c2ce; }
+/* Optional in-card local progress strip (shown only when user has progress) */
+.card-progress {
+  display: none;
+  margin: 0 0 15px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--forest-soft);
+  border: 1px solid var(--forest-bd);
+}
+.card-progress.is-visible { display: block; }
+.card-progress-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 12px/1.3 var(--font-mono);
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(31, 92, 71, 0.16);
+  overflow: hidden;
+}
+[data-theme="dark"] .progress-track { background: rgba(87, 199, 155, 0.16); }
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--forest), var(--amber-bright));
+  transition: width 0.3s ease;
+}
 
 .quick-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
   margin-bottom: 18px;
 }
 
 .quick-links a {
-  font: 500 12.5px/1.3 var(--font-mono);
+  font: 500 12px/1.3 var(--font-mono);
   color: var(--ink-2);
   text-decoration: none;
-  background: #f5f1e8;
+  background: var(--paper-alt);
   border: 1px solid var(--border);
   border-radius: 7px;
-  padding: 5px 10px;
+  padding: 5px 9px;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
-.quick-links a:hover {
+.book-card.dl-card .quick-links a:hover {
   border-color: var(--blue);
   color: var(--blue);
   background: var(--blue-soft);
+}
+.book-card.sg-card .quick-links a:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+  background: var(--forest-soft);
+}
+.book-card.sq-card .quick-links a:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-soft);
 }
 
 .card-actions {
   margin-top: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
 }
 
+/* ==================== Buttons ==================== */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 9px;
-  font: 600 14.5px/1.2 var(--font-sans);
+  font: 600 14px/1.25 var(--font-sans);
   text-decoration: none;
-  transition: filter 0.16s, transform 0.16s;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: filter 0.16s, transform 0.16s, background 0.16s, border-color 0.16s;
 }
 
-.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.btn-sm { padding: 7px 13px; font-size: 13px; }
 
-.btn-primary {
-  background: var(--blue);
+.btn-blue {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+[data-theme="dark"] .btn-blue {
+  background: #3b76f6;
   color: #ffffff;
 }
 
@@ -316,92 +895,396 @@ body {
   background: #1f5c47;
   color: #fdfbf6;
 }
-
-.btn-ghost {
-  background: #f3efe6;
-  color: var(--ink);
-  border: 1px solid var(--border);
+[data-theme="dark"] .btn-forest {
+  background: #38a87e;
+  color: #08120e;
 }
 
 .btn-amber {
+  background: #d97706;
+  color: #ffffff;
+}
+[data-theme="dark"] .btn-amber {
   background: #f0a500;
   color: #0d1117;
 }
 
+.btn-ghost {
+  background: var(--paper-alt);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.btn-ghost:hover {
+  border-color: var(--border-strong);
+  filter: none;
+}
+
+/* ==================== Bottom Orientation + Wishlist ==================== */
+.closing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 28px;
+}
+
+@media (max-width: 820px) {
+  .closing-grid { grid-template-columns: 1fr; }
+}
+
+.info-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-kicker {
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 0 0 8px;
+}
+
+.info-panel h3 {
+  font: 700 18px/1.3 var(--font-serif);
+  margin: 0 0 12px;
+}
+
+.path-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.path-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.time-pill {
+  flex-shrink: 0;
+  font: 600 11.5px/1.2 var(--font-mono);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--paper-alt);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  min-width: 64px;
+  text-align: center;
+}
+
+.path-list a {
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: none;
+}
+.path-list a:hover { text-decoration: underline; }
+
+.wish-copy {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.wish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* ==================== Footer ==================== */
 .shelf-footer {
-  margin-top: 40px;
-  padding-top: 20px;
+  margin-top: 36px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--soft);
 }
 
-.shelf-footer a { color: var(--blue); text-decoration: none; }
+.shelf-footer a { color: var(--forest); text-decoration: none; }
 .shelf-footer a:hover { text-decoration: underline; }
+
+.foot-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.text-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--forest);
+  cursor: pointer;
+}
+.text-btn:hover { text-decoration: underline; }
+
+/* Toast */
+.ub-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  background: #17211d;
+  color: #edf4ef;
+  border: 1px solid #2e4239;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 90;
+}
+.ub-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Dark theme tweak for deep learning card SVG grid */
+[data-theme="dark"] .dl-grid-line { stroke: #243247; }
+[data-theme="dark"] .dl-node-circle { fill: #101722; stroke: #6fa3ff; }
+[data-theme="dark"] .dl-axis-label { fill: #93a6bd; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="shelf-hero">
-    <div class="eyebrow">UNBORING BOOKS</div>
-    <h1>Unboring Books</h1>
-    <p>直接啃大段纯文字太容易犯困——这里把硬核好书做成能亲手调参、能一步步看见变化、还能当场验算的交互书。打开就能读，不需要账号，记录只留在你的浏览器里。</p>
-    <div class="stats-row">
-      <span class="stat-chip">已上架 <b>3</b> 本书</span>
-      <span class="stat-chip">深度章节 <b>24</b> 站</span>
-      <span class="stat-chip">互动实验 <b>107</b> 个</span>
-      <span class="stat-chip">随堂练习 <b>130</b> 题</span>
-    </div>
-  </header>
 
-  <div class="section-label">
-    <h2>书架目录</h2>
-    <span>读得进去，也能亲手试试</span>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">书</span>
+      <span class="brand-name">Unboring Books</span>
+      <span class="brand-sub">/ 交互书架</span>
+    </a>
+    <nav class="topbar-nav" aria-label="书架导航">
+      <a class="nav-link nav-hide-sm" href="#bookshelf">全部书目</a>
+      <a class="nav-link nav-hide-sm" href="wishlist/">许愿下一本</a>
+      <a class="nav-link" href="https://github.com/iilloong/unboring-books" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" class="tool-btn" id="shelf-theme-btn" aria-pressed="false">☾ 夜读</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ==================== Hero Editorial + Interactive Mini Sampler ==================== -->
+  <section class="hero-grid" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>UNBORING BOOKS · 读得进去的硬核书</div>
+      <h1 id="hero-title">
+        让好书不只是纯文字，<br>
+        <span class="accent-line">翻开就能亲手试。</span>
+      </h1>
+      <p class="hero-lede">
+        直接啃大段知识书太容易犯困——这里把值得反复读的好书做成能拖参数、能看变化、还能当场验算的交互读本。打开就能读，不需要账号，记录只留在你的浏览器里。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-forest" id="hero-primary-cta" href="#bookshelf">浏览全部书目 ↓</a>
+        <button type="button" class="btn btn-ghost" id="random-lab-btn">手气不错 · 随机逛一章</button>
+      </div>
+      <div class="metrics-bar" aria-label="书架概览">
+        <div class="metric-item"><strong>3</strong><span>已上架书目</span></div>
+        <div class="metric-item"><strong>24</strong><span>深度章节</span></div>
+        <div class="metric-item"><strong>107</strong><span>互动实验</span></div>
+        <div class="metric-item"><strong>130</strong><span>随堂诊断题</span></div>
+      </div>
+    </div>
+
+    <!-- Live 3-Book Interactive Sampler -->
+    <aside class="sampler-card" aria-label="书架体验橱窗">
+      <div class="sampler-head">
+        <span class="sampler-title">先试 5 秒 · 拖动看看</span>
+        <div class="sampler-tabs" role="tablist" aria-label="选择试玩片段">
+          <button type="button" class="sampler-tab" role="tab" aria-selected="true" data-sample="ess">鹰鸽博弈</button>
+          <button type="button" class="sampler-tab" role="tab" aria-selected="false" data-sample="lr">梯度下降</button>
+          <button type="button" class="sampler-tab" role="tab" aria-selected="false" data-sample="ask">提问改造</button>
+        </div>
+      </div>
+      <div class="sampler-stage">
+        <!-- Sample 1: Selfish Gene ESS -->
+        <div class="sampler-panel is-active" id="sample-ess" role="tabpanel">
+          <div class="sampler-viz">
+            <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="鹰鸽博弈均衡点实时图">
+              <g stroke="#1f2e28" stroke-width="1">
+                <path d="M36 40 V128 M112 40 V128 M188 40 V128 M264 40 V128 M336 40 V128"/>
+                <path d="M36 52 H336 M36 78 H336 M36 104 H336"/>
+              </g>
+              <line x1="36" y1="104" x2="336" y2="104" stroke="#395246" stroke-width="1.1" stroke-dasharray="4 4"/>
+              <path d="M36 38 V128 H338" stroke="#537263" stroke-width="1.3"/>
+              <!-- Fixed top HUD readout (never collides with payoff lines) -->
+              <rect x="148" y="8" width="188" height="22" rx="6" fill="#141e1a" stroke="#f2b349" stroke-opacity="0.45"/>
+              <text id="ess-label" x="242" y="23" text-anchor="middle" fill="#f2b349" font-family="monospace" font-size="10.5" font-weight="700">ESS 鹰 58.3% · 均益 +6.2</text>
+              <text x="36" y="23" fill="#f26b5b" font-family="monospace" font-size="10.5" font-weight="700">● E(鹰)</text>
+              <text x="90" y="23" fill="#52d1a0" font-family="monospace" font-size="10.5" font-weight="700">● E(鸽)</text>
+              <line id="ess-hawk-line" x1="36" y1="48" x2="336" y2="122" stroke="#f26b5b" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="ess-dove-line" x1="36" y1="84" x2="336" y2="104" stroke="#52d1a0" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="ess-drop" x1="211" y1="95" x2="211" y2="128" stroke="#f2b349" stroke-width="1.3" stroke-dasharray="3 3"/>
+              <circle id="ess-dot" cx="211" cy="95" r="6" fill="#0b110f" stroke="#f2b349" stroke-width="2.3"/>
+              <circle id="ess-dot-in" cx="211" cy="95" r="2" fill="#f2b349"/>
+              <text id="ess-tick-0" x="36" y="144" fill="#8fa297" font-family="monospace" font-size="9.5">0% 鹰</text>
+              <text id="ess-pct" x="211" y="144" text-anchor="middle" fill="#f2b349" font-family="monospace" font-size="9.5" font-weight="700">58.3%</text>
+              <text id="ess-tick-100" x="336" y="144" text-anchor="end" fill="#8fa297" font-family="monospace" font-size="9.5">100% 鹰</text>
+            </svg>
+          </div>
+          <div class="sampler-ctrl">
+            <label for="ess-cost">重伤代价 C = <b id="ess-cost-val">-100</b></label>
+            <input id="ess-cost" type="range" min="60" max="200" step="10" value="100" aria-label="调整重伤代价">
+          </div>
+          <div class="sampler-note">
+            <span id="ess-verdict">打架越痛，自然选择反而会压低「鹰」的比例。</span>
+            <a class="sampler-go" href="selfish-gene/ch05/">打开第 05 站完整实验 →</a>
+          </div>
+        </div>
+
+        <!-- Sample 2: Deep Learning Gradient Descent -->
+        <div class="sampler-panel" id="sample-lr" role="tabpanel">
+          <div class="sampler-viz">
+            <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="学习率与梯度下降步进轨迹">
+              <defs>
+                <clipPath id="lr-plot-clip">
+                  <rect x="34" y="38" width="292" height="96"/>
+                </clipPath>
+              </defs>
+              <g stroke="#1f2e28" stroke-width="1">
+                <path d="M36 40 V132 M108 40 V132 M180 40 V132 M252 40 V132 M324 40 V132"/>
+                <path d="M36 52 H324 M36 90 H324 M36 128 H324"/>
+              </g>
+              <!-- Fixed top HUD bar (cleanly above clipped plot region) -->
+              <text x="36" y="23" fill="#5eb8e8" font-family="monospace" font-size="10.5" font-weight="700">J(w) = w²</text>
+              <rect x="180" y="8" width="144" height="22" rx="6" fill="#141e1a" stroke="#293b33"/>
+              <text id="lr-state" x="252" y="23" text-anchor="middle" fill="#52d1a0" font-family="monospace" font-size="10.5" font-weight="700">平稳快速收敛</text>
+              <g clip-path="url(#lr-plot-clip)">
+                <path id="lr-curve" d="" stroke="#5eb8e8" stroke-width="2.2" stroke-linecap="round"/>
+                <path id="lr-path" d="" stroke="#f2b349" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+                <g id="lr-dots"></g>
+              </g>
+              <text x="180" y="146" text-anchor="middle" fill="#8fa297" font-family="monospace" font-size="9.5">最优点 w* = 0</text>
+            </svg>
+          </div>
+          <div class="sampler-ctrl">
+            <label for="lr-slider">学习率 α = <b id="lr-val">0.25</b></label>
+            <input id="lr-slider" type="range" min="0.05" max="1.08" step="0.01" value="0.25" aria-label="调整学习率">
+          </div>
+          <div class="sampler-note">
+            <span id="lr-verdict">步子太小走得慢，超过 1.0 就会越震越飞。</span>
+            <a class="sampler-go" href="deep-learning/c2w2/">打开 Adam 竞速实验室 →</a>
+          </div>
+        </div>
+
+        <!-- Sample 3: Smart Questions Title Rewrite -->
+        <div class="sampler-panel" id="sample-ask" role="tabpanel">
+          <div class="sampler-viz">
+            <div class="sq-mini">
+              <div class="sq-pill-row">
+                <button type="button" class="sq-mode-btn is-on" data-sq="bad">容易石沉大海的问法</button>
+                <button type="button" class="sq-mode-btn" data-sq="good">「目标 — 差异」改写</button>
+              </div>
+              <div class="sq-box bad" id="sq-preview">
+                救命！！跑代码报错了，急求大佬帮看看怎么办啊？？？
+              </div>
+              <div class="sq-meta" id="sq-meta">
+                <span>✗ 无系统环境</span>
+                <span>✗ 无错误原文</span>
+                <span>✗ 看不出已排查项</span>
+              </div>
+            </div>
+          </div>
+          <div class="sampler-note">
+            <span id="sq-verdict">点上面按钮对比一下，为什么好标题三分钟就能收到详解。</span>
+            <a class="sampler-go" href="smart-questions/">进入 16 步互动图解 →</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== Local Reading Resume Strip (Shown only if progress exists) ==================== -->
+  <section class="resume-banner" id="resume-banner" aria-label="继续上次阅读">
+    <div class="resume-info">
+      <span class="resume-kicker">上次读到这里 · 本机书签</span>
+      <span class="resume-title" id="resume-title">自私的基因 · 第 05 站</span>
+      <span class="resume-stats" id="resume-stats">已实操 0/24 个实验 · 掌握 0/32 道诊断</span>
+    </div>
+    <div class="resume-actions">
+      <a class="btn btn-forest btn-sm" id="resume-go-btn" href="selfish-gene/ch05/">继续阅读 →</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="shelf-export-btn">备份进度</button>
+    </div>
+  </section>
+
+  <!-- ==================== Bookshelf Filter Bar ==================== -->
+  <div class="shelf-bar" id="bookshelf">
+    <div>
+      <h2>全部书目</h2>
+      <p class="sub" id="shelf-count-note">按兴趣挑一本翻开，每本都可以随时停下或跳转章节</p>
+    </div>
+    <div class="filter-group" role="group" aria-label="按篇幅筛选书目">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">全部<span class="cnt">3</span></button>
+      <button type="button" class="filter-btn" data-filter="deep" aria-pressed="false">深度精读<span class="cnt">2</span></button>
+      <button type="button" class="filter-btn" data-filter="quick" aria-pressed="false">轻量速读<span class="cnt">1</span></button>
+    </div>
   </div>
 
+  <!-- ==================== Bookshelf Cards ==================== -->
   <main class="shelf-grid">
-    <!-- Featured: Deep Learning Interactive Textbook -->
-    <article class="book-card featured">
+    <!-- Book 01: Deep Learning -->
+    <article class="book-card dl-card" data-category="deep">
       <div class="cover-art" aria-hidden="true">
+        <span class="cover-plate-tag">NO. 01 · DEEP LEARNING</span>
         <svg viewBox="0 0 460 170" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="dlLine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.25"/>
-              <stop offset="50%" stop-color="#1d4ed8" stop-opacity="0.75"/>
-              <stop offset="100%" stop-color="#059669" stop-opacity="0.8"/>
+              <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.28"/>
+              <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.78"/>
+              <stop offset="100%" stop-color="#059669" stop-opacity="0.85"/>
             </linearGradient>
           </defs>
-          <!-- Subtle graph paper grid -->
-          <path d="M20 140 H440 M20 100 H440 M20 60 H440 M20 20 H440 M80 15 V155 M170 15 V155 M260 15 V155 M350 15 V155" stroke="#d9d2c4" stroke-width="0.8" stroke-dasharray="3 3"/>
-          <!-- Neural net connections -->
+          <path class="dl-grid-line" d="M20 140 H440 M20 100 H440 M20 60 H440 M20 20 H440 M80 15 V155 M170 15 V155 M260 15 V155 M350 15 V155" stroke="#d9d2c4" stroke-width="0.8" stroke-dasharray="3 3"/>
           <g stroke="url(#dlLine)" stroke-width="1.6">
-            <line x1="70" y1="45" x2="175" y2="35"/><line x1="70" y1="45" x2="175" y2="85"/><line x1="70" y1="45" x2="175" y2="135"/>
-            <line x1="70" y1="90" x2="175" y2="35"/><line x1="70" y1="90" x2="175" y2="85"/><line x1="70" y1="90" x2="175" y2="135"/>
-            <line x1="70" y1="135" x2="175" y2="35"/><line x1="70" y1="135" x2="175" y2="85"/><line x1="70" y1="135" x2="175" y2="135"/>
-            <line x1="175" y1="35" x2="280" y2="60"/><line x1="175" y1="35" x2="280" y2="112"/>
-            <line x1="175" y1="85" x2="280" y2="60"/><line x1="175" y1="85" x2="280" y2="112"/>
-            <line x1="175" y1="135" x2="280" y2="60"/><line x1="175" y1="135" x2="280" y2="112"/>
-            <line x1="280" y1="60" x2="380" y2="86"/><line x1="280" y1="112" x2="380" y2="86"/>
+            <line x1="68" y1="48" x2="170" y2="38"/><line x1="68" y1="48" x2="170" y2="88"/><line x1="68" y1="48" x2="170" y2="136"/>
+            <line x1="68" y1="92" x2="170" y2="38"/><line x1="68" y1="92" x2="170" y2="88"/><line x1="68" y1="92" x2="170" y2="136"/>
+            <line x1="68" y1="136" x2="170" y2="38"/><line x1="68" y1="136" x2="170" y2="88"/><line x1="68" y1="136" x2="170" y2="136"/>
+            <line x1="170" y1="38" x2="272" y2="68"/><line x1="170" y1="38" x2="272" y2="118"/>
+            <line x1="170" y1="88" x2="272" y2="68"/><line x1="170" y1="88" x2="272" y2="118"/>
+            <line x1="170" y1="136" x2="272" y2="68"/><line x1="170" y1="136" x2="272" y2="118"/>
+            <line x1="272" y1="68" x2="368" y2="104"/><line x1="272" y1="118" x2="368" y2="104"/>
           </g>
-          <!-- Loss curve overlay -->
-          <path d="M295 36 C322 40, 336 122, 430 128" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="332" cy="84" r="4.5" fill="#d97706"/>
-          <!-- Nodes -->
-          <g fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2">
-            <circle cx="70" cy="45" r="9"/><circle cx="70" cy="90" r="9"/><circle cx="70" cy="135" r="9"/>
-            <circle cx="175" cy="35" r="10"/><circle cx="175" cy="85" r="10"/><circle cx="175" cy="135" r="10"/>
-            <circle cx="280" cy="60" r="10"/><circle cx="280" cy="112" r="10"/>
+          <!-- Clean upper-right loss curve separated from output node -->
+          <path d="M312 34 C334 36, 352 60, 430 64" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="352" cy="52" r="4.2" fill="#d97706"/>
+          <g class="dl-node-circle" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2">
+            <circle cx="68" cy="48" r="9"/><circle cx="68" cy="92" r="9"/><circle cx="68" cy="136" r="9"/>
+            <circle cx="170" cy="38" r="10"/><circle cx="170" cy="88" r="10"/><circle cx="170" cy="136" r="10"/>
+            <circle cx="272" cy="68" r="10"/><circle cx="272" cy="118" r="10"/>
           </g>
-          <circle cx="380" cy="86" r="12" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>
-          <text x="58" y="160" font-family="monospace" font-size="11" fill="#5a6577">X</text>
-          <text x="163" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[1]</text>
-          <text x="268" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[2]</text>
-          <text x="366" y="114" font-family="monospace" font-size="11" fill="#047857">y_hat</text>
-          <text x="352" y="34" font-family="monospace" font-size="11" fill="#d97706">J(W,b) → min</text>
+          <circle cx="368" cy="104" r="12" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>
+          <text class="dl-axis-label" x="62" y="160" font-family="monospace" font-size="11" fill="#5a6577">X</text>
+          <text class="dl-axis-label" x="158" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[1]</text>
+          <text class="dl-axis-label" x="260" y="160" font-family="monospace" font-size="11" fill="#5a6577">A[2]</text>
+          <text x="353" y="136" font-family="monospace" font-size="11" font-weight="600" fill="#059669">y_hat</text>
+          <text x="342" y="25" font-family="monospace" font-size="11" font-weight="600" fill="#d97706">J(W,b) → min</text>
         </svg>
       </div>
       <div class="card-body">
@@ -420,15 +1303,16 @@ body {
           <a href="deep-learning/c5w3/">C5W3 Attention</a>
         </div>
         <div class="card-actions">
-          <a class="btn btn-primary" href="deep-learning/">打开全书目录 →</a>
+          <a class="btn btn-blue" href="deep-learning/">打开全书目录 →</a>
           <a class="btn btn-ghost" href="deep-learning/ch01/">从第 1 章读起</a>
         </div>
       </div>
     </article>
 
-    <!-- Naturalist: The Selfish Gene -->
-    <article class="book-card naturalist">
+    <!-- Book 02: The Selfish Gene -->
+    <article class="book-card sg-card" data-category="deep">
       <div class="cover-art" aria-hidden="true">
+        <span class="cover-plate-tag">NO. 02 · EVOLUTIONARY GAMES</span>
         <svg viewBox="0 0 460 170" fill="none" xmlns="http://www.w3.org/2000/svg">
           <g stroke="#1f2e27" stroke-width="0.9">
             <path d="M36 22 V146 M116 22 V146 M196 22 V146 M276 22 V146 M356 22 V146 M424 22 V146"/>
@@ -440,23 +1324,30 @@ body {
           <path d="M36 30 L424 140" stroke="#f26b5b" stroke-width="2.6" stroke-linecap="round"/>
           <path d="M36 86 L424 112" stroke="#52d1a0" stroke-width="2.6" stroke-linecap="round"/>
           <line x1="262" y1="101" x2="262" y2="146" stroke="#f2b349" stroke-width="1.4" stroke-dasharray="3 3"/>
-          <circle cx="262" cy="101" r="6.5" fill="#111815" stroke="#f2b349" stroke-width="2.4"/>
+          <circle cx="262" cy="101" r="6.5" fill="#101715" stroke="#f2b349" stroke-width="2.4"/>
           <circle cx="262" cy="101" r="2.2" fill="#f2b349"/>
-          <text x="48" y="28" font-family="monospace" font-size="11" fill="#f26b5b" font-weight="700">E(Hawk)</text>
+          <text x="108" y="42" font-family="monospace" font-size="11" fill="#f26b5b" font-weight="700">E(Hawk)</text>
           <text x="48" y="80" font-family="monospace" font-size="11" fill="#52d1a0" font-weight="700">E(Dove)</text>
-          <text x="274" y="96" font-family="monospace" font-size="11" fill="#f2b349" font-weight="700">ESS p* = 7/12</text>
-          <text x="308" y="34" font-family="monospace" font-size="10.5" fill="#5eb8e8">rB &gt; C · TFT · Meme</text>
+          <text x="274" y="89" font-family="monospace" font-size="11" fill="#f2b349" font-weight="700">ESS p* = 7/12</text>
+          <text x="304" y="36" font-family="monospace" font-size="10.5" fill="#5eb8e8">rB &gt; C · TFT · Meme</text>
           <text x="242" y="160" font-family="monospace" font-size="10.5" fill="#8ea398">58.3% Hawk</text>
         </svg>
       </div>
       <div class="card-body">
         <div class="badge-row">
-          <span class="badge forest">全书 8 站完结</span>
-          <span class="badge amber-soft">演化生物学</span>
+          <span class="badge ready">全书 8 站完结</span>
+          <span class="badge amber">演化生物学</span>
         </div>
         <h3>自私的基因</h3>
         <p class="card-sub">理查德·道金斯 · 8 站 24 个实验 · 32 道联动诊断题</p>
         <p class="card-desc">从原始汤复制子、牛津赛艇选拔到汉密尔顿法则、鹰鸽 ESS、两性相位震荡、阿克塞尔罗德重复囚徒困境与觅母传播。每站先押注直觉，再调参看种群演变，支持直觉与深度双层切换。</p>
+        <div class="card-progress" id="sg-progress-box">
+          <div class="card-progress-top">
+            <span id="sg-progress-text">已实操 0/24 实验 · 掌握 0/32 诊断</span>
+            <span id="sg-progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sg-progress-fill"></div></div>
+        </div>
         <div class="quick-links">
           <a href="selfish-gene/ch01/">01 原始汤</a>
           <a href="selfish-gene/ch04/">04 汉密尔顿法则</a>
@@ -466,49 +1357,492 @@ body {
         </div>
         <div class="card-actions">
           <a class="btn btn-forest" href="selfish-gene/">打开全书目录 →</a>
-          <a class="btn btn-ghost" href="selfish-gene/ch05/">试玩第 5 站 ESS</a>
+          <a class="btn btn-ghost" id="sg-secondary-btn" href="selfish-gene/ch05/">试玩第 5 站 ESS</a>
         </div>
       </div>
     </article>
 
-    <!-- Secondary: Smart Questions Scroll Story -->
-    <article class="book-card secondary">
+    <!-- Book 03: Smart Questions -->
+    <article class="book-card sq-card" data-category="quick">
       <div class="cover-art" aria-hidden="true">
+        <span class="cover-plate-tag">NO. 03 · 5 MIN READ</span>
         <svg viewBox="0 0 380 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="18" width="340" height="134" rx="10" fill="#151b23" stroke="#26303d" stroke-width="1.5"/>
-          <circle cx="38" cy="34" r="4" fill="#f85149"/>
-          <circle cx="52" cy="34" r="4" fill="#f0a500"/>
-          <circle cx="66" cy="34" r="4" fill="#2dd4bf"/>
-          <line x1="20" y1="48" x2="360" y2="48" stroke="#26303d" stroke-width="1"/>
-          <text x="36" y="72" font-family="monospace" font-size="12" fill="#8b949e">$ ask --format "object - deviation"</text>
-          <rect x="36" y="84" width="128" height="22" rx="4" fill="rgba(248,81,73,0.14)" stroke="rgba(248,81,73,0.45)"/>
-          <text x="45" y="99" font-family="monospace" font-size="11" fill="#f85149" text-decoration="line-through">救命！！急求解答</text>
-          <path d="M174 95 H196" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M191 90 L197 95 L191 100" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="206" y="84" width="138" height="22" rx="4" fill="rgba(45,212,191,0.12)" stroke="rgba(45,212,191,0.5)"/>
-          <text x="214" y="99" font-family="monospace" font-size="11" fill="#2dd4bf">症状 + 复现 + 目标 X</text>
-          <text x="36" y="132" font-family="monospace" font-size="11" fill="#f0a500">[16 steps] Scroll-driven Canvas Story</text>
+          <rect x="20" y="24" width="340" height="128" rx="10" fill="#141b24" stroke="#263241" stroke-width="1.5"/>
+          <circle cx="38" cy="40" r="4" fill="#f85149"/>
+          <circle cx="52" cy="40" r="4" fill="#f0a500"/>
+          <circle cx="66" cy="40" r="4" fill="#2dd4bf"/>
+          <line x1="20" y1="54" x2="360" y2="54" stroke="#263241" stroke-width="1"/>
+          <text x="36" y="77" font-family="monospace" font-size="11.5" fill="#8b949e">$ ask --format "object - deviation"</text>
+          <rect x="36" y="88" width="128" height="22" rx="4" fill="rgba(248,81,73,0.14)" stroke="rgba(248,81,73,0.45)"/>
+          <text x="45" y="103" font-family="monospace" font-size="11" fill="#f85149" text-decoration="line-through">救命！！急求解答</text>
+          <path d="M174 99 H196" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M191 94 L197 99 L191 104" stroke="#f0a500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="206" y="88" width="138" height="22" rx="4" fill="rgba(45,212,191,0.12)" stroke="rgba(45,212,191,0.5)"/>
+          <text x="214" y="103" font-family="monospace" font-size="11" fill="#2dd4bf">症状 + 复现 + 目标 X</text>
+          <text x="36" y="135" font-family="monospace" font-size="11" fill="#f0a500">16 步互动图解 · 随滑动逐步拆解</text>
         </svg>
       </div>
       <div class="card-body">
         <div class="badge-row">
-          <span class="badge dark-amber">5 分钟速读</span>
-          <span class="badge dark-teal">开源社区指南</span>
+          <span class="badge amber">5 分钟速读</span>
+          <span class="badge teal">开源社区指南</span>
         </div>
         <h3>提问的智慧 · 核心技法篇</h3>
         <p class="card-sub">How To Ask Questions The Smart Way · 16 步图解 · 3 道诊断题</p>
         <p class="card-desc">基于 Eric S. Raymond &amp; Rick Moen 经典指南改编的互动图解，随页面滑动拆解 7 步自查清单、「目标—差异」标题公式、SIG11 证据链与 XY 问题，附 3 道实战诊断题。</p>
+        <div class="quick-links">
+          <a href="smart-questions/#step-3">7 步提问前自查</a>
+          <a href="smart-questions/#step-6">目标—差异标题公式</a>
+          <a href="smart-questions/#step-9">XY 问题迷宫</a>
+          <a href="smart-questions/#practice">3 道实战诊断题</a>
+        </div>
         <div class="card-actions">
           <a class="btn btn-amber" href="smart-questions/">开始滚动阅读 →</a>
+          <a class="btn btn-ghost" href="smart-questions/#practice">先做诊断题</a>
         </div>
       </div>
     </article>
   </main>
 
+  <!-- ==================== Reader Guide + Wishlist ==================== -->
+  <section class="closing-grid" aria-label="阅读建议与新书许愿">
+    <div class="info-panel">
+      <p class="panel-kicker">FIRST VISIT · 不知道先翻哪本？</p>
+      <h3>按你手头的时间选一扇门</h3>
+      <ul class="path-list">
+        <li>
+          <span class="time-pill">5 分钟</span>
+          <span>翻开 <a href="smart-questions/">《提问的智慧》</a>，一口气滑完 16 步互动图解，立刻用得上。</span>
+        </li>
+        <li>
+          <span class="time-pill">15 分钟</span>
+          <span>直奔 <a href="selfish-gene/ch05/">《自私的基因》第 05 站</a>，亲手把鹰鸽内耗拉进「领地公约」均衡。</span>
+        </li>
+        <li>
+          <span class="time-pill">系统读</span>
+          <span>进入 <a href="deep-learning/">《Deeplearning 深度学习笔记》</a>，从公式推导一路调参到 Attention。</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="info-panel">
+      <p class="panel-kicker">BOOK REQUESTS · 书架还在生长</p>
+      <h3>下一本，想看哪本书变成交互实验？</h3>
+      <p class="wish-copy">
+        这是一个作者随心更新的个人书架。如果你心里有一本很硬核、很想读懂却总被纯文字劝退的好书，欢迎来留言提名，或者给已有许愿点个赞。
+      </p>
+      <div class="wish-actions">
+        <a class="btn btn-forest btn-sm" href="wishlist/">打开新书许愿池 →</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/iilloong/unboring-books/issues/new?template=errata-bug.yml" target="_blank" rel="noopener">反馈勘误或建议</a>
+      </div>
+    </div>
+  </section>
+
   <footer class="shelf-footer">
     <span><a href="https://github.com/iilloong/unboring-books" target="_blank" rel="noopener">iilloong/unboring-books</a> · Crafted with <a href="https://github.com/DozenTwelve/Papermorph" target="_blank" rel="noopener">Papermorph</a></span>
-    <span>打开即读，不收集数据 · 欢迎提 Issue 许愿下一本书</span>
+    <span class="foot-right">
+      <span>打开即读，不收集个人数据</span>
+      <button type="button" class="text-btn" id="footer-export-btn" style="display:none;">备份本机进度</button>
+      <a href="#">回到顶部 ↑</a>
+    </span>
   </footer>
 </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "unboring-books-v1";
+  var CHAPTER_LABELS = {
+    ch01: "第 01 站 · 原始汤与第一代复制子",
+    ch02: "第 02 站 · 不朽的螺旋圈与赛艇选拔",
+    ch03: "第 03 站 · 生存机器与预测未来",
+    ch04: "第 04 站 · 亲缘系数与汉密尔顿法则",
+    ch05: "第 05 站 · 鹰鸽博弈与 ESS",
+    ch06: "第 06 站 · 世代之争与两性博弈",
+    ch07: "第 07 站 · 重复囚徒困境",
+    ch08: "第 08 站 · 觅母与延伸的表现型"
+  };
+
+  function readState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (!parsed.prefs) parsed.prefs = { theme: null, depth: "intuition", showSources: false };
+          if (!parsed.books) parsed.books = {};
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return { version: 1, prefs: { theme: null, depth: "intuition", showSources: false }, books: {} };
+  }
+
+  function writeState(st) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(st));
+    } catch (e) {}
+  }
+
+  /* ==================== Toast ==================== */
+  var toastEl = null;
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "ub-toast";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      if (toastEl) toastEl.classList.remove("is-show");
+    }, 2600);
+  }
+
+  function exportProgress() {
+    var data = JSON.stringify(readState(), null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(data).then(function () {
+        showToast("已将本机学习进度复制到剪贴板，可粘贴保存备份。");
+      }, function () {
+        showToast("当前环境限制自动复制，可在书内页导出。");
+      });
+    } else {
+      showToast("当前浏览器不支持剪贴板一键复制。");
+    }
+  }
+
+  /* ==================== Theme Sync (Shared with Books) ==================== */
+  var themeBtn = document.getElementById("shelf-theme-btn");
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      themeBtn.textContent = t === "dark" ? "☀ 日间纸面" : "☾ 夜读";
+    }
+  }
+
+  var initialTheme = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(initialTheme);
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      var next = cur === "dark" ? "light" : "dark";
+      var st = readState();
+      st.prefs.theme = next;
+      writeState(st);
+      applyTheme(next);
+    });
+  }
+
+  /* ==================== Resume & Local Progress Sync ==================== */
+  (function syncProgress() {
+    var st = readState();
+    var sg = st.books && st.books["selfish-gene"];
+    if (!sg) return;
+
+    var chapters = sg.chapters || {};
+    var sumLabs = 0;
+    var sumRight = 0;
+    var keys = Object.keys(chapters);
+    for (var i = 0; i < keys.length; i++) {
+      var c = chapters[keys[i]] || {};
+      sumLabs += Object.keys(c.labs || {}).length;
+      var qKeys = Object.keys(c.quizzes || {});
+      for (var j = 0; j < qKeys.length; j++) {
+        if (c.quizzes[qKeys[j]] && c.quizzes[qKeys[j]].correct) sumRight++;
+      }
+    }
+
+    var lastCh = sg.lastChapter && CHAPTER_LABELS[sg.lastChapter] ? sg.lastChapter : null;
+    if (!lastCh && sumLabs === 0 && sumRight === 0) return;
+
+    var totalUnits = 24 + 32;
+    var pct = Math.min(100, Math.round(((sumLabs + sumRight) / totalUnits) * 100));
+
+    var sgBox = document.getElementById("sg-progress-box");
+    var sgText = document.getElementById("sg-progress-text");
+    var sgPct = document.getElementById("sg-progress-pct");
+    var sgFill = document.getElementById("sg-progress-fill");
+    if (sgBox && sgText && sgPct && sgFill) {
+      sgText.textContent = "已实操 " + sumLabs + "/24 实验 · 掌握 " + sumRight + "/32 诊断";
+      sgPct.textContent = pct + "%";
+      sgFill.style.width = Math.max(pct, lastCh ? 6 : 0) + "%";
+      sgBox.classList.add("is-visible");
+    }
+
+    if (lastCh) {
+      var secBtn = document.getElementById("sg-secondary-btn");
+      if (secBtn) {
+        secBtn.href = "selfish-gene/" + lastCh + "/";
+        secBtn.textContent = "继续 " + lastCh.toUpperCase() + " →";
+      }
+
+      var banner = document.getElementById("resume-banner");
+      var rTitle = document.getElementById("resume-title");
+      var rStats = document.getElementById("resume-stats");
+      var rGo = document.getElementById("resume-go-btn");
+      if (banner && rTitle && rStats && rGo) {
+        rTitle.textContent = "自私的基因 · " + CHAPTER_LABELS[lastCh];
+        rStats.textContent = "本机进度：已实操 " + sumLabs + "/24 个实验 · 掌握 " + sumRight + "/32 道诊断（完成度 " + pct + "%）";
+        rGo.href = "selfish-gene/" + lastCh + "/";
+        banner.classList.add("is-visible");
+      }
+
+      var heroCta = document.getElementById("hero-primary-cta");
+      if (heroCta) {
+        heroCta.href = "selfish-gene/" + lastCh + "/";
+        heroCta.textContent = "继续上次阅读：" + lastCh.toUpperCase() + " →";
+      }
+    }
+
+    var exportBtn = document.getElementById("shelf-export-btn");
+    var footExportBtn = document.getElementById("footer-export-btn");
+    if (exportBtn) exportBtn.addEventListener("click", exportProgress);
+    if (footExportBtn) {
+      footExportBtn.style.display = "inline";
+      footExportBtn.addEventListener("click", exportProgress);
+    }
+  })();
+
+  /* ==================== Filter Tabs ==================== */
+  var filterBtns = document.querySelectorAll(".filter-btn");
+  var cards = document.querySelectorAll(".book-card");
+  var countNote = document.getElementById("shelf-count-note");
+  var FILTER_NOTES = {
+    all: "按兴趣挑一本翻开，每本都可以随时停下或跳转章节",
+    deep: "系统精读长书：多章连载，配有完整实验台与随堂诊断",
+    quick: "轻量速读图解：碎片时间几分钟就能完整看完并实操"
+  };
+
+  for (var f = 0; f < filterBtns.length; f++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-filter");
+        for (var k = 0; k < filterBtns.length; k++) {
+          filterBtns[k].setAttribute("aria-pressed", filterBtns[k] === btn ? "true" : "false");
+        }
+        for (var c = 0; c < cards.length; c++) {
+          var match = cat === "all" || cards[c].getAttribute("data-category") === cat;
+          cards[c].classList.toggle("is-hidden", !match);
+        }
+        if (countNote && FILTER_NOTES[cat]) countNote.textContent = FILTER_NOTES[cat];
+      });
+    })(filterBtns[f]);
+  }
+
+  /* ==================== Random Chapter Launcher ==================== */
+  var RANDOM_PICKS = [
+    "selfish-gene/ch01/",
+    "selfish-gene/ch04/",
+    "selfish-gene/ch05/",
+    "selfish-gene/ch07/",
+    "selfish-gene/ch08/",
+    "deep-learning/ch03/",
+    "deep-learning/c2w2/",
+    "deep-learning/c4w3/",
+    "deep-learning/c5w3/",
+    "smart-questions/"
+  ];
+  var randBtn = document.getElementById("random-lab-btn");
+  if (randBtn) {
+    randBtn.addEventListener("click", function () {
+      var target = RANDOM_PICKS[Math.floor(Math.random() * RANDOM_PICKS.length)];
+      window.location.href = target;
+    });
+  }
+
+  /* ==================== Hero 5-Second Interactive Sampler ==================== */
+  var sTabs = document.querySelectorAll(".sampler-tab");
+  var sPanels = {
+    ess: document.getElementById("sample-ess"),
+    lr: document.getElementById("sample-lr"),
+    ask: document.getElementById("sample-ask")
+  };
+  for (var s = 0; s < sTabs.length; s++) {
+    (function (tab) {
+      tab.addEventListener("click", function () {
+        var id = tab.getAttribute("data-sample");
+        for (var m = 0; m < sTabs.length; m++) {
+          sTabs[m].setAttribute("aria-selected", sTabs[m] === tab ? "true" : "false");
+        }
+        Object.keys(sPanels).forEach(function (key) {
+          if (sPanels[key]) sPanels[key].classList.toggle("is-active", key === id);
+        });
+      });
+    })(sTabs[s]);
+  }
+
+  /* Sample 1: ESS live math (V=50, T=10, C varies 60..200) */
+  var essSlider = document.getElementById("ess-cost");
+  var essCostVal = document.getElementById("ess-cost-val");
+  var essHawkLine = document.getElementById("ess-hawk-line");
+  var essDoveLine = document.getElementById("ess-dove-line");
+  var essDrop = document.getElementById("ess-drop");
+  var essDot = document.getElementById("ess-dot");
+  var essDotIn = document.getElementById("ess-dot-in");
+  var essLabel = document.getElementById("ess-label");
+  var essPct = document.getElementById("ess-pct");
+  var essTick0 = document.getElementById("ess-tick-0");
+  var essTick100 = document.getElementById("ess-tick-100");
+  var essVerdict = document.getElementById("ess-verdict");
+
+  function renderEss() {
+    if (!essSlider) return;
+    var V = 50;
+    var T = 10;
+    var C = parseFloat(essSlider.value);
+    var p = Math.min(1, Math.max(0, (V + 2 * T) / (C + 2 * T)));
+    var hawkAt1 = (V - C) / 2;
+    var doveAt0 = V / 2 - T; // 15
+    var eqPayoff = (1 - p) * doveAt0;
+
+    // Map payoff [-45..50] cleanly inside plot area y [126..48] (below HUD bar)
+    function py(val) {
+      var clamped = Math.max(-45, Math.min(55, val));
+      return 104 - (clamped / 55) * 58;
+    }
+    var x0 = 36, x1 = 336;
+    var px = x0 + p * (x1 - x0);
+    var yEq = py(eqPayoff);
+
+    essCostVal.textContent = "-" + C;
+    essHawkLine.setAttribute("y1", py(V).toFixed(1));
+    essHawkLine.setAttribute("y2", Math.min(126, py(hawkAt1)).toFixed(1));
+    essDoveLine.setAttribute("y1", py(doveAt0).toFixed(1));
+    essDoveLine.setAttribute("y2", py(0).toFixed(1));
+
+    essDrop.setAttribute("x1", px.toFixed(1));
+    essDrop.setAttribute("x2", px.toFixed(1));
+    essDrop.setAttribute("y1", yEq.toFixed(1));
+    essDot.setAttribute("cx", px.toFixed(1));
+    essDot.setAttribute("cy", yEq.toFixed(1));
+    essDotIn.setAttribute("cx", px.toFixed(1));
+    essDotIn.setAttribute("cy", yEq.toFixed(1));
+
+    var pctStr = (p * 100).toFixed(1) + "%";
+    essPct.textContent = pctStr;
+    essPct.setAttribute("x", Math.max(54, Math.min(314, px)).toFixed(1));
+    if (essTick0) essTick0.setAttribute("opacity", px < 84 ? "0.18" : "1");
+    if (essTick100) essTick100.setAttribute("opacity", px > 266 ? "0.18" : "1");
+    essLabel.textContent = "ESS 鹰 " + pctStr + " · 均益 +" + eqPayoff.toFixed(1);
+
+    if (C >= 160) {
+      essVerdict.textContent = "重伤代价太高，种群会自然演化出超过六成的克制鸽派。";
+    } else if (C <= 70) {
+      essVerdict.textContent = "打架代价很低，强硬鹰派占绝对优势，但内耗仍压低了均益。";
+    } else {
+      essVerdict.textContent = "打架越痛，自然选择反而会压低「鹰」的比例。";
+    }
+  }
+  if (essSlider) {
+    essSlider.addEventListener("input", renderEss);
+    renderEss();
+  }
+
+  /* Sample 2: Gradient Descent learning rate on J(w) = w^2 */
+  var lrSlider = document.getElementById("lr-slider");
+  var lrVal = document.getElementById("lr-val");
+  var lrCurve = document.getElementById("lr-curve");
+  var lrPath = document.getElementById("lr-path");
+  var lrDots = document.getElementById("lr-dots");
+  var lrState = document.getElementById("lr-state");
+  var lrVerdict = document.getElementById("lr-verdict");
+
+  function renderLr() {
+    if (!lrSlider || !lrCurve) return;
+    var alpha = parseFloat(lrSlider.value);
+    lrVal.textContent = alpha.toFixed(2);
+
+    function wx(w) { return 180 + w * 102; }
+    function wy(j) { return 128 - j * 54; }
+
+    var d = "";
+    for (var i = -26; i <= 26; i++) {
+      var w = i * 0.05;
+      var x = wx(w).toFixed(1);
+      var y = wy(w * w).toFixed(1);
+      d += (i === -26 ? "M" : "L") + x + " " + y + " ";
+    }
+    lrCurve.setAttribute("d", d);
+
+    var cur = -1.05;
+    var pts = [[cur, cur * cur]];
+    for (var step = 0; step < 7; step++) {
+      cur = cur - alpha * (2 * cur);
+      pts.push([cur, cur * cur]);
+      if (Math.abs(cur) > 1.45) break;
+    }
+
+    var pd = "";
+    var dotsHtml = "";
+    for (var q = 0; q < pts.length; q++) {
+      var px = wx(pts[q][0]);
+      var py = wy(pts[q][1]);
+      pd += (q === 0 ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1) + " ";
+      var isLast = q === pts.length - 1;
+      var col = isLast ? (alpha >= 1 ? "#f26b5b" : "#52d1a0") : "#f2b349";
+      dotsHtml += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (isLast ? 4.8 : 3.1) + '" fill="' + col + '"/>';
+    }
+    lrPath.setAttribute("d", pd);
+    lrDots.innerHTML = dotsHtml;
+
+    if (alpha >= 1.0) {
+      lrState.textContent = "步长过大 · 震荡发散";
+      lrState.setAttribute("fill", "#f26b5b");
+      lrVerdict.textContent = "α ≥ 1.0 时每次都跨过谷底更远，损失越练越炸。";
+    } else if (alpha > 0.55) {
+      lrState.textContent = "左右来回震荡收敛";
+      lrState.setAttribute("fill", "#f2b349");
+      lrVerdict.textContent = "能收敛到谷底，但会在斜坡两侧反复折返。";
+    } else if (alpha < 0.12) {
+      lrState.textContent = "稳但挪动极慢";
+      lrState.setAttribute("fill", "#5eb8e8");
+      lrVerdict.textContent = "方向完全正确，但每步太小，训练耗时明显拉长。";
+    } else {
+      lrState.textContent = "平稳快速收敛";
+      lrState.setAttribute("fill", "#52d1a0");
+      lrVerdict.textContent = "几步就稳稳落到谷底，这就是合适学习率的手感。";
+    }
+  }
+  if (lrSlider) {
+    lrSlider.addEventListener("input", renderLr);
+    renderLr();
+  }
+
+  /* Sample 3: Smart Questions toggle */
+  var sqBtns = document.querySelectorAll(".sq-mode-btn");
+  var sqPreview = document.getElementById("sq-preview");
+  var sqMeta = document.getElementById("sq-meta");
+  var sqVerdict = document.getElementById("sq-verdict");
+  for (var b = 0; b < sqBtns.length; b++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-sq");
+        for (var j = 0; j < sqBtns.length; j++) {
+          sqBtns[j].classList.toggle("is-on", sqBtns[j] === btn);
+        }
+        if (mode === "good") {
+          sqPreview.className = "sq-box good";
+          sqPreview.textContent = "Python 3.11 + Ubuntu 22.04：pip install torch 报 SSLCertVerificationError（已试更换国内源仍复现）";
+          sqMeta.innerHTML = "<span>✓ 明确对象与版本</span><span>✓ 给出精确报错</span><span>✓ 说明已做排查</span>";
+          sqVerdict.textContent = "把「情绪」换成「对象 + 差异 + 已做排查」，维护者一眼就能定位。";
+        } else {
+          sqPreview.className = "sq-box bad";
+          sqPreview.textContent = "救命！！跑代码报错了，急求大佬帮看看怎么办啊？？？";
+          sqMeta.innerHTML = "<span>✗ 无系统环境</span><span>✗ 无错误原文</span><span>✗ 看不出已排查项</span>";
+          sqVerdict.textContent = "点上面按钮对比一下，为什么好标题三分钟就能收到详解。";
+        }
+      });
+    })(sqBtns[b]);
+  }
+})();
+</script>
 </body>
 </html>

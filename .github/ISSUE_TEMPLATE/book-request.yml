@@ -35,20 +35,18 @@ body:
   - type: textarea
     id: why-interactive
     attributes:
-      label: "为什么它特别适合做成交互式网页？"
-      description: "聊聊这本书里最枯燥或最抽象的痛点——比如哪些推导、流程或概念变成动图/小实验会瞬间好懂？"
+      label: "哪里最难啃？做成什么小实验会一下看懂？（可选）"
+      description: "聊聊这本书里最枯燥或最抽象的痛点——比如哪些推导、流程或概念变成动图/小实验会瞬间好懂？留空也可以直接提交"
       placeholder: "例如：书里的 XX 概念纯看文字很难想象，如果能拖滑块看动态变化会直观很多……"
     validations:
-      required: true
+      required: false
 
-  - type: dropdown
+  - type: input
     id: format-preference
     attributes:
-      label: "期望的呈现形态"
-      options:
-        - "轻量滚动叙事单页（10~20 步动效图解 + 几道实战自测，快速入门）"
-        - "深度交互实验课本（分章系统讲解 + 动手实验室 + 自动判题练习）"
-        - "随作者安排"
+      label: "期望的呈现形态（可选）"
+      description: "自由写下你期待的阅读方式，留空则由作者按书的体量安排"
+      placeholder: "例如：分章互动实验 / 5 分钟速读图解 / 交互时间轴或地图 / 纸偶短片 / 随作者安排"
     validations:
       required: false
 
